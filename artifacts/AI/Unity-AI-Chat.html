@@ -1,12 +1,19 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
 <title>Unity AI Chat</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <meta name="scale-source" content="Scale design system artifact, synced from scale.screendragon.com 2026-10-29">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <style>
-/* Layout: Unity 8 shell. Sidebar | page | LocalAssistantPanel (docked chat). One chat, two modes: full (AI section) and docked (bound to a page object).
-   Token sources: Scale (tokens.json, Storybook sync 2026-10-29) · AI layer from Scale v1.9 Section 5 (not in the Storybook) · --local-* are prototype layout values, not Scale. */
+/* VOICE: a working tool inside Unity. Calm, dense, exact; the AI layer is a light wash and a few gradient marks, never decoration.
+   IDEA: one assistant that sits beside your work. Docked, full screen, or the AI section are three presentations of the same chat.
+   PICTURE: the panel itself: chat switcher, context chip, @ # / menus, agent picker, routed answers that teach the syntax.
+   COLOUR and TYPE: Scale tokens (Sand + Cerulean) with the Section 5 AI gradient; Inter throughout, JetBrains Mono for @ # / glyphs.
+   LAYOUT: Unity 8 shell. Sidebar | page | LocalAssistantPanel. Token sources: Scale tokens.json (Storybook sync 2026-10-29), AI layer from Scale v1.9 Section 5, --local-* are prototype values, not Scale. */
 :root{
   /* Scale: surfaces */
   --surface-default:#fdfdfc;--surface-subtle:#f9f9f8;--surface-muted:#f0f0ef;--surface-emphasis:#e9e9e6;--surface-raised:#ffffff;--surface-brand-deep:#1b3c41;
@@ -33,13 +40,14 @@
   --font-family-text:"Inter",system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
   --font-family-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
   --font-size-0:11px;--line-height-0:16px;--font-size-1:12px;--line-height-1:16px;--font-size-2:14px;--line-height-2:20px;
-  --font-size-3:16px;--line-height-3:24px;--font-size-4:18px;--line-height-4:24px;--font-size-6:24px;--line-height-6:32px;
+  --font-size-3:16px;--line-height-3:24px;--font-size-4:18px;--line-height-4:24px;--font-size-5:22px;--line-height-5:32px;--font-size-6:24px;--line-height-6:32px;
   --font-weight-regular:400;--font-weight-medium:500;--font-weight-semibold:600;--font-weight-bold:700;
   /* Scale: space, radius, motion */
   --space-0:0px;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:40px;--space-8:48px;--space-9:64px;
-  --radius-1:3px;--radius-2:4px;--radius-3:6px;--radius-control:4px;--radius-card:6px;--radius-modal:8px;--radius-pill:9999px;
+  --radius-1:3px;--radius-2:4px;--radius-3:6px;--radius-4:8px;--radius-5:12px;--radius-control:4px;--radius-card:6px;--radius-modal:8px;--radius-pill:9999px;
   --duration-base:200ms;--duration-fast:120ms;--ease-out:cubic-bezier(.16,1,.3,1);
   /* Radix shadow scale (Scale ships Radix shadows; tokens.json cannot hold their colour-mix values) */
+  --shadow-2:0 0 0 1px rgba(0,0,0,.04),0 1px 2px rgba(0,0,0,.05),0 6px 16px -8px rgba(0,0,0,.14);
   --shadow-4:0 0 0 1px rgba(0,0,0,.05),0 8px 24px -6px rgba(0,0,0,.16),0 2px 6px rgba(0,0,0,.06);
   --shadow-6:0 0 0 1px rgba(0,0,0,.05),0 24px 48px -12px rgba(0,0,0,.28),0 4px 12px rgba(0,0,0,.08);
   /* AI layer: Scale v1.9 Section 5 (not in the Storybook export) */
@@ -47,11 +55,15 @@
   --ai-border-gradient:linear-gradient(90deg,var(--ai-gradient-1),var(--ai-gradient-2),var(--ai-gradient-3),var(--ai-gradient-4));
   --ai-bg-badge:linear-gradient(135deg,rgba(12,129,143,.08),rgba(91,91,214,.08));
   --ai-badge-border:rgba(12,129,143,.18);
-  --ai-send-bg:linear-gradient(135deg,var(--ai-gradient-1),var(--ai-gradient-2));
+  --ai-send-bg:linear-gradient(135deg,var(--ai-gradient-1),var(--ai-gradient-2) 55%,var(--ai-gradient-4));
+  /* Proposed for Section 5 (not yet in Scale): the AI wash behind assistant surfaces */
+  --local-ai-wash:radial-gradient(120% 90% at 100% 0%,rgba(91,91,214,.08) 0%,rgba(91,91,214,0) 70%),radial-gradient(120% 90% at 0% 0%,rgba(41,163,131,.08) 0%,rgba(41,163,131,0) 66%);
+  --local-ai-wash-soft:linear-gradient(100deg,rgba(12,129,143,.07),rgba(91,91,214,.07));
+  --text-on-media:#ffffff;
   /* Local: prototype layout values, not Scale */
   --local-hairline:1px;--local-focus:2px;--local-stripe:3px;
-  --local-sidebar-w:216px;--local-sidebar-w-collapsed:56px;--local-history-w:272px;--local-dock-w:400px;
-  --local-reading-max:720px;--local-form-max:860px;--local-popover-w:300px;--local-card-w:320px;--local-dialog-w:560px;--local-drawer-w:420px;--local-chip-max:220px;--local-pill-name-max:160px;--local-search-w:260px;--local-pill-h:18px;
+  --local-sidebar-w:216px;--local-sidebar-w-collapsed:56px;--local-history-w:272px;--local-panel-rail-w:248px;--local-dock-w:400px;
+  --local-reading-max:720px;--local-form-max:860px;--local-popover-w:300px;--local-card-w:320px;--local-dialog-w:560px;--local-drawer-w:420px;--local-search-w:260px;--local-pill-h:18px;
   --local-scrim:rgba(18,17,14,.45);
   --local-app-ground:#e2e1de;
   color-scheme:light;
@@ -69,15 +81,17 @@
   --warning-3:#2f200d;--warning-7:#704f20;--warning-11:#fbb554;--warning-12:#fce3c4;
   --error-3:#381710;--error-7:#853b2b;--error-11:#ff9277;--error-12:#fbd3ca;
   --info-3:#0a2847;--info-7:#1d5e9d;--info-11:#70b8ff;--info-12:#c8e3ff;
+  --shadow-2:0 0 0 1px rgba(255,255,255,.06),0 6px 16px -8px rgba(0,0,0,.6);
   --shadow-4:0 0 0 1px rgba(255,255,255,.06),0 8px 24px -6px rgba(0,0,0,.6);
   --shadow-6:0 0 0 1px rgba(255,255,255,.06),0 24px 48px -12px rgba(0,0,0,.7);
   --ai-bg-badge:linear-gradient(135deg,rgba(12,129,143,.2),rgba(91,91,214,.2));
   --ai-badge-border:rgba(106,202,217,.28);
+  --local-ai-wash:radial-gradient(120% 90% at 100% 0%,rgba(91,91,214,.16) 0%,rgba(91,91,214,0) 70%),radial-gradient(120% 90% at 0% 0%,rgba(41,163,131,.12) 0%,rgba(41,163,131,0) 66%);
+  --local-ai-wash-soft:linear-gradient(100deg,rgba(12,129,143,.16),rgba(91,91,214,.16));
   --local-scrim:rgba(0,0,0,.6);
   --local-app-ground:#0a0a08;
   color-scheme:dark;
 }
-/* Prototype chrome colours, derived from Scale tokens so they invert with the theme */
 :root{--local-strip-bg:var(--text-default);--local-strip-fg:var(--surface-default);--local-strip-dim:var(--text-disabled);--local-strip-control:var(--text-muted)}
 
 html,body{height:100%}
@@ -86,8 +100,8 @@ body{
   font-family:var(--font-family-text);font-size:var(--font-size-2);line-height:var(--line-height-2);
   display:flex;flex-direction:column;box-sizing:border-box;-webkit-font-smoothing:antialiased;
   padding-block:var(--space-3);
-  padding-left:max(16px, env(safe-area-inset-left, 0px));
-  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-left:max(var(--space-4), env(safe-area-inset-left, 0px));
+  padding-right:max(var(--space-4), env(safe-area-inset-right, 0px));
 }
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -97,6 +111,10 @@ input,select,textarea{font:inherit;color:inherit;margin:0}
 .sr-only{position:absolute;width:var(--local-hairline);height:var(--local-hairline);padding:0;margin:calc(var(--local-hairline) * -1);overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .ic{width:var(--space-4);height:var(--space-4);flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .ic-ai{stroke:url(#aiGrad)}
+.svg-defs{position:absolute;width:0;height:0}
+.svg-defs .stop-1{stop-color:var(--ai-gradient-1)}.svg-defs .stop-2{stop-color:var(--ai-gradient-2)}.svg-defs .stop-4{stop-color:var(--ai-gradient-4)}
+.glyph{font-family:var(--font-family-mono);font-weight:var(--font-weight-semibold)}
+.kbd{display:inline-grid;place-items:center;min-width:calc(var(--space-4) + var(--local-focus));height:calc(var(--space-4) + var(--local-focus));padding:0 var(--space-1);border:var(--local-hairline) solid var(--border-default);border-bottom-width:var(--local-focus);border-radius:var(--radius-1);background:var(--surface-raised);font-family:var(--font-family-mono);font-size:var(--font-size-0);line-height:1;color:var(--text-default)}
 
 /* ================= Scale: Button ================= */
 .sd-button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);border-radius:var(--radius-control);border:var(--local-hairline) solid transparent;font-weight:var(--font-weight-medium);white-space:nowrap;text-align:center;transition:background-color var(--duration-fast) var(--ease-out),color var(--duration-fast) var(--ease-out),border-color var(--duration-fast) var(--ease-out)}
@@ -115,17 +133,16 @@ input,select,textarea{font:inherit;color:inherit;margin:0}
 .sd-button[data-tier="ghost"]:hover{background:var(--surface-emphasis);color:var(--text-default)}
 .sd-button[disabled]{color:var(--text-disabled);background:transparent;border-color:var(--border-default);cursor:not-allowed}
 .sd-button[data-size="1"] .ic{width:var(--space-3);height:var(--space-3)}
+.sd-button .glyph{color:var(--text-muted)}
 .sd-button.left{justify-content:flex-start;text-align:left;white-space:normal;height:auto;min-height:var(--space-5);padding-block:var(--space-1);max-width:100%}
 
 /* ================= Scale: IconButton (no rendered class in Scale; .icon-button is local) ================= */
-.icon-button{position:relative;display:inline-grid;place-items:center;border-radius:var(--radius-control);color:var(--text-muted);font-weight:var(--font-weight-semibold);transition:background-color var(--duration-fast) var(--ease-out)}
+.icon-button{position:relative;display:inline-grid;place-items:center;border-radius:var(--radius-control);color:var(--text-muted);font-weight:var(--font-weight-semibold);transition:background-color var(--duration-fast) var(--ease-out),color var(--duration-fast) var(--ease-out)}
 .icon-button[data-size="1"]{width:var(--space-5);height:var(--space-5)}
 .icon-button[data-size="1"]::after{content:"";position:absolute;inset:calc(var(--space-2) * -1)}
 .icon-button[data-size="2"]{width:var(--space-6);height:var(--space-6)}
-.icon-button[data-tier="ghost"]:hover{background:var(--surface-emphasis);color:var(--text-default)}
+.icon-button[data-tier="ghost"]:hover,.icon-button[data-tier="ghost"][aria-expanded="true"]{background:var(--surface-emphasis);color:var(--text-default)}
 .icon-button[data-tier="primary"]{background:var(--primary-default);color:var(--text-on-primary)}
-.icon-button[data-tier="primary"].ai-send{background:var(--ai-send-bg);color:var(--filetype-badge-fg);border-radius:var(--radius-pill)}
-.icon-button[disabled]{opacity:.45;cursor:default}
 
 /* ================= Scale: Badge, StatusBadge ================= */
 .sd-badge{display:inline-flex;align-items:center;gap:var(--space-1);height:var(--line-height-2);padding:0 var(--space-2);border-radius:var(--radius-2);font-size:var(--font-size-0);line-height:var(--line-height-0);font-weight:var(--font-weight-medium);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
@@ -144,7 +161,7 @@ input,select,textarea{font:inherit;color:inherit;margin:0}
 .badge[data-story="Filetype"]{background:var(--filetype-badge-bg);color:var(--filetype-badge-fg);border-color:transparent;font-size:var(--font-size-0);line-height:var(--line-height-0);font-weight:var(--font-weight-semibold);text-transform:uppercase;letter-spacing:.05em;padding:0 var(--space-1);flex:none}
 .badge[data-story="Filetype"]::before{display:none}
 
-/* ================= Local: AI badge + stripe (Scale v1.9 Section 5) ================= */
+/* ================= Section 5: AI badge, stripe ================= */
 .ai-badge{display:inline-flex;align-items:center;gap:var(--space-1);padding:0 var(--space-2);border-radius:var(--radius-pill);font-size:var(--font-size-0);line-height:var(--line-height-0);font-weight:var(--font-weight-semibold);letter-spacing:.04em;text-transform:uppercase;background:var(--ai-bg-badge);border:var(--local-hairline) solid var(--ai-badge-border);color:var(--primary-text);white-space:nowrap}
 .ai-stripe{height:var(--local-stripe);flex:none;background:var(--ai-border-gradient)}
 
@@ -166,6 +183,7 @@ input,select,textarea{font:inherit;color:inherit;margin:0}
 
 /* ================= Scale: TextField, TextArea, Select, FormElement, FieldRow ================= */
 .sd-text-field,.sd-text-area,.sd-select{width:100%;min-width:0;border:var(--local-hairline) solid var(--text-subtle);border-radius:var(--radius-control);background:var(--surface-default);color:var(--text-default);transition:border-color var(--duration-fast) var(--ease-out),background-color var(--duration-base) var(--ease-out)}
+.sd-text-field[data-size="1"]{height:calc(var(--space-6) - var(--space-1));padding:0 var(--space-2);font-size:var(--font-size-1)}
 .sd-text-field[data-size="2"],.sd-select[data-size="2"]{height:var(--space-6);padding:0 var(--space-2);font-size:var(--font-size-2)}
 .sd-text-area{padding:var(--space-2);min-height:calc(var(--space-9) + var(--space-1));resize:vertical;font-size:var(--font-size-2);line-height:var(--line-height-2)}
 .sd-select{appearance:none;padding-right:var(--space-6)}
@@ -178,7 +196,6 @@ input,select,textarea{font:inherit;color:inherit;margin:0}
 .field-slot:focus-within{border-color:var(--primary-default);outline:var(--local-focus) solid var(--accent-9);outline-offset:var(--local-focus)}
 .select-wrap{position:relative}
 .select-wrap .ic{position:absolute;right:var(--space-2);top:50%;transform:translateY(-50%);pointer-events:none;color:var(--text-muted)}
-
 .form-element{display:flex;flex-direction:column;gap:var(--space-1);min-width:0;padding-bottom:var(--space-4);scroll-margin:var(--space-5)}
 .form-element.wide{grid-column:1/-1}
 .form-element.compact{padding-bottom:0}
@@ -190,7 +207,6 @@ input,select,textarea{font:inherit;color:inherit;margin:0}
 .form-element[data-server-invalid="true"] .sd-text-field,.form-element[data-server-invalid="true"] .sd-text-area,.form-element[data-server-invalid="true"] .sd-select{border-color:var(--error-11)}
 .form-element.is-agent .sd-text-field,.form-element.is-agent .sd-text-area,.form-element.is-agent .sd-select{background:var(--primary-faint)}
 .form-element.is-updated .sd-text-field,.form-element.is-updated .sd-text-area,.form-element.is-updated .sd-select{background:var(--primary-subtle)}
-
 .field-row{display:flex;flex-direction:column;gap:var(--local-focus);min-width:0}
 .field-row .label{font-size:var(--font-size-1);line-height:var(--line-height-1);color:var(--text-muted)}
 .field-row .value{font-size:var(--font-size-1);line-height:var(--line-height-1);font-weight:var(--font-weight-medium);color:var(--text-default);overflow-wrap:anywhere}
@@ -227,6 +243,29 @@ input,select,textarea{font:inherit;color:inherit;margin:0}
 .widget-frame .meta{font-size:var(--font-size-1);color:var(--text-muted)}
 .widget-frame .row-actions{display:flex;gap:var(--space-2);flex-wrap:wrap;margin-top:var(--space-1)}
 .widget-frame .footer{padding:var(--space-2) var(--space-3);font-size:var(--font-size-1);color:var(--text-muted);background:var(--surface-subtle);border-top:var(--local-hairline) solid var(--border-subtle)}
+
+/* ================= Scale: EmptyState (panel size) ================= */
+.empty-state{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--space-3);padding:var(--space-5) var(--space-2) var(--space-4)}
+.empty-state .icon{width:var(--space-7);height:var(--space-7);border-radius:var(--radius-5);display:grid;place-items:center;background:var(--ai-send-bg);color:var(--text-on-media);box-shadow:var(--shadow-2)}
+.empty-state .icon .ic{width:calc(var(--space-5) - var(--space-1));height:calc(var(--space-5) - var(--space-1));stroke-width:1.6}
+.empty-state .heading{margin:var(--space-1) 0 0;font-size:var(--font-size-4);line-height:var(--line-height-4);font-weight:var(--font-weight-semibold);letter-spacing:-.01em;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.empty-state .body{margin:0;color:var(--text-muted);max-width:44ch}
+.empty-state .actions{display:flex;flex-direction:column;align-items:stretch;gap:var(--space-4);width:100%;margin-top:var(--space-2)}
+.quick-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2)}
+.quick-actions .sd-button{border-radius:var(--radius-pill);background:var(--surface-raised);border-color:var(--border-emphasis)}
+.quick-actions .sd-button:hover{background:var(--surface-emphasis)}
+.prompt-list{display:flex;flex-direction:column;border:var(--local-hairline) solid var(--border-default);border-radius:var(--radius-modal);background:var(--surface-raised);overflow:hidden;text-align:left}
+.prompt-list .head{padding:var(--space-2) var(--space-3) var(--space-1);font-size:var(--font-size-1);color:var(--text-muted)}
+.prompt-row{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-3);font-size:var(--font-size-2);color:var(--text-default);text-align:left;border-top:var(--local-hairline) solid var(--border-subtle)}
+.prompt-row:first-of-type{border-top:0}
+.prompt-row .ic{width:var(--space-3);height:var(--space-3);color:var(--text-muted)}
+.prompt-row .text{flex:1;min-width:0}
+.prompt-row .go{opacity:0;transition:opacity var(--duration-fast) var(--ease-out)}
+.prompt-row:hover{background:var(--surface-emphasis)}
+.prompt-row:hover .go,.prompt-row:focus-visible .go{opacity:1}
+.syntax-hint{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:var(--space-2);font-size:var(--font-size-1);color:var(--text-muted)}
+.syntax-key{display:inline-flex;align-items:center;gap:var(--space-2);height:calc(var(--space-6) - var(--space-1));padding:0 var(--space-2) 0 var(--space-1);border-radius:var(--radius-control);border:var(--local-hairline) solid var(--border-default);background:var(--surface-raised);font-weight:var(--font-weight-medium);color:var(--text-muted)}
+.syntax-key:hover{background:var(--surface-emphasis);color:var(--text-default)}
 
 /* ================= Scale: Popover, Dialog ================= */
 .sd-popover{position:fixed;z-index:60;width:var(--local-popover-w);max-width:calc(100vw - var(--space-6));background:var(--surface-raised);border-radius:var(--radius-2);box-shadow:var(--shadow-4);padding:var(--space-3);display:flex;flex-direction:column;gap:var(--space-2);font-size:var(--font-size-2)}
@@ -271,10 +310,14 @@ input,select,textarea{font:inherit;color:inherit;margin:0}
 /* ================= Scale: ChatMessage ================= */
 .chat-message{display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
 .chat-message[data-sender="user"]{align-items:flex-end}
-.chat-message[data-sender="user"] .bubble{max-width:85%;padding:var(--space-2) var(--space-3);border-radius:var(--radius-card);background:var(--surface-muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.chat-message[data-sender="user"] .bubble{max-width:88%;padding:var(--space-2) var(--space-3);border-radius:var(--radius-5) var(--radius-5) var(--radius-2) var(--radius-5);background:var(--surface-raised);border:var(--local-hairline) solid var(--border-default);white-space:pre-wrap;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:var(--space-1)}
+.chat-message[data-sender="user"] .bubble .tokens{display:flex;flex-wrap:wrap;gap:var(--space-1)}
 .chat-message[data-sender="ai"]{border-radius:var(--radius-card);transition:background-color var(--duration-base) var(--ease-out),box-shadow var(--duration-base) var(--ease-out)}
 .chat-message[data-sender="ai"].is-updated{background:var(--primary-faint);box-shadow:0 0 0 var(--space-2) var(--primary-faint)}
-.chat-message .meta{display:flex;align-items:center;gap:var(--space-1);font-size:var(--font-size-1);color:var(--text-muted);flex-wrap:wrap}
+.chat-message .meta{display:flex;align-items:center;gap:var(--space-1);font-size:var(--font-size-1);color:var(--text-muted);flex-wrap:wrap;min-height:var(--space-5)}
+.chat-message .meta .avatar-ai{width:var(--space-5);height:var(--space-5);border-radius:var(--radius-pill);display:grid;place-items:center;background:var(--ai-send-bg);color:var(--text-on-media);flex:none;margin-right:var(--space-1)}
+.chat-message .meta .avatar-ai .ic{width:var(--space-3);height:var(--space-3)}
+.chat-message .meta .avatar-ai[data-kind="agent"]{background:var(--ai-bg-badge);border:var(--local-hairline) solid var(--ai-badge-border);color:var(--primary-text)}
 .chat-message .meta b{color:var(--text-default);font-weight:var(--font-weight-semibold)}
 .chat-message .meta .time{margin-left:auto;color:var(--text-muted);font-variant-numeric:tabular-nums}
 .chat-message .content{font-size:var(--font-size-2);line-height:var(--line-height-2);overflow-wrap:anywhere}
@@ -285,8 +328,30 @@ input,select,textarea{font:inherit;color:inherit;margin:0}
 .chat-message[data-sender="system"] .ic{width:var(--space-3);height:var(--space-3)}
 .typing-dots{display:flex;gap:var(--space-1)}
 .typing-dots span{width:var(--space-2);height:var(--space-2);border-radius:var(--radius-pill);background:var(--ai-gradient-2);animation:typing 1.2s ease infinite}
-.typing-dots span:nth-child(2){animation-delay:.2s}.typing-dots span:nth-child(3){animation-delay:.4s}
+.typing-dots span:nth-child(2){animation-delay:.2s;background:var(--ai-gradient-3)}.typing-dots span:nth-child(3){animation-delay:.4s;background:var(--ai-gradient-4)}
 @keyframes typing{0%,80%,100%{opacity:.3}40%{opacity:1}}
+
+/* ================= Local: token chips (@ agent, # source, / command) ================= */
+.token-chip{display:inline-flex;align-items:center;gap:var(--local-focus);height:var(--line-height-2);padding:0 var(--space-2) 0 calc(var(--space-1) + var(--local-focus));border-radius:var(--radius-2);font-size:var(--font-size-1);line-height:var(--line-height-1);font-weight:var(--font-weight-medium);white-space:nowrap;vertical-align:middle;max-width:100%}
+.token-chip .glyph{opacity:.85}
+.token-chip[data-kind="source"]{background:var(--primary-subtle);color:var(--primary-text)}
+.token-chip[data-kind="agent"]{background:var(--ai-bg-badge);box-shadow:inset 0 0 0 var(--local-hairline) var(--ai-badge-border);color:var(--primary-text)}
+.token-chip[data-kind="command"]{background:var(--surface-emphasis);color:var(--text-default)}
+button.token-chip:hover{background:var(--primary-subtle-hover)}
+button.token-chip[data-kind="command"]:hover{background:var(--surface-muted)}
+.token-chip .remove{display:inline-grid;place-items:center;width:var(--space-4);height:var(--space-4);margin-left:var(--local-focus);border-radius:var(--radius-1);color:inherit;opacity:.7}
+.token-chip .remove:hover{opacity:1;background:var(--surface-muted)}
+.token-chip .remove .ic{width:var(--space-3);height:var(--space-3)}
+.ctx-slot{display:contents}
+.ctx-toggle{color:var(--text-muted)}
+.ctx-toggle[aria-pressed="false"]{color:var(--text-subtle)}
+.composer-wrap{container-type:inline-size;container-name:composer}
+@container composer (max-width: 360px){.composer .cmd-label{position:absolute;width:var(--local-hairline);height:var(--local-hairline);overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}}
+
+/* ================= Local: routing tip (teaches # and @) ================= */
+.routing-tip{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap;padding:var(--space-2) var(--space-2) var(--space-2) var(--space-3);border-radius:var(--radius-card);background:var(--local-ai-wash-soft),var(--surface-raised);border:var(--local-hairline) solid var(--border-default);font-size:var(--font-size-1);line-height:var(--line-height-1);color:var(--text-muted)}
+.routing-tip .text{flex:1;min-width:0}
+.routing-tip .text b{color:var(--text-default);font-weight:var(--font-weight-medium)}
 
 /* ================= Local patterns (not in Scale) ================= */
 .proto-strip{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap;padding:var(--space-1) var(--space-3);background:var(--local-strip-bg);color:var(--local-strip-fg);font-size:var(--font-size-1);line-height:var(--line-height-1)}
@@ -310,7 +375,7 @@ input,select,textarea{font:inherit;color:inherit;margin:0}
 .breadcrumb .link:hover{color:var(--primary-text);text-decoration-color:currentColor}
 .breadcrumb .current{color:var(--text-default);font-weight:var(--font-weight-semibold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-.stage{flex:1;min-height:0;display:flex;position:relative}
+.stage{flex:1;min-height:0;display:flex;position:relative;container-type:inline-size;container-name:stage}
 .view{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
 .page{flex:1;min-height:0;overflow:auto;padding:var(--space-5) var(--space-6) var(--space-7)}
 .title-block{display:flex;align-items:flex-start;gap:var(--space-4);flex-wrap:wrap;margin-bottom:var(--space-4)}
@@ -318,6 +383,7 @@ input,select,textarea{font:inherit;color:inherit;margin:0}
 .title-block h1{margin:0;font-size:var(--font-size-6);line-height:var(--line-height-6);font-weight:var(--font-weight-semibold);letter-spacing:-.02em;text-wrap:balance}
 .title-block .meta{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap;margin-top:var(--space-1);font-size:var(--font-size-1);color:var(--text-muted)}
 .title-block .actions{display:flex;gap:var(--space-2);flex-wrap:wrap}
+.sd-button[aria-expanded="true"][data-tier="secondary"]{background:var(--primary-subtle);border-color:var(--primary-default);color:var(--primary-text)}
 
 .brief-scroll{flex:1;min-height:0;overflow:auto;padding:var(--space-5) var(--space-6) 0}
 .brief-wrap{max-width:var(--local-form-max);margin:0 auto;display:flex;flex-direction:column}
@@ -334,7 +400,6 @@ input,select,textarea{font:inherit;color:inherit;margin:0}
 .form-footer .saved{font-size:var(--font-size-1);color:var(--text-muted)}
 .review-count{display:inline-flex;align-items:center;gap:var(--space-2);font-size:var(--font-size-1);color:var(--text-muted)}
 .submitted{margin-bottom:var(--space-4)}
-
 .agent-marker{position:relative;display:inline-flex;align-items:center;gap:var(--space-1);height:var(--line-height-2);padding:0 var(--space-1);border-radius:var(--radius-pill);font-size:var(--font-size-0);font-weight:var(--font-weight-semibold);color:var(--primary-text);border:var(--local-hairline) solid transparent}
 .agent-marker::after{content:"";position:absolute;inset:calc(var(--space-2) * -1) calc(var(--space-1) * -1)}
 .agent-marker .ic{width:var(--space-3);height:var(--space-3)}
@@ -342,94 +407,141 @@ input,select,textarea{font:inherit;color:inherit;margin:0}
 .agent-marker[data-check="true"]{background:var(--warning-3);border-color:var(--warning-7);color:var(--warning-12)}
 .agent-marker[data-check="true"] .icon-warn{color:var(--warning-11)}
 
-.history{width:var(--local-history-w);flex:none;border-right:var(--local-hairline) solid var(--border-default);background:var(--surface-subtle);display:flex;flex-direction:column;min-height:0}
-.history .head{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-3) var(--space-3) var(--space-2)}
-.history .head h2{margin:0;font-size:var(--font-size-2);font-weight:var(--font-weight-semibold);flex:1}
-.history .search{margin:0 var(--space-3) var(--space-2);width:auto}
-.history .list{flex:1;overflow:auto;padding:0 var(--space-2) var(--space-3)}
-.history .group{font-size:var(--font-size-0);line-height:var(--line-height-0);font-weight:var(--font-weight-semibold);letter-spacing:.04em;text-transform:uppercase;color:var(--text-muted);padding:var(--space-3) var(--space-2) var(--space-1)}
+/* ---- LocalChatHistory (shared: AI section rail, panel rail, chat switcher) ---- */
+.history-search{margin:0 0 var(--space-2)}
+.history-list{flex:1;overflow:auto;min-height:0}
+.history-list .group{font-size:var(--font-size-0);line-height:var(--line-height-0);font-weight:var(--font-weight-semibold);letter-spacing:.04em;text-transform:uppercase;color:var(--text-muted);padding:var(--space-3) var(--space-2) var(--space-1)}
+.history-list .group:first-child{padding-top:var(--space-1)}
 .history-item{width:100%;text-align:left;display:flex;flex-direction:column;gap:var(--space-1);padding:var(--space-2);border-radius:var(--radius-control)}
 .history-item:hover{background:var(--surface-emphasis)}
 .history-item[aria-current="true"]{background:var(--primary-subtle)}
-.history-item .title{font-size:var(--font-size-1);line-height:var(--line-height-1);font-weight:var(--font-weight-medium);color:var(--text-default);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}
+.history-item .title{display:flex;align-items:center;gap:var(--space-1);font-size:var(--font-size-1);line-height:var(--line-height-1);font-weight:var(--font-weight-medium);color:var(--text-default);min-width:0}
+.history-item .title span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.history-item .title .ic{width:var(--space-3);height:var(--space-3);color:var(--text-muted)}
 .history-item .sub{display:flex;align-items:center;gap:var(--space-2);font-size:var(--font-size-0);color:var(--text-muted);min-width:0}
-.history .empty{padding:var(--space-4) var(--space-2);font-size:var(--font-size-1);color:var(--text-muted)}
+.history-list .empty{padding:var(--space-4) var(--space-2);font-size:var(--font-size-1);color:var(--text-muted)}
+
+.history{width:var(--local-history-w);flex:none;border-right:var(--local-hairline) solid var(--border-default);background:var(--surface-subtle);display:flex;flex-direction:column;min-height:0;padding:var(--space-3) var(--space-2) var(--space-2)}
+.history .head,.panel-rail .head{display:flex;align-items:center;gap:var(--space-2);padding:0 var(--space-1) var(--space-2)}
+.history .head h2,.panel-rail .head h2{margin:0;font-size:var(--font-size-2);font-weight:var(--font-weight-semibold);flex:1}
 .ai-view{flex-direction:row;position:relative}
-.ai-main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0;background:var(--surface-default)}
-.ai-main .head{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-4);border-bottom:var(--local-hairline) solid var(--border-default);min-height:var(--space-8)}
+.ai-main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0;background:var(--local-ai-wash),var(--surface-default)}
+.ai-main .head{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-4);min-height:var(--space-8)}
 .ai-main .head .title{font-weight:var(--font-weight-semibold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .history-toggle{display:none!important}
 
-.assistant-panel{width:var(--local-dock-w);flex:none;display:flex;flex-direction:column;min-height:0;border-left:var(--local-hairline) solid var(--border-default);background:var(--surface-default);position:relative}
-.assistant-panel .resize{position:absolute;left:calc(var(--space-1) * -1);top:0;bottom:0;width:var(--space-2);cursor:col-resize;z-index:5}
-.assistant-panel .resize:hover,.assistant-panel .resize:focus-visible{background:linear-gradient(to right,transparent 37%,var(--primary-default) 37%,var(--primary-default) 63%,transparent 63%)}
-.assistant-panel .head{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-2) var(--space-2) var(--space-4);border-bottom:var(--local-hairline) solid var(--border-default)}
-.assistant-panel .head-text{flex:1;min-width:0}
-.assistant-panel .head-title{display:flex;align-items:center;gap:var(--space-2);font-weight:var(--font-weight-semibold)}
-.assistant-panel .head-context{font-size:var(--font-size-1);line-height:var(--line-height-1);color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ---- LocalAssistantPanel ---- */
+.assistant-panel{width:var(--local-dock-w);flex:none;display:flex;flex-direction:column;min-height:0;border-left:var(--local-hairline) solid var(--border-default);background:var(--local-ai-wash),var(--surface-default);position:relative;z-index:5}
+.assistant-panel > .resize{position:absolute;left:calc(var(--space-1) * -1);top:0;bottom:0;width:var(--space-2);cursor:col-resize;z-index:6}
+.assistant-panel > .resize:hover,.assistant-panel > .resize:focus-visible{background:linear-gradient(to right,transparent 37%,var(--primary-default) 37%,var(--primary-default) 63%,transparent 63%)}
+.assistant-panel .panel-head{display:flex;align-items:center;gap:var(--space-1);height:var(--space-8);padding:0 var(--space-2) 0 var(--space-3);flex:none;border-bottom:var(--local-hairline) solid var(--border-subtle)}
+.assistant-panel .panel-head > .ic{margin-right:var(--space-1)}
+.assistant-panel .panel-head .spacer{flex:1}
+.assistant-panel .panel-title{margin:0;min-width:0;font-size:var(--font-size-2);line-height:var(--line-height-2);font-weight:var(--font-weight-semibold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.assistant-panel .head-mark{display:inline-grid;place-items:center;margin-right:var(--space-1)}
+.assistant-panel .panel-head #dock-back{margin-left:calc(var(--space-1) * -1)}
+.icon-button[aria-pressed="true"]{background:var(--primary-subtle);color:var(--primary-text)}
+.icon-button[aria-pressed="true"]:hover{background:var(--primary-subtle-hover)}
+.history-view{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-3) var(--space-3) 0}
+.history-view .history-search{margin:0}
+.history-view .history-search,.history-view .history-search:focus-within{background:var(--surface-raised)}
+.history-foot{margin:0;padding:var(--space-3) var(--space-1);border-top:var(--local-hairline) solid var(--border-subtle);font-size:var(--font-size-1);line-height:var(--line-height-1);color:var(--text-muted)}
+.history-list.roomy .group{padding:var(--space-4) var(--space-2) var(--space-2)}
+.history-list.roomy .group:first-child{padding-top:var(--space-2)}
+.history-list.roomy .history-item{padding:var(--space-3);gap:var(--space-1);border-radius:var(--radius-card)}
+.history-list.roomy .history-item + .history-item{margin-top:var(--local-focus)}
+.history-list.roomy .history-item .title{font-size:var(--font-size-2);line-height:var(--line-height-2)}
+.history-list.roomy .history-item .title .ic{width:var(--space-4);height:var(--space-4)}
+.history-list.roomy .history-item .preview{display:block;font-size:var(--font-size-1);line-height:var(--line-height-1);color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.history-list.roomy .history-item .sub{margin-top:var(--space-1)}
+.history-item .preview{display:none}
+.history-list.roomy .history-item:hover{background:var(--surface-raised);box-shadow:inset 0 0 0 var(--local-hairline) var(--border-default)}
+.history-list.roomy .history-item[aria-current="true"]{background:var(--primary-subtle);box-shadow:none}
+.panel-body{flex:1;min-height:0;display:flex}
+.panel-rail{width:var(--local-panel-rail-w);flex:none;display:none;flex-direction:column;min-height:0;padding:var(--space-3) var(--space-2) var(--space-2);border-right:var(--local-hairline) solid var(--border-default);background:var(--surface-subtle)}
+.assistant-panel[data-mode="full"]{position:absolute;inset:0;width:auto;z-index:25;border-left:0}
+.assistant-panel[data-mode="full"] > .resize{display:none}
+.assistant-panel[data-mode="full"] .panel-rail{display:flex}
+.assistant-panel[data-mode="full"] .chat .thread-inner,.assistant-panel[data-mode="full"] .chat .composer-wrap{max-width:var(--local-reading-max);width:100%;margin-inline:auto}
 
-.chat{flex:1;min-height:0;display:flex;flex-direction:column}
+/* ---- Chat layout ---- */
+.chat{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
 .chat .thread{flex:1;min-height:0;overflow:auto;padding:var(--space-4)}
-.chat .thread-inner{display:flex;flex-direction:column;gap:var(--space-4)}
+.chat .thread-inner{display:flex;flex-direction:column;gap:var(--space-5);min-height:100%}
+.chat.is-empty .thread-inner{justify-content:center}
 .chat.full .thread{padding:var(--space-5) var(--space-4)}
-.chat.full .thread-inner,.chat.full .composer{max-width:var(--local-reading-max);width:100%;margin-inline:auto}
-.chat.full.is-empty .thread{flex:0 1 auto;margin-top:auto}
-.chat.full.is-empty .composer{margin-bottom:auto}
-.greeting{display:flex;flex-direction:column;gap:var(--space-2)}
-.greeting .hi{font-size:var(--font-size-6);line-height:var(--line-height-6);font-weight:var(--font-weight-semibold);letter-spacing:-.01em}
-.greeting p{margin:0 0 var(--space-2);color:var(--text-muted)}
-.chat.full .greeting{text-align:center;align-items:center}
-.starters{display:flex;flex-direction:column;gap:var(--space-2);align-items:flex-start}
-.chat.full .starters{align-items:center}
-.message-actions{display:flex;gap:var(--space-1);flex-wrap:wrap}
+.chat.full .thread-inner,.chat.full .composer-wrap{max-width:var(--local-reading-max);width:100%;margin-inline:auto}
+.message-actions{display:flex;gap:var(--space-1);flex-wrap:wrap;opacity:.75;transition:opacity var(--duration-fast) var(--ease-out)}
+.chat-message:hover .message-actions,.message-actions:focus-within{opacity:1}
 .choice-row{display:flex;gap:var(--space-2);flex-wrap:wrap;align-items:center}
 .next-steps{display:flex;flex-direction:column;gap:var(--space-2);align-items:flex-start}
 .next-steps .label,.wrong-label{font-size:var(--font-size-0);line-height:var(--line-height-0);font-weight:var(--font-weight-semibold);letter-spacing:.04em;text-transform:uppercase;color:var(--text-muted)}
 .message-actions .sd-button[data-wrong="true"]:hover,.message-actions .sd-button[data-wrong="true"][aria-expanded="true"]{background:var(--error-3);color:var(--error-12)}
-
-.source-pill{display:inline-flex;align-items:baseline;gap:var(--space-1);height:var(--local-pill-h);padding:0 var(--space-2);margin-left:var(--space-1);border-radius:var(--radius-2);background:var(--surface-muted);color:var(--text-muted);font-size:var(--font-size-1);line-height:var(--local-pill-h);font-weight:var(--font-weight-medium);vertical-align:baseline}
-.source-pill .name{max-width:var(--local-pill-name-max);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.source-pill:hover,.source-pill:focus-visible{background:var(--surface-emphasis);color:var(--text-default)}
-
+.source-pill{display:inline-flex;align-items:baseline;gap:var(--space-1);height:var(--local-pill-h);padding:0 var(--space-2);margin-left:var(--space-1);border-radius:var(--radius-2);background:var(--surface-raised);box-shadow:inset 0 0 0 var(--local-hairline) var(--border-default);color:var(--text-muted);font-size:var(--font-size-1);line-height:var(--local-pill-h);font-weight:var(--font-weight-medium);vertical-align:baseline}
+.source-pill .name{max-width:calc(var(--local-card-w) / 2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.source-pill:hover,.source-pill:focus-visible{box-shadow:inset 0 0 0 var(--local-hairline) var(--border-emphasis);color:var(--text-default)}
 .field-receipt{display:flex;align-items:center;gap:var(--space-1);flex-wrap:wrap;padding:var(--space-2);border:var(--local-hairline) solid var(--border-default);border-radius:var(--radius-card);background:var(--surface-subtle)}
 .field-receipt .label{font-size:var(--font-size-1);font-weight:var(--font-weight-semibold);color:var(--text-muted);margin-right:var(--space-1)}
 .field-receipt .undo{margin-left:auto}
 .field-receipt[data-undone="true"] .sd-button[data-field]{text-decoration:line-through;color:var(--text-muted)}
-
-.change-card{border:var(--local-hairline) solid var(--border-default);border-radius:var(--radius-card);padding:var(--space-3);background:var(--surface-subtle);display:flex;flex-direction:column;gap:var(--space-3)}
+.change-card{border:var(--local-hairline) solid var(--border-default);border-radius:var(--radius-card);padding:var(--space-3);background:var(--surface-raised);display:flex;flex-direction:column;gap:var(--space-3)}
 .change-card .title{font-weight:var(--font-weight-semibold)}
 .change-card .rows{display:flex;flex-direction:column;gap:var(--space-3)}
 .change-card .actions{display:flex;gap:var(--space-2);flex-wrap:wrap}
 .change-card .done{display:flex;align-items:center;gap:var(--space-1);color:var(--success-12);font-weight:var(--font-weight-medium);font-size:var(--font-size-1)}
 .change-card .done .ic{color:var(--success-11)}
 
-.composer{padding:var(--space-2) var(--space-4) var(--space-3);display:flex;flex-direction:column;gap:var(--space-2)}
-.composer .disclaimer{margin:0;text-align:center;font-size:var(--font-size-1);line-height:var(--line-height-1);color:var(--text-muted)}
-.composer .box{position:relative;border:var(--local-hairline) solid var(--text-subtle);border-radius:var(--radius-card);background:var(--surface-default);transition:border-color var(--duration-fast) var(--ease-out)}
-.composer .box:focus-within{border-color:var(--primary-default)}
-.composer .box:has(.input:focus-visible){outline:var(--local-focus) solid var(--accent-9);outline-offset:var(--local-focus)}
+/* ---- LocalComposer + LocalCommandMenu ---- */
+.composer-wrap{padding:var(--space-2) var(--space-3) var(--space-3);display:flex;flex-direction:column;gap:var(--space-2)}
+.composer-wrap .disclaimer{margin:0;text-align:center;font-size:var(--font-size-0);line-height:var(--line-height-0);color:var(--text-muted)}
+.composer{position:relative;border:var(--local-hairline) solid var(--text-subtle);border-radius:var(--radius-5);background:var(--surface-raised);box-shadow:var(--shadow-2);transition:border-color var(--duration-fast) var(--ease-out)}
+.composer:focus-within{border-color:var(--primary-default)}
+.composer:has(.input:focus-visible){outline:var(--local-focus) solid var(--accent-9);outline-offset:var(--local-focus)}
+.composer .chip-row{display:flex;flex-wrap:wrap;gap:var(--space-1);padding:var(--space-2) var(--space-2) 0}
 .composer .input{display:block;width:100%;border:0;outline:none;resize:none;background:transparent;padding:var(--space-2) var(--space-3) var(--space-1);font-size:var(--font-size-2);line-height:var(--line-height-2);min-height:var(--space-7);max-height:calc(var(--space-9) * 2.5)}
 .composer .input::placeholder{color:var(--text-subtle)}
 .composer .input:focus-visible{outline:none}
 .composer .tools{display:flex;align-items:center;gap:var(--space-1);padding:var(--space-1) var(--space-2) var(--space-2)}
 .composer .tools .spacer{flex:1}
-.source-select{display:inline-flex;align-items:center;gap:var(--space-1);max-width:var(--local-chip-max);height:var(--space-5);padding:0 var(--space-2);border-radius:var(--radius-control);border:var(--local-hairline) solid var(--border-default);font-size:var(--font-size-1);font-weight:var(--font-weight-medium);color:var(--text-muted)}
-.source-select span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.source-select b{color:var(--text-default);font-weight:var(--font-weight-semibold)}
-.source-select:hover,.source-select[aria-expanded="true"]{background:var(--surface-emphasis);color:var(--text-default)}
-.source-select .ic{width:var(--space-3);height:var(--space-3)}
+.composer .tools .sd-button .glyph{font-size:var(--font-size-1)}
+.agent-picker{display:inline-flex;align-items:center;gap:var(--space-1);height:calc(var(--space-6) - var(--space-1));max-width:calc(var(--local-card-w) / 1.6);padding:0 var(--space-1) 0 var(--local-focus);border-radius:var(--radius-pill);border:var(--local-hairline) solid var(--border-default);background:var(--surface-default);font-size:var(--font-size-1);font-weight:var(--font-weight-semibold);color:var(--text-default)}
+.agent-picker span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.agent-picker .tile{width:var(--space-5);height:var(--space-5);border-radius:var(--radius-pill);display:grid;place-items:center;flex:none}
+.agent-picker .tile .ic{width:var(--space-3);height:var(--space-3)}
+.agent-picker > .ic{width:var(--space-3);height:var(--space-3);color:var(--text-muted)}
+.agent-picker:hover,.agent-picker[aria-expanded="true"]{background:var(--surface-emphasis)}
+.agent-picker.is-flash{border-color:var(--primary-default)}
+.tile[data-kind="auto"]{background:var(--ai-send-bg);color:var(--text-on-media)}
+.tile[data-kind="agent"]{background:var(--ai-bg-badge);box-shadow:inset 0 0 0 var(--local-hairline) var(--ai-badge-border);color:var(--primary-text)}
+.tile[data-kind="source"]{background:var(--primary-subtle);color:var(--primary-text)}
+.tile[data-kind="command"]{background:var(--surface-emphasis);color:var(--text-default)}
+.send-button{width:var(--space-6);height:var(--space-6);border-radius:var(--radius-pill);display:grid;place-items:center;background:var(--ai-send-bg);color:var(--text-on-media);transition:transform var(--duration-fast) var(--ease-out)}
+.send-button:hover{transform:translateY(calc(var(--local-hairline) * -1))}
+.send-button[disabled]{background:var(--surface-muted);color:var(--text-disabled);cursor:default;transform:none}
 .continue{display:flex;justify-content:center;padding:var(--space-3) var(--space-4)}
-.suggestion-list{position:absolute;left:0;right:0;bottom:calc(100% + var(--space-2));max-height:calc(var(--space-9) * 4.5);overflow:auto;background:var(--surface-raised);border-radius:var(--radius-2);box-shadow:var(--shadow-4);padding:var(--space-1);z-index:30}
-.suggestion-list .group{padding:var(--space-2) var(--space-2) var(--space-1);font-size:var(--font-size-0);line-height:var(--line-height-0);font-weight:var(--font-weight-semibold);letter-spacing:.04em;text-transform:uppercase;color:var(--text-muted)}
-.suggestion-list .option{display:flex;align-items:flex-start;gap:var(--space-2);padding:var(--space-2);border-radius:var(--radius-2);cursor:pointer;font-size:var(--font-size-2);line-height:var(--line-height-2)}
-.suggestion-list .option .ic{margin-top:var(--local-focus);color:var(--text-muted)}
-.suggestion-list .option[aria-selected="true"]{background:var(--primary-subtle)}
-.suggestion-list .option[aria-selected="true"] .ic{color:var(--primary-text)}
-.suggestion-list .text{display:flex;flex-direction:column;min-width:0}
-.suggestion-list .hint{font-size:var(--font-size-1);color:var(--text-muted)}
-.suggestion-list .check{margin-left:auto;color:var(--primary-text)}
+.command-menu{position:absolute;left:0;right:0;bottom:calc(100% + var(--space-2));display:flex;flex-direction:column;max-height:calc(var(--space-9) * 5.5);background:var(--surface-raised);border-radius:var(--radius-modal);box-shadow:var(--shadow-4);z-index:30;overflow:hidden}
+.command-menu .menu-tabs{display:flex;gap:var(--local-focus);padding:var(--space-1);border-bottom:var(--local-hairline) solid var(--border-subtle)}
+.command-menu .menu-tab{display:inline-flex;align-items:center;gap:var(--space-1);height:var(--space-6);padding:0 var(--space-2);border-radius:var(--radius-2);font-size:var(--font-size-1);font-weight:var(--font-weight-medium);color:var(--text-muted)}
+.command-menu .menu-tab:hover{background:var(--surface-emphasis);color:var(--text-default)}
+.command-menu .menu-tab[aria-selected="true"]{background:var(--surface-emphasis);color:var(--text-default)}
+.command-menu .menu-title{padding:var(--space-2) var(--space-3) var(--space-1);font-size:var(--font-size-0);line-height:var(--line-height-0);font-weight:var(--font-weight-semibold);letter-spacing:.04em;text-transform:uppercase;color:var(--text-muted)}
+.command-menu .menu-list{flex:1;min-height:0;overflow:auto;padding:var(--space-1)}
+.command-menu .group{padding:var(--space-2) var(--space-2) var(--space-1);font-size:var(--font-size-0);line-height:var(--line-height-0);color:var(--text-muted)}
+.command-menu .option{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--space-3);padding:var(--space-2);border-radius:var(--radius-2);cursor:pointer}
+.command-menu .option .tile{width:calc(var(--space-6) - var(--space-1));height:calc(var(--space-6) - var(--space-1));border-radius:var(--radius-card);display:grid;place-items:center}
+.command-menu .option .tile .ic{width:var(--space-4);height:var(--space-4)}
+.command-menu .option .tile .glyph{font-size:var(--font-size-2)}
+.command-menu .option .text{display:flex;flex-direction:column;min-width:0}
+.command-menu .option .name{font-size:var(--font-size-2);font-weight:var(--font-weight-medium);color:var(--text-default);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.command-menu .option .desc{font-size:var(--font-size-1);line-height:var(--line-height-1);color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.command-menu .option .hint{font-size:var(--font-size-0);color:var(--text-muted);white-space:nowrap;display:flex;align-items:center;gap:var(--space-1)}
+.command-menu .option .hint .ic{width:var(--space-4);height:var(--space-4);color:var(--primary-text)}
+.command-menu .option[aria-selected="true"]{background:var(--primary-subtle)}
+.command-menu .menu-empty{padding:var(--space-4) var(--space-3);font-size:var(--font-size-1);color:var(--text-muted)}
+.command-menu .menu-foot{display:flex;flex-wrap:wrap;gap:var(--space-3);padding:var(--space-2) var(--space-3);border-top:var(--local-hairline) solid var(--border-subtle);font-size:var(--font-size-0);color:var(--text-muted)}
+.command-menu .menu-foot span{display:inline-flex;align-items:center;gap:var(--space-1)}
 
-.drawer{position:fixed;top:var(--space-3);bottom:var(--space-3);right:max(16px, env(safe-area-inset-right, 0px));width:var(--local-drawer-w);max-width:calc(100vw - var(--space-6));z-index:65;background:var(--surface-raised);border-radius:var(--radius-modal);box-shadow:var(--shadow-6);display:flex;flex-direction:column;overflow:hidden}
+.drawer{position:fixed;top:var(--space-3);bottom:var(--space-3);right:max(var(--space-4), env(safe-area-inset-right, 0px));width:var(--local-drawer-w);max-width:calc(100vw - var(--space-6));z-index:65;background:var(--surface-raised);border-radius:var(--radius-modal);box-shadow:var(--shadow-6);display:flex;flex-direction:column;overflow:hidden}
 .drawer .head{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-3) var(--space-4);border-bottom:var(--local-hairline) solid var(--border-default)}
 .drawer .head h2{margin:0;font-size:var(--font-size-3);font-weight:var(--font-weight-semibold);flex:1}
 .drawer .body{overflow:auto;padding:var(--space-2) var(--space-4) var(--space-4)}
@@ -441,6 +553,10 @@ input,select,textarea{font:inherit;color:inherit;margin:0}
 .question .owner{font-weight:var(--font-weight-semibold);color:var(--text-default)}
 .question .assume{font-size:var(--font-size-1);color:var(--primary-text)}
 
+/* ---- Motion: panel content enters, layout snaps ---- */
+@keyframes panelIn{from{opacity:0;transform:translateX(var(--space-2))}to{opacity:1;transform:none}}
+.assistant-panel.is-entering .panel-body,.assistant-panel.is-entering .panel-head{animation:panelIn var(--duration-base) var(--ease-out)}
+
 /* ================= Responsive ================= */
 @media (max-width: 1280px){
   .sidebar{width:var(--local-sidebar-w-collapsed)}
@@ -449,9 +565,14 @@ input,select,textarea{font:inherit;color:inherit;margin:0}
   .sidebar .brand,.sidebar .me{justify-content:center;padding-inline:0}
   .page-header .search{width:calc(var(--local-search-w) * .75)}
 }
-@media (max-width: 900px){
+@container stage (max-width: 900px){
   .assistant-panel{position:absolute;inset:0;width:auto;z-index:20;border-left:0}
-  .assistant-panel .resize{display:none}
+  .assistant-panel > .resize{display:none}
+}
+@container stage (max-width: 700px){
+  .assistant-panel[data-mode="full"] .panel-rail{display:none}
+}
+@media (max-width: 900px){
   .form-grid{grid-template-columns:minmax(0,1fr)}
   .history{position:absolute;inset:0 auto 0 0;z-index:15;box-shadow:var(--shadow-6)}
   .history:not(.open){display:none}
@@ -468,15 +589,16 @@ input,select,textarea{font:inherit;color:inherit;margin:0}
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
 }
 </style>
-
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="aiGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c818f"/><stop offset=".45" stop-color="#29A383"/><stop offset="1" stop-color="#5B5BD6"/></linearGradient></defs></svg>
+</head>
+<body>
+<svg class="svg-defs" aria-hidden="true" focusable="false"><defs><linearGradient id="aiGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="stop-1"/><stop offset=".45" class="stop-2"/><stop offset="1" class="stop-4"/></linearGradient></defs></svg>
 
 <div class="app" id="app">
   <div class="proto-strip" role="toolbar" aria-label="Prototype controls">
     <span class="tag">Prototype</span>
     <div class="sd-segmented-control" data-scale="SegmentedControl" data-size="1" role="radiogroup" aria-label="Go to">
       <button type="button" class="item" role="radio" data-goto="project" aria-checked="false">Project</button>
-      <button type="button" class="item" role="radio" data-goto="brief" aria-checked="false">New brief</button>
+      <button type="button" class="item" role="radio" data-goto="brief" aria-checked="false">Brief</button>
       <button type="button" class="item" role="radio" data-goto="ai" aria-checked="false">AI section</button>
     </div>
     <span class="note">Unity 8 · Scale components · scripted responses</span>
@@ -521,7 +643,7 @@ input,select,textarea{font:inherit;color:inherit;margin:0}
                 <div class="meta"><span>Nike</span><span aria-hidden="true">·</span><span>EMEA</span><span aria-hidden="true">·</span><span class="cell-num">Launch 3 Feb 2027</span><span class="badge" data-scale="StatusBadge" data-status="progress" data-size="1">In progress</span></div>
               </div>
               <div class="actions">
-                <button type="button" class="sd-button" data-scale="Button" data-tier="secondary" data-size="2" id="ask-ai" aria-expanded="false" aria-controls="dock"><svg class="ic ic-ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/></svg>Ask AI</button>
+                <button type="button" class="sd-button" data-scale="Button" data-tier="secondary" data-size="2" id="ask-ai" aria-expanded="false" aria-controls="dock"><svg class="ic ic-ai" data-scale="PlannedSparkleIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/></svg>Ask AI</button>
                 <button type="button" class="sd-button" data-scale="Button" data-tier="primary" data-size="2" id="new-brief-btn" data-ic="plus">New brief</button>
               </div>
             </div>
@@ -549,14 +671,14 @@ input,select,textarea{font:inherit;color:inherit;margin:0}
                   <div class="meta"><span>Project: Nike Spring '27 Toddler</span><span class="badge" data-scale="StatusBadge" data-status="draft" data-size="1" id="brief-status">Draft</span></div>
                 </div>
                 <div class="actions">
-                  <button type="button" class="sd-button" data-scale="Button" data-tier="secondary" data-size="2" id="fill-btn"><svg class="ic ic-ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/></svg>Fill with Briefing agent</button>
+                  <button type="button" class="sd-button" data-scale="Button" data-tier="secondary" data-size="2" id="fill-btn" aria-expanded="false" aria-controls="dock"><svg class="ic ic-ai" data-scale="PlannedSparkleIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/></svg>Fill with Briefing agent</button>
                 </div>
               </div>
               <div class="submitted" id="submitted" hidden></div>
               <form class="form-card" id="brief-form" novalidate>
                 <div class="card-head">
                   <h2>Campaign brief</h2>
-                  <span class="assisted" id="assist-tag" hidden><svg class="ic ic-ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/></svg><span class="ai-badge">Agent assisted</span></span>
+                  <span class="assisted" id="assist-tag" hidden><svg class="ic ic-ai" data-scale="PlannedSparkleIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/></svg><span class="ai-badge" data-scale="PlannedAIBadge">Agent assisted</span></span>
                 </div>
                 <div id="form-sections"></div>
               </form>
@@ -571,39 +693,51 @@ input,select,textarea{font:inherit;color:inherit;margin:0}
         </main>
 
         <main class="view ai-view" id="view-ai" hidden>
-          <aside class="history" id="hist" aria-label="Chat history" data-local="LocalChatHistory">
+          <aside class="history" id="hist" aria-label="Chat history" data-scale="LocalChatHistory">
             <div class="head">
               <h2>Chats</h2>
-              <button type="button" class="sd-button" data-scale="Button" data-tier="secondary" data-size="1" id="new-chat" data-ic="plus">New chat</button>
+              <button type="button" class="sd-button" data-scale="Button" data-tier="secondary" data-size="1" id="new-chat" data-ic="compose">New chat</button>
             </div>
-            <label class="sd-text-field field-slot search" data-scale="TextField" data-size="2" data-story="With Slots"><span data-ic="search"></span><span class="sr-only">Search chats</span><input id="hist-q" type="search" placeholder="Search chats" autocomplete="off"></label>
-            <div class="list" id="hist-list"></div>
+            <label class="sd-text-field field-slot history-search" data-scale="TextField" data-size="1" data-story="With Slots"><span data-ic="search"></span><span class="sr-only">Search chats</span><input id="hist-q" type="search" placeholder="Search chats" autocomplete="off"></label>
+            <div class="history-list" id="hist-list"></div>
           </aside>
           <section class="ai-main">
-            <div class="ai-stripe" aria-hidden="true"></div>
+            <div class="ai-stripe" data-scale="PlannedGradientBorder" data-story="Top Stripe" aria-hidden="true"></div>
             <div class="head">
               <button type="button" class="icon-button history-toggle" data-scale="IconButton" data-tier="ghost" data-size="2" id="hist-toggle" aria-label="Show chats" aria-expanded="false" aria-controls="hist" data-ic="menu"></button>
-              <svg class="ic ic-ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/></svg>
+              <svg class="ic ic-ai" data-scale="PlannedSparkleIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/></svg>
               <span class="title" id="ai-head-title">New chat</span>
-              <span class="ai-badge">AI</span>
             </div>
             <div class="chat full" id="chat-main"></div>
           </section>
         </main>
 
-        <aside class="assistant-panel" id="dock" aria-label="AI assistant" data-local="LocalAssistantPanel" hidden>
+        <aside class="assistant-panel" id="dock" aria-label="AI assistant" data-scale="LocalAssistantPanel" data-mode="docked" hidden>
           <div class="resize" id="dock-resize" role="separator" aria-orientation="vertical" aria-label="Resize assistant" aria-valuemin="340" aria-valuemax="560" aria-valuenow="400" tabindex="0"></div>
-          <div class="ai-stripe" aria-hidden="true"></div>
-          <header class="head">
-            <svg class="ic ic-ai" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/></svg>
-            <div class="head-text">
-              <div class="head-title"><span id="dock-title">Briefing agent</span><span class="ai-badge">AI</span></div>
-              <div class="head-context" id="dock-ctx"></div>
-            </div>
-            <button type="button" class="icon-button" data-scale="IconButton" data-tier="ghost" data-size="2" id="dock-expand" aria-label="Open this chat in the AI section" title="Open in AI section" data-ic="expand"></button>
-            <button type="button" class="icon-button" data-scale="IconButton" data-tier="ghost" data-size="2" id="dock-close" aria-label="Close assistant" title="Close" data-ic="x"></button>
+          <div class="ai-stripe" data-scale="PlannedGradientBorder" data-story="Top Stripe" aria-hidden="true"></div>
+          <header class="panel-head">
+            <button type="button" class="icon-button" data-scale="IconButton" data-tier="ghost" data-size="2" id="dock-back" aria-label="Back to chat" title="Back to chat" data-ic="back" hidden></button>
+            <span class="head-mark" id="dock-mark"><svg class="ic ic-ai" data-scale="PlannedSparkleIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/></svg></span>
+            <h2 class="panel-title" id="dock-title">New chat</h2>
+            <span class="spacer"></span>
+            <button type="button" class="icon-button" data-scale="IconButton" data-tier="ghost" data-size="2" id="dock-hist" aria-label="Chat history" title="Chat history" aria-pressed="false" aria-controls="dock-histview" data-ic="history"></button>
+            <button type="button" class="icon-button" data-scale="IconButton" data-tier="ghost" data-size="2" id="dock-new" aria-label="New chat" title="New chat" data-ic="compose"></button>
+            <button type="button" class="icon-button" data-scale="IconButton" data-tier="ghost" data-size="2" id="dock-full" aria-label="Full screen" title="Full screen" data-ic="maximize"></button>
+            <button type="button" class="icon-button" data-scale="IconButton" data-tier="ghost" data-size="2" id="dock-close" aria-label="Close assistant" title="Close" data-ic="collapse"></button>
           </header>
-          <div class="chat docked" id="chat-dock"></div>
+          <div class="panel-body">
+            <aside class="panel-rail" id="dock-rail" aria-label="Chat history" data-scale="LocalChatHistory">
+              <div class="head"><h2>Chats</h2><button type="button" class="sd-button" data-scale="Button" data-tier="secondary" data-size="1" id="dock-rail-new" data-ic="compose">New chat</button></div>
+              <label class="sd-text-field field-slot history-search" data-scale="TextField" data-size="1" data-story="With Slots"><span data-ic="search"></span><span class="sr-only">Search chats</span><input id="dock-rail-q" type="search" placeholder="Search chats" autocomplete="off"></label>
+              <div class="history-list" id="dock-rail-list"></div>
+            </aside>
+            <section class="history-view" id="dock-histview" aria-label="Chat history" data-scale="LocalChatHistory" data-story="Panel" hidden>
+              <label class="sd-text-field field-slot history-search" data-scale="TextField" data-size="2" data-story="With Slots"><span data-ic="search"></span><span class="sr-only">Search chats</span><input id="dock-hv-q" type="search" placeholder="Search chats" autocomplete="off"></label>
+              <div class="history-list roomy" id="dock-hv-list"></div>
+              <p class="history-foot">Chats you start on a page stay with that page. Others open read-only.</p>
+            </section>
+            <div class="chat docked" id="chat-dock"></div>
+          </div>
         </aside>
       </div>
     </div>
@@ -622,11 +756,12 @@ input,select,textarea{font:inherit;color:inherit;margin:0}
     </div>
   </div>
 </div>
-<aside class="drawer" id="drawer" aria-labelledby="dr-title" data-local="LocalDrawer" hidden>
+<aside class="drawer" id="drawer" aria-labelledby="dr-title" data-scale="LocalDrawer" hidden>
   <div class="head"><h2 id="dr-title">Open questions</h2><button type="button" class="icon-button" data-scale="IconButton" data-tier="ghost" data-size="2" id="drawer-close" aria-label="Close open questions" data-ic="x"></button></div>
   <div class="body" id="drawer-body"></div>
 </aside>
 <div class="toast" data-scale="Toast" data-variant="soft" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="sr-only" id="live" aria-live="polite"></div>
 
 <script>
 (function(){
@@ -642,14 +777,17 @@ var ICON={
   users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
-  send:'<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>',
+  arrowup:'<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',
   x:'<path d="M18 6 6 18M6 6l12 12"/>',
   chevron:'<path d="m6 9 6 6 6-6"/>',
   undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
   flag:'<path d="M4 22V4"/><path d="M4 4h13l-2 4 2 4H4"/>',
   refresh:'<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/>',
   copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
-  expand:'<path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/>',
+  maximize:'<path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/>',
+  minimize:'<path d="M4 14h6v6"/><path d="M20 10h-6V4"/><path d="m14 10 7-7"/><path d="m3 21 7-7"/>',
+  collapse:'<path d="m6 17 5-5-5-5"/><path d="m13 17 5-5-5-5"/>',
+  compose:'<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.4 2.6a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   book:'<path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2.5z"/><path d="M8 7h8"/>',
@@ -663,15 +801,19 @@ var ICON={
   list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
   menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
   moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>',
-  auto:'<path d="M4 12h4l3-7 4 14 3-7h2"/>'
+  bulb:'<path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V18h6v-1.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/>',
+  paperclip:'<path d="m21.4 11.1-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  back:'<path d="m15 18-6-6 6-6"/>',
+  history:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>',
+  chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>'
 };
-function ic(n,c){return '<svg class="ic '+(c||'')+'" viewBox="0 0 24 24" aria-hidden="true">'+(ICON[n]||'')+'</svg>'}
+function ic(n,c){return '<svg class="ic '+(c||'')+'"'+(/ic-ai/.test(c||'')?' data-scale="PlannedSparkleIcon"':'')+' viewBox="0 0 24 24" aria-hidden="true">'+(ICON[n]||'')+'</svg>'}
 function hydrate(root){$$('[data-ic]',root).forEach(function(el){if(el.getAttribute('data-ic-done'))return;el.insertAdjacentHTML('afterbegin',ic(el.getAttribute('data-ic')));el.setAttribute('data-ic-done','1')})}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function clock(){var d=new Date();var h=d.getHours(),m=d.getMinutes();return (h<10?'0':'')+h+':'+(m<10?'0':'')+m}
 var uid=0;function nid(p){uid++;return (p||'m')+uid}
 
-/* Scale markup helpers */
 function attrs(o){var s='';for(var k in o){if(o[k]===false||o[k]==null)continue;s+=' '+k+(o[k]===true?'':'="'+esc(o[k])+'"')}return s}
 function button(tier,size,label,a,icon,cls){
   return '<button type="button" class="sd-button'+(cls?' '+cls:'')+'" data-scale="Button" data-tier="'+tier+'" data-size="'+size+'"'+attrs(a||{})+'>'+(icon?ic(icon):'')+label+'</button>';
@@ -680,18 +822,44 @@ function badge(color,label){return '<span class="sd-badge" data-scale="Badge" da
 function statusBadge(status,label){return '<span class="badge" data-scale="StatusBadge" data-status="'+status+'" data-size="1">'+esc(label)+'</span>'}
 function callout(status,html,size){return '<div class="sd-callout" data-scale="Callout" data-status="'+status+'" data-variant="soft" data-size="'+(size||'2')+'" role="status">'+ic(status==='success'?'check':'info')+'<div>'+html+'</div></div>'}
 
-/* ---------------- Data ---------------- */
-var SOURCES=[
-  {id:'auto',name:'Auto',group:'',desc:'Picks a source for each question and shows which one it used'},
-  {id:'brand',name:'Brand guidelines',group:'Knowledge',desc:'Brand Identity Guidelines v4.2 and addenda'},
-  {id:'resourcing',name:'Resourcing',group:'Knowledge',desc:'Resource planner, actuals and allocations'},
-  {id:'help',name:'Site help',group:'Knowledge',desc:'How to use this site'},
-  {id:'briefing',name:'Briefing agent',group:'Agents',desc:'Builds briefs on the brief form'},
-  {id:'tasks',name:'Task agent',group:'Agents',desc:'Finds and creates tasks'},
-  {id:'research',name:'Competitor research agent',group:'Agents',desc:'Scans competitor sites and news'}
+/* ================= Catalogue: agents (@), sources (#), commands (/) ================= */
+var AGENTS=[
+  {id:'auto',name:'Auto',desc:'Picks the right agent and source for each question'},
+  {id:'briefing',name:'Briefing agent',desc:'Builds briefs on the brief form'},
+  {id:'tasks',name:'Task agent',desc:'Finds, creates and updates tasks'},
+  {id:'research',name:'Competitor research agent',desc:'Scans competitor sites and news'}
 ];
-function src(id){for(var i=0;i<SOURCES.length;i++)if(SOURCES[i].id===id)return SOURCES[i];return null}
+var KSOURCES=[
+  {id:'resourcing',name:'Resourcing',desc:'Allocations, actuals and capacity',meta:'Live'},
+  {id:'brand',name:'Brand guidelines',desc:'Brand Identity Guidelines v4.2 and addenda',meta:'38 docs'},
+  {id:'archive',name:'Campaign archive',desc:'Past briefs, results and wrap reports',meta:'1,204 docs'},
+  {id:'help',name:'Site help',desc:'How to use this site',meta:'96 articles'}
+];
+var COMMANDS=[
+  {id:'summarise',name:'Summarise',desc:'Summarise this page',on:['project','brief'],hint:'Optional: what should I focus on?',now:true},
+  {id:'find',name:'Find',desc:'Find tasks, briefs or assets',on:['project','general'],hint:'What are you looking for?'},
+  {id:'create-task',name:'Create task',desc:'Draft a task for you to confirm',on:['project'],hint:'What is the task?'},
+  {id:'new-brief',name:'New brief',desc:'Open a blank brief with the Briefing agent',on:['project','general'],hint:'Optional: what is it for?',now:true},
+  {id:'start-from',name:'Start from a past brief',desc:'Show briefs like this one',on:['brief'],hint:'',now:true},
+  {id:'compare',name:'Compare documents',desc:'Open two versions side by side',on:['project','general'],hint:'Which documents?'}
+];
+function find(list,id){for(var i=0;i<list.length;i++)if(list[i].id===id)return list[i];return null}
+function agentById(id){return find(AGENTS,id)||AGENTS[0]}
+function sourceById(id){return find(KSOURCES,id)}
+function cmdById(id){return find(COMMANDS,id)}
+var GLYPH={agent:'@',source:'#',command:'/'};
+var MODE_KIND={'@':'agent','#':'source','/':'command'};
+function tokenName(kind,id){if(kind==='agent')return agentById(id).name;if(kind==='source')return (sourceById(id)||{}).name;var c=cmdById(id);return c?c.id:id}
+function tokenChip(kind,id,clickable){
+  var inner='<span class="glyph">'+GLYPH[kind]+'</span>'+esc(tokenName(kind,id));
+  if(!clickable)return '<span class="token-chip" data-scale="LocalTokenChip" data-kind="'+kind+'">'+inner+'</span>';
+  var label=kind==='source'?'Add #'+tokenName(kind,id)+' to your next message':(kind==='agent'?'Ask '+tokenName(kind,id)+' directly':'Use /'+tokenName(kind,id));
+  return '<button type="button" class="token-chip" data-scale="LocalTokenChip" data-kind="'+kind+'" data-act="use-token" data-tok-kind="'+kind+'" data-tok-id="'+id+'" title="'+esc(label)+'" aria-label="'+esc(label)+'">'+inner+'</button>';
+}
+function tile(kind,inner){return '<span class="tile" data-kind="'+kind+'">'+inner+'</span>'}
+function agentTile(id){return id==='auto'?tile('auto',ic('sparkle')):tile('agent',ic('bot'))}
 
+/* ================= Data ================= */
 var FIELDS=[
   {key:'name',label:'Campaign name',type:'text',sec:'Overview',req:true},
   {key:'client',label:'Client',type:'select',options:['','Nike','Adidas','Unilever',"Kellogg's"],sec:'Overview',req:true},
@@ -707,7 +875,6 @@ var FIELDS=[
   {key:'approver',label:'Approver',type:'select',options:['','Aoife Byrne','Mark Holmes','Sinead Walsh'],sec:'Timing and budget'}
 ];
 function fdef(k){for(var i=0;i<FIELDS.length;i++)if(FIELDS[i].key===k)return FIELDS[i]}
-
 var SIMILAR=[
   {id:'b1',name:"Nike Spring '26 Toddler",reasons:['Same client','Same season','Same audience'],meta:'Delivered · Mar 2026 · Aoife Byrne',carry:{
     objectives:'Drive first-shoe purchase among new parents in EMEA and grow repeat visits to Nike Kids retail.',
@@ -725,14 +892,14 @@ var SIMILAR=[
     deliverables:'Social cutdowns, retail POS, email series',
     mandatories:'School uniform colours only. No logos on children other than Nike.'}}
 ];
-
 var PILLS={
   p1:{doc:'Brand Identity Guidelines v4.2',page:14,type:'PDF',pass:'Clear space around the logo equals the height of the logo mark. Nothing may enter this area, including text, imagery and other logos.'},
   p2:{doc:'Logo Usage Addendum 2026',page:3,type:'PDF',pass:'Below 24px wide on screen, use the simplified mark. On dark backgrounds, use the reversed logo; clear space rules are unchanged.'},
   p3:{doc:'Resource planner',page:null,type:'XLSX',pass:'Design, week ending 7 Nov: allocated 312h against capacity 280h. Ciara Doyle 52h, Ruth Kelly 48h.'},
-  p4:{doc:"Tasks · Nike Spring '27 Toddler",page:null,type:'Tasks',pass:'2 tasks past due: shot list (due 22 Oct), Legal review of safety copy (due 24 Oct).'}
+  p4:{doc:"Tasks · Nike Spring '27 Toddler",page:null,type:'Tasks',pass:'2 tasks past due: shot list (due 22 Oct), Legal review of safety copy (due 24 Oct).'},
+  p5:{doc:'Campaign archive · Nike toddler',page:null,type:'Briefs',pass:'3 briefs match client Nike and an audience of toddler parents, 2025 to 2026.'},
+  p6:{doc:'Site help · Managing form fields',page:null,type:'Article',pass:'Admins can add, reorder and require fields from Settings › Forms.'}
 };
-
 var BASE_TASKS=[
   {t:'Toddler shoe photography shot list',a:'Ciara Doyle',d:'22 Oct',late:true,s:['progress','In progress']},
   {t:'Legal review of safety copy',a:'Ruth Kelly',d:'24 Oct',late:true,s:['pending','Awaiting approval']},
@@ -741,47 +908,45 @@ var BASE_TASKS=[
   {t:'Media plan v2',a:"James D'Arcy",d:'12 Nov',s:['complete','Complete']}
 ];
 function initials(n){return n.replace(/'/g,'').split(/\s+/).map(function(p){return p.charAt(0)}).join('').slice(0,2).toUpperCase()}
+var PROJ="Nike Spring '27 Toddler";
 
 var QUESTIONS=[
+  {h:'Panel redesign (30 Nov)'},
+  {q:'Rename topics to Sources, called with #. Agents stay on @, commands on /.',o:'James, Mark',b:'Every label, the # menu, routed-answer tags',a:'Prototype uses Sources. It matches the citation pills and the "answered from" line.'},
+  {q:'Can the master prompt return which source or agent it used, per answer?',o:'Mark',b:'The #Resourcing tag on answers, and the teaching tip',a:'Prototype assumes it can, and falls back to "pick a source" when it can\'t choose.'},
+  {q:'Sources list: name, one-line description, document count, last updated. Where does it come from?',o:'Mark',b:'# menu',a:'Prototype shows four sources with counts.'},
+  {q:'Which / commands are real for v1?',o:'Mark, Jonny',b:'/ menu, empty-state quick actions',a:'Prototype shows Summarise, Find, Create task, New brief, Start from a past brief and Compare documents.'},
+  {q:'Teaching tip frequency: first three auto-routed answers per user, and never again once they use # or @ themselves.',o:'James',b:'Routing tip',a:'Prototype counts per session. Production should store it per user.'},
+  {q:'The AI wash behind the panel is a new treatment. Section 5 has no background token for light surfaces.',o:'James, design system',b:'Panel and AI section background',a:'Proposed as --ai-wash. Kept under 10% opacity so text contrast is unchanged.'},
+  {q:'Full screen and the AI section now look the same. Is the AI section just the panel with no page behind it?',o:'James',b:'Sidebar AI entry',a:'Prototype treats them as one component.'},
   {h:'Blocking the build'},
   {q:'Unity 7 or 8? The AI entry in the left Sidebar assumes the Unity 8 nav.',o:'Mark, Jonny',b:'Sidebar AI entry',a:'Prototype assumes Unity 8.'},
-  {q:'One conversation store per user, each chat tagged with where it started?',o:'Mark',b:'Chat history',a:'Prototype assumes one store. The brief chat appears in AI section history with a "Brief" origin.'},
-  {q:'Can the master prompt route reliably and return the source it used, per response?',o:'Mark',b:'Source select ("Auto · Brand guidelines")',a:'Prototype assumes yes, and shows a low-confidence fallback when it cannot pick.'},
-  {q:'Field update contract: guid, label, value (option ID for choices), source turn or brief ID, origin stated or inferred.',o:'Mark, Ian',b:'Agent markers, provenance, undo',a:'Prototype implements all five.'},
-  {q:'Does the agent get the current form state each turn, including which fields the user set?',o:'Ian',b:'"Never overwrite a user-set field" rule',a:'Prototype proposes instead of overwriting.'},
-  {q:'Does the brief save as a draft continuously?',o:'Mark',b:'Leave-page behaviour',a:'Prototype assumes yes, so there is no accept or discard prompt.'},
-  {q:'What project context is passed in: project ID only, or tasks and assets too?',o:'Mark',b:'Project-aware prompts',a:'Prototype assumes tasks are readable.'},
-  {h:'Scale gaps this prototype hit'},
-  {q:'No chat composer, combobox or suggestion list in Scale. ChatMessage exists; the input around it does not.',o:'Design system',b:'LocalComposer, LocalSuggestionList',a:'Built local, following the Section 5 listbox accessibility rules.'},
-  {q:'No drawer or side panel. The docked assistant and this Open questions panel are local.',o:'Design system',b:'LocalAssistantPanel, LocalDrawer',a:'Scale lists drawer as planned, not built.'},
-  {q:'No breadcrumb, page header or date field. FormElement has no date type.',o:'Design system',b:'Breadcrumb, Launch date field',a:'Launch date is a text field until a date type exists.'},
-  {q:'Section 5 AI components (badge, stripe, insight widget, conversational footer) are not in the Storybook.',o:'Design system',b:'Every AI surface',a:'Built from Scale v1.9 Section 5 on Scale tokens.'},
-  {q:'Section 5 animates the AI stripe on a 6s cycle. The Storybook caps motion at 250ms.',o:'James',b:'AI stripe',a:'Stripe is static here. One line to put the animation back if Section 5 wins.'},
-  {q:'border-emphasis (the input border) measures 1.5:1, under the 3:1 a control boundary needs.',o:'Design system',b:'Inputs, composer, secondary buttons',a:'They use text-subtle (3.8:1) as the border until a compliant token exists.'},
-  {h:'Decisions to log'},
-  {q:'Per-field agent markers carry one AI signal (sparkle). The form header carries two-of-three for the surface.',o:'James',b:'Section 5 two-of-three',a:'Recommendation: accept, log as a deliberate exception on legibility grounds.'},
-  {q:'Similar briefs sits in a WidgetFrame with the Section 5 stripe and badge. The panel composer is its conversational footer.',o:'James',b:'Section 5.6 anatomy',a:'Flag as a Scale evolution candidate.'},
-  {q:'Submit lives on the form only. The agent never submits.',o:'Mark, Jonny',b:'Submit flow',a:'Chat points to Submit; the form opens a Dialog listing unchecked agent fields.'},
-  {h:'Later'},
-  {q:'What does "successful" mean for a past brief?',o:'Mark, Jonny',b:'Ranking similar briefs by outcome',a:'Prototype ranks by match only and shows the reason.'},
-  {q:'What does embedding Hub chat in Unity mean, and how is it scoped to one site?',o:'Jonny',b:'One chat surface or two',a:'Prototype treats it as the same component, scoped to this site.'}
+  {q:'One conversation store per user, each chat tagged with where it started?',o:'Mark',b:'Chat switcher groups ("On this project", "Recent")',a:'Prototype assumes one store.'},
+  {q:'What project context is passed in: project ID only, or tasks and assets too?',o:'Mark',b:'Context chip, /Summarise',a:'Prototype assumes tasks are readable.'},
+  {q:'Field update contract for the Briefing agent: guid, label, value, source, origin.',o:'Mark, Ian',b:'Brief field markers and undo',a:'Unchanged from the brief builder spec.'},
+  {h:'Scale gaps'},
+  {q:'No composer, combobox, command menu or drawer in Scale. ChatMessage and EmptyState exist; the rest is local.',o:'Design system',b:'LocalComposer, LocalCommandMenu, LocalAssistantPanel',a:'Built on Scale tokens and labelled Local in the markup.'},
+  {q:'Section 5 animates the AI stripe on a 6s cycle. The Storybook caps motion at 250ms.',o:'James',b:'AI stripe',a:'Static here.'},
+  {q:'border-emphasis (the input border) measures 1.5:1, under the 3:1 a control boundary needs.',o:'Design system',b:'Composer and inputs',a:'They use text-subtle (3.8:1) until a compliant token exists.'}
 ];
 
-/* ---------------- State ---------------- */
+/* ================= State ================= */
 var S;
 function freshField(){return {value:'',state:'empty',origin:null,turn:null,brief:null}}
-function freshThread(o){return {msgs:[],pinned:o&&o.pinned||null,routed:null,disc:false,typing:false,bound:o&&o.bound||null,title:o&&o.title||'',origin:o&&o.origin||'',where:o&&o.where||'',time:o&&o.time||'',group:o&&o.group||'Today'}}
+function freshThread(o){o=o||{};return {msgs:[],agent:o.agent||'auto',routed:null,disc:false,typing:false,bound:o.bound||null,kind:o.kind||'general',title:o.title||'New chat',origin:o.origin||'AI section',where:o.where||'',time:o.time||'Now',group:o.group||'Today',draft:{sources:[],command:null,text:''},ctxOff:false}}
 function initState(seed){
-  S={view:'brief',dock:{brief:true,project:false},aiThread:'ai',newTaskRow:null,
+  S={view:'project',dock:{brief:true,project:false},dockKey:{project:'project',brief:'brief'},dockMode:'docked',dockView:'chat',aiThread:'ai',newTaskRow:null,
+    learned:false,tips:0,
     F:{},tasks:BASE_TASKS.slice(),submitted:false,usedBrief:{},hidden:{},
     T:{
-      brief:freshThread({pinned:'briefing',bound:'brief',title:"Nike Spring '27 Toddler brief",origin:'Brief',where:"Nike Spring '27 Toddler",time:'Now'}),
-      project:freshThread({bound:'project',title:"Overdue work, Nike Spring '27",origin:'Project',where:"Nike Spring '27 Toddler",time:'Now'}),
-      ai:freshThread({title:'New chat',origin:'AI section',time:'Now'}),
-      h1:freshThread({title:'Logo clear space on dark backgrounds',origin:'AI section',time:'Yesterday',group:'Earlier'}),
-      h2:freshThread({bound:'other',title:'Design over-allocation, w/e 7 Nov',origin:'Project',where:'FIFA Club World Cup 26',time:'Mon',group:'Earlier'}),
-      h3:freshThread({title:'Competitor AI tagging scan',origin:'AI Hub',time:'Last week',group:'Earlier'}),
-      h4:freshThread({bound:'other',title:'Asset expiry check before Q4',origin:'Project',where:"Kellogg's Q4 Retail",time:'14 Oct',group:'Earlier'})
+      brief:freshThread({agent:'briefing',bound:'brief:current',kind:'brief',title:PROJ+' brief',origin:'Brief',where:PROJ}),
+      project:freshThread({bound:'project:nike',kind:'project',origin:'Project',where:PROJ}),
+      ai:freshThread({}),
+      h5:freshThread({bound:'project:nike',kind:'project',title:'Who owns the shot list',origin:'Project',where:PROJ,time:'Mon',group:'Earlier'}),
+      h1:freshThread({title:'Logo clear space on dark backgrounds',time:'Yesterday',group:'Earlier'}),
+      h2:freshThread({bound:'project:fifa',kind:'project',title:'Design over-allocation, w/e 7 Nov',origin:'Project',where:'FIFA Club World Cup 26',time:'Mon',group:'Earlier'}),
+      h3:freshThread({agent:'research',title:'Competitor AI tagging scan',origin:'AI Hub',time:'Last week',group:'Earlier'}),
+      h4:freshThread({bound:'project:kelloggs',kind:'project',title:'Asset expiry check before Q4',origin:'Project',where:"Kellogg's Q4 Retail",time:'14 Oct',group:'Earlier'})
     }};
   FIELDS.forEach(function(f){S.F[f.key]=freshField()});
   seedHistory();
@@ -793,27 +958,28 @@ function initState(seed){
 }
 function seedHistory(){
   var h=S.T;
-  h.h1.msgs=[{id:nid(),role:'user',text:'Can we put the logo on a dark photo?'},
-    {id:nid(),role:'agent',agent:'AI',source:'Brand guidelines',time:'Yesterday',html:'<p>Yes. Use the reversed logo on dark photography, and keep the same clear space as on light backgrounds. [[p2]]</p>'}];
-  h.h1.routed='brand';
-  h.h2.msgs=[{id:nid(),role:'user',text:"Who's over-allocated in Design?"},
-    {id:nid(),role:'agent',agent:'AI',source:'Resourcing',time:'Mon',html:'<p>Design is at 312 of 280 hours for the week ending 7 Nov. [[p3]]</p>'}];
-  h.h3.msgs=[{id:nid(),role:'user',text:'@Competitor research agent what changed in AI tagging this month?'},
-    {id:nid(),role:'agent',agent:'Competitor research agent',source:'Competitor research agent',time:'Last week',html:'<p>Summary posted to the AI Hub run log. Open it there for sources.</p>'}];
-  h.h3.pinned='research';
-  h.h4.msgs=[{id:nid(),role:'user',text:'Which assets expire before the Q4 launch?'},
-    {id:nid(),role:'agent',agent:'AI',source:'Site help',time:'14 Oct',html:'<p>Fourteen assets have rights ending before 1 Dec.</p>'}];
+  h.h5.msgs=[{id:nid(),role:'user',text:'Who owns the shot list?',sources:[]},
+    {id:nid(),role:'agent',agent:'Task agent',agentId:'tasks',from:[{kind:'agent',id:'tasks'}],via:'auto',time:'Mon',html:'<p>Ciara Doyle owns <b>Toddler shoe photography shot list</b>, due 22 Oct. [[p4]]</p>'}];
+  h.h1.msgs=[{id:nid(),role:'user',text:'Can we put the logo on a dark photo?',sources:[]},
+    {id:nid(),role:'agent',agent:'AI',agentId:'auto',from:[{kind:'source',id:'brand'}],via:'auto',time:'Yesterday',html:'<p>Yes. Use the reversed logo on dark photography, and keep the same clear space as on light backgrounds. [[p2]]</p>'}];
+  h.h2.msgs=[{id:nid(),role:'user',text:"Who's over-allocated in Design?",sources:['resourcing']},
+    {id:nid(),role:'agent',agent:'AI',agentId:'auto',from:[{kind:'source',id:'resourcing'}],via:'user',time:'Mon',html:'<p>Design is at 312 of 280 hours for the week ending 7 Nov. [[p3]]</p>'}];
+  h.h3.msgs=[{id:nid(),role:'user',text:'What changed in AI tagging this month?',sources:[],agentTok:'research'},
+    {id:nid(),role:'agent',agent:'Competitor research agent',agentId:'research',time:'Last week',html:'<p>Summary posted to the AI Hub run log. Open it there for sources.</p>'}];
+  h.h4.msgs=[{id:nid(),role:'user',text:'Which assets expire before the Q4 launch?',sources:[]},
+    {id:nid(),role:'agent',agent:'AI',agentId:'auto',time:'14 Oct',html:'<p>Fourteen assets have rights ending before 1 Dec.</p>'}];
 }
 
-/* ---------------- Messages ---------------- */
-function pushUser(key,text){var m={id:nid(),role:'user',text:text,time:clock()};S.T[key].msgs.push(m);return m}
-function pushAgent(key,m){m.id=m.id||nid();m.role='agent';m.time=m.time||clock();S.T[key].msgs.push(m);return m}
+/* ================= Messages ================= */
+function pushUser(key,text,extra){extra=extra||{};var m={id:nid(),role:'user',text:text||'',sources:extra.sources||[],command:extra.command||null,agentTok:extra.agentTok||null,time:clock()};S.T[key].msgs.push(m);return m}
+function pushAgent(key,m){m.id=m.id||nid();m.role='agent';m.time=m.time||clock();S.T[key].msgs.push(m);announce(m);return m}
 function pushSys(key,html,icon){var m={id:nid(),role:'sys',html:html,icon:icon||'info'};S.T[key].msgs.push(m);return m}
 function findMsg(id){for(var k in S.T){var ms=S.T[k].msgs;for(var i=0;i<ms.length;i++)if(ms[i].id===id)return {m:ms[i],key:k}}return null}
 function lastUser(key){var ms=S.T[key].msgs;for(var i=ms.length-1;i>=0;i--)if(ms[i].role==='user')return ms[i];return null}
-function respond(key,fn){var th=S.T[key];th.typing=true;renderAll();setTimeout(function(){th.typing=false;fn();renderAll()},650)}
+function respond(key,fn,label){var th=S.T[key];th.typing=label||true;renderAll();setTimeout(function(){th.typing=false;fn();renderAll()},700)}
+function announce(m){var l=$('#live');if(!l)return;var tx=(m.html||'').replace(/\[\[p\d+\]\]/g,'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();l.textContent=(m.agent||'AI')+': '+tx}
 
-/* ---------------- Field writes ---------------- */
+/* ================= Field writes ================= */
 function writeFields(updates,meta){
   var keys=[],prev={};
   Object.keys(updates).forEach(function(k){
@@ -825,10 +991,10 @@ function writeFields(updates,meta){
 }
 function agentFieldCount(){var n=0;FIELDS.forEach(function(f){if(S.F[f.key].state==='agent')n++});return n}
 
-/* ---------------- Brief engine ---------------- */
+/* ================= Brief engine (Briefing agent) ================= */
 function briefTurn1(turnId,instant){
-  var r=writeFields({name:"Nike Spring '27 Toddler",client:'Nike',region:'EMEA',audience:'Parents of 1 to 4 year olds buying first shoes',channels:'Instagram, Meta, retail POS'},{origin:'stated',turn:turnId});
-  pushAgent('brief',{agent:'Briefing agent',source:'Briefing agent',
+  var r=writeFields({name:PROJ,client:'Nike',region:'EMEA',audience:'Parents of 1 to 4 year olds buying first shoes',channels:'Instagram, Meta, retail POS'},{origin:'stated',turn:turnId});
+  pushAgent('brief',{agent:'Briefing agent',agentId:'briefing',
     html:'<p>Filled the five things you gave me. Strategy is empty, and launch date, budget and approver are still open.</p><p>These past briefs match closely. Start from one and I\'ll carry its strategy across.</p>',
     receipt:r,card:{type:'similar'},next:['Make TikTok the lead channel and tighten the objectives','Launch 3 Feb 2027, budget €120k, Aoife Byrne approves']});
   S.T.brief.turn1=true;
@@ -843,34 +1009,33 @@ function nextBriefSteps(){
 }
 function briefEngine(text,user){
   var t=text.toLowerCase(),th=S.T.brief;
-  if(th.pinned&&th.pinned!=='briefing'){otherSourceInBrief(th.pinned);return}
-  if(S.submitted){pushAgent('brief',{agent:'Briefing agent',html:'<p>This brief has been submitted, so I can\'t change it here. Ask the approver to send it back if it needs edits.</p>'});return}
+  if(S.submitted){pushAgent('brief',{agent:'Briefing agent',agentId:'briefing',html:'<p>This brief has been submitted, so I can\'t change it here. Ask the approver to send it back if it needs edits.</p>'});return}
   if(/submit|send it|we.?re done|good to go|ready/.test(t)){
     var n=agentFieldCount();
-    pushAgent('brief',{agent:'Briefing agent',html:'<p>Submit is on the form so you can check the brief before it goes. '+(n?n+' field'+(n===1?'':'s')+' I filled '+(n===1?'hasn\'t':'haven\'t')+' been checked yet.':'Everything I filled has been checked.')+'</p>',actions:[{act:'go-submit',label:'Go to Submit',icon:'arrow'}]});return}
+    pushAgent('brief',{agent:'Briefing agent',agentId:'briefing',html:'<p>Submit is on the form so you can check the brief before it goes. '+(n?n+' field'+(n===1?'':'s')+' I filled '+(n===1?'hasn\'t':'haven\'t')+' been checked yet.':'Everything I filled has been checked.')+'</p>',actions:[{act:'go-submit',label:'Go to Submit',icon:'arrow'}]});return}
   if(/tiktok|tighten|lead channel/.test(t)){briefTurn2(user.id);return}
   if(/feb|budget|€|launch|approv/.test(t)){
     var r=writeFields({launch:'3 Feb 2027',budget:'€120,000',approver:'Aoife Byrne'},{origin:'stated',turn:user.id});
-    pushAgent('brief',{agent:'Briefing agent',source:'Briefing agent',html:'<p>Added launch date, budget and approver. Every field now has a value. Check the ones marked <b>Check</b>, then submit from the form.</p>',receipt:r});
+    pushAgent('brief',{agent:'Briefing agent',agentId:'briefing',html:'<p>Added launch date, budget and approver. Every field now has a value. Check the ones marked <b>Check</b>, then submit from the form.</p>',receipt:r});
     flashFields(r.keys);return}
   if(/project.?s name|use the project/.test(t)){
-    var rp=writeFields({name:"Nike Spring '27 Toddler",client:'Nike'},{origin:'carried',brief:"Nike Spring '27 Toddler project"});
-    pushAgent('brief',{agent:'Briefing agent',source:"Nike Spring '27 Toddler project",html:'<p>Took the campaign name and client from the project. Tell me about the campaign and I\'ll fill the rest.</p>',receipt:rp,next:STARTERS.brief});
+    var rp=writeFields({name:PROJ,client:'Nike'},{origin:'carried',brief:PROJ+' project'});
+    pushAgent('brief',{agent:'Briefing agent',agentId:'briefing',html:'<p>Took the campaign name and client from the project. Tell me about the campaign and I\'ll fill the rest.</p>',receipt:rp,next:STARTERS.brief});
     flashFields(rp.keys);return}
   if(!th.turn1){briefTurn1(user.id);return}
-  pushAgent('brief',{agent:'Briefing agent',html:'<p>I can change any field from here. Tell me what to change, or give me the launch date, budget and approver when you have them.</p>',next:nextBriefSteps()});
+  pushAgent('brief',{agent:'Briefing agent',agentId:'briefing',html:'<p>I can change any field from here. Tell me what to change, or give me the launch date, budget and approver when you have them.</p>',next:nextBriefSteps()});
 }
 function briefTurn2(turnId){
   var obj='Drive first-shoe purchase among EMEA parents, led by TikTok, and grow repeat visits to Nike Kids retail.';
   var r=writeFields({channels:'TikTok (lead), Instagram, Meta, retail POS'},{origin:'stated',turn:turnId});
   if(S.F.objectives.state==='user'){
-    pushAgent('brief',{agent:'Briefing agent',source:'Briefing agent',
+    pushAgent('brief',{agent:'Briefing agent',agentId:'briefing',
       html:'<p>Made TikTok the lead channel. You edited Objectives yourself, so I\'ve suggested a change instead of making it.</p>',
       receipt:r,proposal:{field:'objectives',from:S.F.objectives.value,to:obj,state:'open'},next:nextBriefSteps()});
   } else {
     var r2=writeFields({objectives:obj},{origin:'inferred',turn:turnId});
     r.keys=r.keys.concat(r2.keys);for(var k in r2.prev)r.prev[k]=r2.prev[k];
-    pushAgent('brief',{agent:'Briefing agent',source:'Briefing agent',
+    pushAgent('brief',{agent:'Briefing agent',agentId:'briefing',
       html:'<p>Made TikTok the lead channel and rewrote Objectives around it. The new objective is my wording, so it\'s marked to check.</p>',receipt:r,next:nextBriefSteps()});
   }
   flashFields(r.keys);
@@ -883,226 +1048,319 @@ function useBrief(bid,cardMsgId){
   respond('brief',function(){
     var r=writeFields(up,{origin:'carried',turn:cardMsgId,brief:b.name});
     var n=r.keys.length;
-    pushAgent('brief',{agent:'Briefing agent',source:b.name,
+    pushAgent('brief',{agent:'Briefing agent',agentId:'briefing',
       html:'<p>Carried '+n+' field'+(n===1?'':'s')+' from '+esc(b.name)+'. I left launch date, budget and approver empty because they belonged to that campaign.'+(kept.length?' I kept your '+esc(kept.join(' and '))+' as you wrote '+(kept.length>1?'them':'it')+'.':'')+'</p>',
       receipt:r,usedBrief:bid,next:nextBriefSteps()});
     flashFields(r.keys);
-  });
+  },'Briefing agent is working');
 }
-function otherSourceInBrief(id){
-  var s=src(id);
-  pushAgent('brief',{agent:'AI',source:s.name,html:'<p>I\'m answering from '+esc(s.name)+' now, so I won\'t change the form. Switch back to Briefing agent to keep filling it.</p>',choices:[{id:'briefing',label:'Back to Briefing agent'}]});
-}
-
-/* ---------------- Project engine ---------------- */
-function projectEngine(text){
-  var t=text.toLowerCase(),th=S.T.project;
-  if(/overdue|late|behind/.test(t)){
-    th.routed='tasks';
-    pushAgent('project',{agent:'AI',source:'Task agent',html:'<p>Two tasks on this project are past due: [[p4]]</p><ul><li><b>Toddler shoe photography shot list</b>, due 22 Oct, Ciara Doyle</li><li><b>Legal review of safety copy</b>, due 24 Oct, Ruth Kelly</li></ul><p>The Legal review blocks the brief\'s mandatories.</p>',next:['Create a task for the brief sign-off','Draft a brief for this project']});return}
-  if(/create|add/.test(t)&&/task/.test(t)){
-    th.routed='tasks';
-    pushAgent('project',{agent:'AI',source:'Task agent',html:'<p>Here\'s the task. Nothing is created until you confirm.</p>',gate:{title:'Brief sign-off with Aoife Byrne',due:'31 Oct',who:"James D'Arcy",state:'open'}});return}
-  if(/brief/.test(t)){
-    th.routed='briefing';
-    pushAgent('project',{agent:'AI',source:'Briefing agent',html:'<p>Briefs are built on the brief form, where you can see every field as the Briefing agent fills it. I\'ll open a new, blank one.</p>',actions:[{act:'open-brief',label:'Open a new brief',icon:'arrow'}]});return}
-  lowConfidence('project',['tasks','help']);
+function otherAgentInBrief(id){
+  var a=agentById(id);
+  pushAgent('brief',{agent:a.name,agentId:id,html:'<p>I\'m answering as '+esc(a.name)+' now, so I won\'t change the form. Switch back to the Briefing agent to keep filling it.</p>',choices:[{kind:'agent',id:'briefing'}]});
 }
 
-/* ---------------- AI section engine ---------------- */
-function aiEngine(key,text){
-  var t=text.toLowerCase(),th=S.T[key],id=th.pinned;
-  if(!id){
-    if(/@competitor/.test(t))id='research';
-    else if(/logo|brand|clear.?space|font|colour|color/.test(t))id='brand';
-    else if(/resourc|allocat|capacity|hours|over-?allocated/.test(t))id='resourcing';
-    else if(/brief/.test(t))id='briefing';
-    else if(/task|overdue/.test(t))id='tasks';
+/* ================= Master agent: routing and answers ================= */
+function route(t){
+  if(/overdue|late|behind|task|who owns/.test(t))return {kind:'agent',id:'tasks'};
+  if(/competitor/.test(t))return {kind:'agent',id:'research'};
+  if(/past|previous|last (spring|year|season)|archive|similar|ran for|run for|did we (run|do)/.test(t))return {kind:'source',id:'archive'};
+  if(/brief/.test(t))return {kind:'agent',id:'briefing'};
+  if(/logo|brand|clear.?space|font|colou?r|tone of voice/.test(t))return {kind:'source',id:'brand'};
+  if(/resourc|allocat|capacity|hours|over-?allocated|who.?s free|availab/.test(t))return {kind:'source',id:'resourcing'};
+  if(/how do i|how to|where (do|can|is)|settings|permission|add a field/.test(t))return {kind:'source',id:'help'};
+  return null;
+}
+function answerSource(ids,surface,t){
+  var id=ids[0],html;
+  if(id==='brand'&&/brief|on.?brand|check/.test(t||''))html='<p>Mostly. The draft brief on this project follows the brand guidelines, with one gap: its mandatories don\'t mention logo use, so an agency could miss the clear-space rule. [[p1]]</p><p>I checked the brief\'s fields as written. I can\'t judge imagery that hasn\'t been made yet.</p>';
+  else if(id==='brand')html='<p>Keep clear space equal to the height of the logo mark on every side. Nothing enters that space, including text and other logos. [[p1]]</p><p>Below 24px wide on screen, switch to the simplified mark. [[p2]]</p>';
+  else if(id==='resourcing')html='<p>Design is over-allocated for the week ending 7 Nov: 312 hours against 280 available. [[p3]]</p><ul><li>Ciara Doyle, 52h</li><li>Ruth Kelly, 48h</li></ul>';
+  else if(id==='archive')html='<p>Three past campaigns match. [[p5]]</p><ul><li><b>Nike Spring \'26 Toddler</b>, EMEA, delivered Mar 2026</li><li><b>Nike Spring \'25 Toddler</b>, EMEA, delivered Feb 2025</li><li><b>Nike Back to School \'26 Kids</b>, delivered Aug 2026</li></ul>'+(surface==='project'?'<p>Ask for a new brief and I\'ll offer these as starting points.</p>':'');
+  else html='<p>Form fields are managed in <b>Settings › Forms</b>. Pick the form, then <b>Add field</b>. Only site admins see this menu. [[p6]]</p>';
+  return {agent:'AI',agentId:'auto',html:html,from:ids.map(function(s){return {kind:'source',id:s}})};
+}
+function answerAgent(id,t,surface){
+  var a=agentById(id),m={agent:a.name,agentId:id,from:[{kind:'agent',id:id}]};
+  if(id==='tasks'){
+    if(/create|add/.test(t)){m.html='<p>Here\'s the task. Nothing is created until you confirm.</p>';m.gate={title:'Brief sign-off with Aoife Byrne',due:'31 Oct',who:"James D'Arcy",state:'open'};return m}
+    if(surface==='project'){m.html='<p>Two tasks on this project are past due: [[p4]]</p><ul><li><b>Toddler shoe photography shot list</b>, due 22 Oct, Ciara Doyle</li><li><b>Legal review of safety copy</b>, due 24 Oct, Ruth Kelly</li></ul><p>The Legal review blocks the brief\'s mandatories.</p>';m.next=['Create a task for the brief sign-off','Draft a brief for this project'];return m}
+    m.html='<p>Ask from inside a project and I can see its tasks. Of the tasks assigned to you, none are overdue.</p>';return m;
   }
-  if(!id){lowConfidence(key,['brand','resourcing','help']);return}
-  if(!th.pinned)th.routed=id;
-  var s=src(id).name;
-  if(key==='ai'&&th.title==='New chat'){th.title={brand:'Logo clear-space rules',resourcing:'Design allocation next week',research:'Competitor changes this week',briefing:'Starting a new brief',tasks:'Overdue tasks'}[id]||'New chat'}
-  if(id==='brand'){pushAgent(key,{agent:'AI',source:s,html:'<p>Keep clear space equal to the height of the logo mark on every side. Nothing enters that space, including text and other logos. [[p1]]</p><p>Below 24px wide on screen, switch to the simplified mark. [[p2]]</p>'});return}
-  if(id==='resourcing'){pushAgent(key,{agent:'AI',source:s,html:'<p>Design is over-allocated for the week ending 7 Nov: 312 hours against 280 available. [[p3]]</p><ul><li>Ciara Doyle, 52h</li><li>Ruth Kelly, 48h</li></ul>'});return}
-  if(id==='research'){pushAgent(key,{agent:'Competitor research agent',source:s,html:'<p>Started a scan. It takes a few minutes. The summary will post here with a source for each change.</p>'});return}
-  if(id==='briefing'){pushAgent(key,{agent:'AI',source:s,html:'<p>Briefs are built on the brief form, so you can see each field as it fills. The chat comes with you.</p>',actions:[{act:'open-brief',label:'Open a new brief',icon:'arrow'}]});return}
-  if(id==='tasks'){pushAgent(key,{agent:'AI',source:s,html:'<p>Ask from inside a project and I can see its tasks. On this page I only see tasks assigned to you: none are overdue.</p>'});return}
-  pushAgent(key,{agent:'AI',source:s,html:'<p>Answering from '+esc(s)+'.</p>'});
+  if(id==='research'){m.html='<p>Started a scan. It takes a few minutes, and the summary will post here with a source for each change.</p>';return m}
+  if(id==='briefing'){m.html='<p>Briefs are built on the brief form, where you can see every field as I fill it. I\'ll open a new, blank one.</p>';m.actions=[{act:'open-brief',label:'Open a new brief',icon:'arrow'}];return m}
+  m.html='<p>Answering as '+esc(a.name)+'.</p>';return m;
 }
-function lowConfidence(key,ids){
-  pushAgent(key,{agent:'AI',source:null,html:'<p>I\'m not sure where to look for that. Pick a source so I don\'t guess.</p>',choices:ids.map(function(i){return {id:i,label:src(i).name,reask:true}})});
+function generalEngine(key,u,surface){
+  var th=S.T[key],t=(u.text||'').toLowerCase(),m;
+  if(u.sources.length){
+    S.learned=true;th.routed=u.sources[0];
+    m=answerSource(u.sources,surface,t);m.via='user';pushAgent(key,m);return;
+  }
+  if(u.agentTok||(th.agent&&th.agent!=='auto')){
+    var aid=u.agentTok||th.agent;S.learned=true;th.routed=aid;
+    m=answerAgent(aid,t,surface);m.via='user';m.from=null;pushAgent(key,m);return;
+  }
+  var r=route(t);
+  if(!r){lowConfidence(key);return}
+  th.routed=r.id;
+  m=r.kind==='source'?answerSource([r.id],surface,t):answerAgent(r.id,t,surface);
+  m.via='auto';
+  if(!S.learned&&S.tips<3){S.tips++;m.tip={kind:r.kind,id:r.id}}
+  pushAgent(key,m);
+}
+function commandEngine(key,u,surface){
+  var th=S.T[key],c=u.command,m={agent:'AI',agentId:'auto',from:[{kind:'command',id:c}],via:'user'};
+  if(c==='summarise'){
+    if(surface==='brief'||th.kind==='brief'){
+      var filled=FIELDS.filter(function(f){return S.F[f.key].value}),empty=FIELDS.filter(function(f){return !S.F[f.key].value});
+      m.agent='Briefing agent';m.agentId='briefing';
+      m.html='<p><b>'+esc(S.F.name.value||'This brief')+'</b> has '+filled.length+' of '+FIELDS.length+' fields filled.</p>'+(empty.length?'<p>Still empty: '+esc(empty.map(function(f){return f.label}).join(', '))+'.</p>':'<p>Every field has a value.</p>');
+    } else if(surface==='project'){
+      var late=S.tasks.filter(function(x){return x.late}).length;
+      m.html='<p><b>'+PROJ+'</b> launches 3 Feb 2027 and is in progress. [[p4]]</p><ul><li>'+S.tasks.length+' tasks, '+late+' overdue</li><li>Overdue: shot list (Ciara Doyle) and Legal review of safety copy (Ruth Kelly)</li><li>One brief in draft</li></ul>';
+      m.next=["What's overdue on this project?",'Create a task for the brief sign-off'];
+    } else m.html='<p>Open a project or a brief and I\'ll summarise it. Or add a # source and tell me what to summarise from it.</p>';
+  } else if(c==='find'){
+    m.html='<p>Matches for "'+esc(u.text||'toddler')+'" on this site:</p><ul><li>Task · Toddler shoe photography shot list</li><li>Brief · Nike Spring \'26 Toddler</li><li>Asset · Toddler_Spring26_Hero_01.jpg</li></ul>';
+  } else if(c==='create-task'){
+    m.agent='Task agent';m.agentId='tasks';m.html='<p>Here\'s the task. Nothing is created until you confirm.</p>';m.gate={title:u.text||'Brief sign-off with Aoife Byrne',due:'31 Oct',who:"James D'Arcy",state:'open'};
+  } else if(c==='new-brief'){
+    m.agent='Briefing agent';m.agentId='briefing';m.html='<p>I\'ll open a new, blank brief on '+PROJ+'. I\'ll fill it as we talk, beside the form.</p>';m.actions=[{act:'open-brief',label:'Open a new brief',icon:'arrow'}];
+  } else if(c==='start-from'){
+    m.agent='Briefing agent';m.agentId='briefing';m.html='<p>These past briefs match this one. Pick one and I\'ll carry its strategy across.</p>';m.card={type:'similar'};
+  } else if(c==='compare'){
+    m.html='<p>Document compare opens in its own tool, so you can see both versions side by side.</p>';m.actions=[{act:'compare',label:'Open Document compare',icon:'external'}];
+  }
+  pushAgent(key,m);
+}
+function lowConfidence(key){
+  pushAgent(key,{agent:'AI',agentId:'auto',html:'<p>I\'m not sure which source this needs. Pick one and I\'ll answer from it:</p>',choices:['resourcing','brand','archive','help'].map(function(i){return {kind:'source',id:i,reask:true}})});
+}
+var TITLES={brand:'Logo clear-space rules',resourcing:'Design allocation next week',archive:'Past Nike toddler campaigns',help:'Adding a form field',tasks:'Overdue tasks',research:'Competitor changes',briefing:'Starting a new brief'};
+function shortTitle(s){var w=(s||'').replace(/[?.!]+$/,'').split(/\s+/).slice(0,6).join(' ');return w?w.charAt(0).toUpperCase()+w.slice(1):'New chat'}
+function deriveTitle(th,u){
+  if(u.command){var c=cmdById(u.command);return c.name+(u.text?': '+shortTitle(u.text):'')}
+  if(th.routed==='brand'&&/brief/i.test(u.text||''))return 'Brief brand check';
+  return TITLES[th.routed]||shortTitle(u.text);
+}
+function runEngine(key,u,surface){
+  var th=S.T[key];
+  var label=th.kind==='brief'&&th.agent==='briefing'&&!u.sources.length&&!u.command?'Briefing agent is working':(!u.sources.length&&!u.command&&!u.agentTok&&th.agent==='auto'?'Finding the right source':'Thinking');
+  respond(key,function(){
+    if(u.command)commandEngine(key,u,surface);
+    else if(th.kind==='brief'&&!u.sources.length){if(th.agent!=='briefing')otherAgentInBrief(th.agent);else briefEngine(u.text,u)}
+    else generalEngine(key,u,surface);
+    if(th.title==='New chat')th.title=deriveTitle(th,u);
+  },label);
 }
 
-/* ---------------- Chat component ---------------- */
+/* ================= Chat component ================= */
 var CHATS={};
 var STARTERS={
   brief:["Spring '27 toddler shoe campaign for Nike in EMEA. Parents of 1 to 4 year olds, on Instagram, Meta and retail POS."],
-  project:["What's overdue on this project?",'Create a task for the brief sign-off','Draft a brief for this project'],
-  ai:['What are the logo clear-space rules?',"Who's over-allocated in Design next week?",'@Competitor research agent what changed this week?']
+  project:["What's overdue on this project?","Who's over-allocated in Design next week?","What did we run for Nike toddler last spring?"],
+  general:['What are the logo clear-space rules?',"Who's over-allocated in Design next week?",'How do I add a field to a brief form?']
 };
 function chatShell(id){
   return '<div class="thread" id="'+id+'-thread"><div class="thread-inner" id="'+id+'-inner"></div></div>'+
-  '<div class="composer" id="'+id+'-composer" data-local="LocalComposer">'+
-    '<p class="disclaimer" id="'+id+'-disc" hidden>AI can make mistakes. Check answers against the cited sources.</p>'+
-    '<div class="box">'+
-      '<div class="suggestion-list" data-local="LocalSuggestionList" id="'+id+'-lb" role="listbox" aria-label="Suggestions" hidden></div>'+
+  '<div class="composer-wrap" id="'+id+'-wrap">'+
+    '<div class="composer" data-scale="PlannedConversationalFooter" data-local-extends="LocalComposer" id="'+id+'-box">'+
+      '<div class="command-menu" data-scale="LocalCommandMenu" id="'+id+'-menu" hidden></div>'+
+      '<div class="chip-row" id="'+id+'-chips"></div>'+
       '<label class="sr-only" for="'+id+'-in">Message</label>'+
-      '<textarea class="input" id="'+id+'-in" rows="1" placeholder="Ask anything, or type @ for an agent" aria-haspopup="listbox" aria-expanded="false" aria-controls="'+id+'-lb" aria-autocomplete="list" aria-describedby="'+id+'-disc"></textarea>'+
+      '<textarea class="input" id="'+id+'-in" rows="1" aria-haspopup="listbox" aria-expanded="false" aria-controls="'+id+'-lb" aria-autocomplete="list" aria-describedby="'+id+'-disc"></textarea>'+
       '<div class="tools">'+
-        '<button type="button" class="source-select" data-scale="Select" data-size="1" id="'+id+'-chip" aria-haspopup="listbox" aria-expanded="false" aria-controls="'+id+'-lb"></button>'+
-        button('tertiary','1','Use Auto',{id:id+'-reset',hidden:true})+
-        '<button type="button" class="icon-button" data-scale="IconButton" data-tier="ghost" data-size="1" id="'+id+'-at" aria-label="Mention an agent or source">@</button>'+
+        '<button type="button" class="icon-button" data-scale="IconButton" data-tier="ghost" data-size="2" id="'+id+'-attach" aria-label="Attach a file" title="Attach a file">'+ic('paperclip')+'</button>'+
+        '<button type="button" class="sd-button" data-scale="Button" data-tier="ghost" data-size="1" id="'+id+'-cmd" aria-haspopup="listbox" aria-expanded="false"><span class="glyph">/</span><span class="cmd-label">Commands</span></button>'+
+        '<span class="ctx-slot" id="'+id+'-ctx"></span>'+
         '<span class="spacer"></span>'+
-        '<button type="button" class="icon-button ai-send" data-scale="IconButton" data-tier="primary" data-size="2" id="'+id+'-send" aria-label="Send">'+ic('send')+'</button>'+
+        '<button type="button" class="agent-picker" data-scale="LocalAgentPicker" id="'+id+'-agent" aria-haspopup="listbox" aria-expanded="false"></button>'+
+        '<button type="button" class="icon-button send-button" data-scale="IconButton" data-tier="primary" data-size="2" id="'+id+'-send" aria-label="Send">'+ic('arrowup')+'</button>'+
       '</div>'+
     '</div>'+
+    '<p class="disclaimer" id="'+id+'-disc" hidden>AI can make mistakes. Check answers against the cited sources.</p>'+
   '</div>'+
   '<div class="continue" id="'+id+'-cont" hidden></div>';
 }
 function makeChat(id,mount,mode){
   mount.innerHTML=chatShell(id);
-  var c={id:id,mode:mode,key:null,root:mount,thread:$('#'+id+'-thread'),inner:$('#'+id+'-inner'),
-    input:$('#'+id+'-in'),lb:$('#'+id+'-lb'),chip:$('#'+id+'-chip'),reset:$('#'+id+'-reset'),
-    at:$('#'+id+'-at'),send:$('#'+id+'-send'),disc:$('#'+id+'-disc'),composer:$('#'+id+'-composer'),cont:$('#'+id+'-cont'),
-    lbItems:[],lbIndex:-1,lbMode:null,reask:false,lastCount:-1};
+  var c={id:id,mode:mode,key:null,lastKey:null,root:mount,thread:$('#'+id+'-thread'),inner:$('#'+id+'-inner'),
+    input:$('#'+id+'-in'),menu:$('#'+id+'-menu'),box:$('#'+id+'-box'),chips:$('#'+id+'-chips'),cmdBtn:$('#'+id+'-cmd'),ctx:$('#'+id+'-ctx'),agentBtn:$('#'+id+'-agent'),
+    send:$('#'+id+'-send'),disc:$('#'+id+'-disc'),wrap:$('#'+id+'-wrap'),cont:$('#'+id+'-cont'),
+    m:null,lastCount:-1};
   CHATS[id]=c;
   c.input.addEventListener('keydown',function(e){onKey(c,e)});
   c.input.addEventListener('input',function(){autosize(c);onInput(c)});
-  c.input.addEventListener('focus',function(){if(!c.input.value.trim())openSuggest(c)});
-  c.input.addEventListener('blur',function(){setTimeout(function(){if(document.activeElement!==c.input)closeList(c)},150)});
+  c.input.addEventListener('blur',function(){setTimeout(function(){if(document.activeElement!==c.input)closeMenu(c)},150)});
+  c.menu.addEventListener('mousedown',function(e){e.preventDefault()});
   c.send.addEventListener('click',function(){sendFrom(c)});
-  c.chip.addEventListener('click',function(){if(c.lbMode==='source'){closeList(c);return}openSource(c,false);c.input.focus()});
-  c.reset.addEventListener('click',function(){S.T[c.key].pinned=null;renderAll()});
-  c.at.addEventListener('click',function(){var v=c.input.value;c.input.value=v+(v&&!/\s$/.test(v)?' ':'')+'@';c.input.focus();onInput(c)});
+  c.cmdBtn.addEventListener('click',function(){toggleMenu(c,'/')});
+  c.agentBtn.addEventListener('click',function(){toggleMenu(c,'agent')});
+  $('#'+id+'-attach').addEventListener('click',function(){toast('Attach a file to ask about it. Not wired in this prototype.')});
   c.root.addEventListener('click',function(e){onChatClick(c,e)});
   return c;
 }
-function autosize(c){c.input.style.height='auto';c.input.style.height=Math.min(c.input.scrollHeight,160)+'px'}
-function suggestionsFor(key){
-  var th=S.T[key];
-  if(!th.msgs.length)return STARTERS[key]||STARTERS.ai;
-  for(var i=th.msgs.length-1;i>=0;i--){if(th.msgs[i].next)return th.msgs[i].next}
-  if(key==='brief')return nextBriefSteps();
-  return STARTERS[key]||STARTERS.ai;
+function autosize(c){c.input.style.height='auto';c.input.style.height=c.input.scrollHeight+'px'}
+function ctxOf(c){if(c.id!=='chat-dock')return null;return S.view==='brief'?'brief:current':'project:nike'}
+function surfaceOf(c){if(c.id!=='chat-dock')return 'general';return S.view==='brief'?'brief':'project'}
+function isReadonly(c){var th=S.T[c.key];return !!th.bound&&th.bound!==ctxOf(c)}
+function th_(c){return S.T[c.key]}
+
+/* ---- LocalCommandMenu ---- */
+function itemsFor(c,mode,q){
+  q=(q||'').toLowerCase();var surf=surfaceOf(c),th=th_(c),items;
+  if(mode==='agent'||mode==='@'){
+    items=AGENTS.filter(function(a){return mode==='agent'||a.id!=='auto'}).map(function(a){
+      var hint=(mode==='agent'&&a.id===th.agent)?ic('check'):(a.id==='briefing'&&surf==='brief'?'Assigned to this form':'');
+      return {kind:'agent',id:a.id,label:a.name,desc:a.desc,hint:hint,tile:agentTile(a.id)}});
+  } else if(mode==='#'){
+    items=KSOURCES.map(function(s){return {kind:'source',id:s.id,label:s.name,desc:s.desc,hint:esc(s.meta),tile:tile('source',ic('book'))}});
+  } else {
+    items=COMMANDS.filter(function(x){return x.on.indexOf(surf)>-1}).map(function(x){return {kind:'command',id:x.id,label:x.name,desc:x.desc,hint:'<span class="glyph">/'+esc(x.id)+'</span>',tile:tile('command','<span class="glyph">/</span>')}});
+  }
+  return items.filter(function(it){return !q||it.label.toLowerCase().indexOf(q)>-1||it.id.indexOf(q)>-1});
 }
-function openSuggest(c){
-  if(!c.key||isReadonly(c.key))return;
-  var items=suggestionsFor(c.key).map(function(t,i){return {id:c.id+'-o'+i,label:t,value:t,icon:'sparkle'}});
-  if(items.length)openList(c,'suggest',items,'Suggested prompts');
+function openMenu(c,mode,opts){
+  opts=opts||{};
+  c.m={mode:mode,q:opts.q||'',trig:opts.trig==null?null:opts.trig,reask:!!opts.reask,i:0};
+  renderMenu(c);
+  if(!opts.keepFocus)c.input.focus();
 }
-function openSource(c,reask){
-  c.reask=!!reask;
-  var cur=S.T[c.key].pinned||'auto';
-  var items=SOURCES.map(function(s,i){return {id:c.id+'-s'+i,label:s.name,sub:s.desc,group:s.group,value:s.id,icon:s.group==='Agents'?'bot':(s.id==='auto'?'auto':'book'),checked:s.id===cur}});
-  openList(c,'source',items,reask?'Re-ask with':'Answer from');
-  c.chip.setAttribute('aria-expanded','true');
-  var ci=0;items.forEach(function(it,i){if(it.checked)ci=i});setActive(c,ci);
-}
-function openMention(c,q){
-  q=(q||'').toLowerCase();
-  var items=SOURCES.filter(function(s){return s.id!=='auto'&&s.name.toLowerCase().indexOf(q)>-1}).map(function(s,i){return {id:c.id+'-m'+i,label:s.name,sub:s.desc,group:s.group,value:s.id,icon:s.group==='Agents'?'bot':'book'}});
-  if(!items.length){closeList(c);return}
-  openList(c,'mention',items,'Mention');
-}
-function openList(c,mode,items,label){
-  c.lbMode=mode;c.lbItems=items;c.lbIndex=-1;
-  var html='',g=null;
+function toggleMenu(c,mode){if(c.m&&c.m.mode===mode&&c.m.trig==null){closeMenu(c);return}openMenu(c,mode)}
+function renderMenu(c){
+  var m=c.m;if(!m){c.menu.hidden=true;return}
+  var items=itemsFor(c,m.mode,m.q);m.items=items;if(m.i>=items.length)m.i=Math.max(0,items.length-1);
+  var h='';
+  if(m.mode==='agent')h+='<div class="menu-title">Answer with</div>';
+  else if(m.reask)h+='<div class="menu-title">Ask again using</div>';
+  else h+='<div class="menu-tabs" data-scale="Tabs" data-story="Ghost" role="tablist" aria-label="Insert">'+[['@','Agents'],['#','Sources'],['/','Commands']].map(function(t){return '<button type="button" class="menu-tab" role="tab" data-menu-tab="'+t[0]+'" aria-selected="'+(m.mode===t[0])+'"><span class="glyph">'+t[0]+'</span>'+t[1]+'</button>'}).join('')+'</div>';
+  h+='<div class="menu-list" role="listbox" id="'+c.id+'-lb" aria-label="'+(m.mode==='agent'?'Agents':MODE_KIND[m.mode]?{agent:'Agents',source:'Sources',command:'Commands'}[MODE_KIND[m.mode]]:'')+'">';
+  if(!items.length)h+='<div class="menu-empty">'+(m.q?'Nothing matches "'+esc(m.q)+'".':'Nothing to show here yet.')+'</div>';
   items.forEach(function(it,i){
-    if(it.group!==undefined&&it.group!==g){g=it.group;if(g)html+='<div class="group" role="presentation">'+esc(g)+'</div>'}
-    html+='<div class="option" role="option" id="'+it.id+'" data-i="'+i+'" aria-selected="false">'+ic(it.icon||'sparkle')+'<span class="text"><span>'+esc(it.label)+'</span>'+(it.sub?'<span class="hint">'+esc(it.sub)+'</span>':'')+'</span>'+(it.checked?'<span class="check">'+ic('check')+'</span>':'')+'</div>';
+    h+='<div class="option" role="option" id="'+c.id+'-opt-'+i+'" data-i="'+i+'" aria-selected="'+(i===m.i)+'">'+it.tile+'<span class="text"><span class="name">'+esc(it.label)+'</span><span class="desc">'+esc(it.desc)+'</span></span><span class="hint">'+(it.hint||'')+'</span></div>';
   });
-  c.lb.innerHTML=html;c.lb.setAttribute('aria-label',label);c.lb.hidden=false;
+  h+='</div><div class="menu-foot"><span><span class="kbd">↑</span><span class="kbd">↓</span> move</span><span><span class="kbd">Enter</span> choose</span><span><span class="kbd">Esc</span> close</span></div>';
+  c.menu.innerHTML=h;c.menu.hidden=false;
   c.input.setAttribute('aria-expanded','true');
-  $$('.option',c.lb).forEach(function(o){
-    o.addEventListener('mousedown',function(e){e.preventDefault()});
-    o.addEventListener('click',function(){c.lbIndex=+o.getAttribute('data-i');choose(c)});
-    o.addEventListener('mousemove',function(){var i=+o.getAttribute('data-i');if(i!==c.lbIndex)setActive(c,i)});
+  var o=$('#'+c.id+'-opt-'+m.i);if(o){c.input.setAttribute('aria-activedescendant',o.id);if(o.scrollIntoView)o.scrollIntoView({block:'nearest'})}else c.input.removeAttribute('aria-activedescendant');
+  c.agentBtn.setAttribute('aria-expanded',m.mode==='agent'?'true':'false');
+  c.cmdBtn.setAttribute('aria-expanded',m.mode==='/'&&m.trig==null?'true':'false');
+  $$('.option',c.menu).forEach(function(op){
+    op.addEventListener('click',function(){m.i=+op.getAttribute('data-i');choose(c)});
+    op.addEventListener('mousemove',function(){var i=+op.getAttribute('data-i');if(i!==m.i){m.i=i;$$('.option',c.menu).forEach(function(x,j){x.setAttribute('aria-selected',j===i)});c.input.setAttribute('aria-activedescendant',op.id)}});
   });
-  if(mode!=='suggest')setActive(c,0);
+  $$('[data-menu-tab]',c.menu).forEach(function(tb){tb.addEventListener('click',function(){switchTab(c,tb.getAttribute('data-menu-tab'))})});
 }
-function setActive(c,i){
-  var opts=$$('.option',c.lb);if(!opts.length)return;
-  if(i<0)i=opts.length-1;if(i>=opts.length)i=0;
-  c.lbIndex=i;
-  opts.forEach(function(o,j){o.setAttribute('aria-selected',j===i?'true':'false')});
-  c.input.setAttribute('aria-activedescendant',opts[i].id);
-  if(opts[i].scrollIntoView)opts[i].scrollIntoView({block:'nearest'});
+function switchTab(c,mode){
+  var m=c.m;if(!m)return;
+  if(m.trig!=null){var v=c.input.value;c.input.value=v.slice(0,m.trig)+mode;}
+  m.mode=mode;m.q='';m.i=0;renderMenu(c);c.input.focus();
 }
-function closeList(c){
-  c.lb.hidden=true;c.lbMode=null;c.lbItems=[];c.lbIndex=-1;
+function closeMenu(c){
+  c.m=null;c.menu.hidden=true;c.menu.innerHTML='';
   c.input.setAttribute('aria-expanded','false');c.input.removeAttribute('aria-activedescendant');
-  c.chip.setAttribute('aria-expanded','false');
+  c.agentBtn.setAttribute('aria-expanded','false');c.cmdBtn.setAttribute('aria-expanded','false');
 }
+function stripTrigger(c){var m=c.m;if(m&&m.trig!=null){c.input.value=c.input.value.slice(0,m.trig).replace(/\s+$/,m.trig>0?' ':'');th_(c).draft.text=c.input.value}}
 function choose(c){
-  var it=c.lbItems[c.lbIndex];if(!it)return;
-  var mode=c.lbMode;closeList(c);
-  if(mode==='suggest'){c.input.value=it.value;sendFrom(c);return}
-  var th=S.T[c.key];
-  if(mode==='mention'){c.input.value=c.input.value.replace(/@[^@]*$/,'@'+it.label+' ');th.pinned=it.value==='auto'?null:it.value;renderAll();c.input.focus();autosize(c);return}
-  th.pinned=it.value==='auto'?null:it.value;
-  if(c.reask){c.reask=false;var lu=lastUser(c.key);if(lu){runEngine(c.key,pushUser(c.key,lu.text));return}}
+  var m=c.m;if(!m||!m.items||!m.items[m.i])return;
+  var it=m.items[m.i],th=th_(c),reask=m.reask;
+  stripTrigger(c);closeMenu(c);
+  if(reask){var lu=lastUser(c.key);if(lu){resend(c,lu,it);return}}
+  applyToken(c,it.kind,it.id);
+}
+function applyToken(c,kind,id){
+  var th=th_(c);
+  if(kind==='agent'){th.agent=id;flashPicker(c)}
+  else if(kind==='source'){if(th.draft.sources.indexOf(id)<0)th.draft.sources.push(id)}
+  else if(kind==='command'){
+    var cmd=cmdById(id);th.draft.command=id;
+    if(cmd&&cmd.now&&!c.input.value.trim()){renderAll();sendFrom(c);return}
+  }
   renderAll();c.input.focus();
 }
+function resend(c,lu,it){
+  var th=th_(c),extra={sources:[],command:null};
+  if(it.kind==='source')extra.sources=[it.id];
+  if(it.kind==='agent'){th.agent=it.id;extra.agentTok=it.id}
+  var u=pushUser(c.key,lu.text,extra);runEngine(c.key,u,surfaceOf(c));
+}
+function flashPicker(c){c.agentBtn.classList.add('is-flash');setTimeout(function(){c.agentBtn.classList.remove('is-flash')},900)}
 function onKey(c,e){
-  if(!c.lb.hidden){
-    if(e.key==='ArrowDown'){e.preventDefault();setActive(c,c.lbIndex+1);return}
-    if(e.key==='ArrowUp'){e.preventDefault();setActive(c,c.lbIndex-1);return}
-    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeList(c);return}
-    if(e.key==='Enter'&&c.lbIndex>-1){e.preventDefault();choose(c);return}
-    if(e.key==='Tab'){closeList(c)}
+  if(c.m){
+    if(e.key==='ArrowDown'){e.preventDefault();c.m.i=Math.min(c.m.i+1,(c.m.items||[]).length-1);renderMenu(c);return}
+    if(e.key==='ArrowUp'){e.preventDefault();c.m.i=Math.max(c.m.i-1,0);renderMenu(c);return}
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeMenu(c);return}
+    if((e.key==='Enter'||e.key==='Tab')&&(c.m.items||[]).length){e.preventDefault();choose(c);return}
   }
+  if(e.key==='Backspace'&&!c.input.value){var th=th_(c);if(th.draft.command){th.draft.command=null;renderAll();e.preventDefault()}else if(th.draft.sources.length){th.draft.sources.pop();renderAll();e.preventDefault()}return}
   if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendFrom(c)}
 }
 function onInput(c){
-  var v=c.input.value,m=v.match(/(^|\s)@([^@\n]{0,26})$/);
-  if(m){openMention(c,m[2]);return}
-  if(c.lbMode==='mention'||c.lbMode==='suggest')closeList(c);
-  if(!v.trim()&&document.activeElement===c.input)openSuggest(c);
-  c.send.disabled=!v.trim();
+  var v=c.input.value;th_(c).draft.text=v;
+  var mm=v.match(/(^|\s)([@#\/])([^\s@#\/]{0,24})$/);
+  if(mm){var trig=v.length-mm[3].length-1;if(c.m&&c.m.trig===trig&&c.m.mode===mm[2]){c.m.q=mm[3];c.m.i=0;renderMenu(c)}else openMenu(c,mm[2],{q:mm[3],trig:trig,keepFocus:true})}
+  else if(c.m&&c.m.trig!=null)closeMenu(c);
+  updateSend(c);
 }
+function updateSend(c){var th=th_(c);c.send.disabled=!(c.input.value.trim()||th.draft.command)}
 function sendFrom(c){
-  var text=c.input.value.trim();if(!text||!c.key)return;
-  closeList(c);c.input.value='';autosize(c);c.send.disabled=true;
-  S.T[c.key].disc=true;
-  runEngine(c.key,pushUser(c.key,text));
+  var th=th_(c),text=c.input.value.trim();if((!text&&!th.draft.command)||!c.key)return;
+  closeMenu(c);
+  var extra={sources:th.draft.sources.slice(),command:th.draft.command,agentTok:(th.agent!=='auto'&&th.kind!=='brief')?th.agent:null};
+  th.draft={sources:[],command:null,text:''};c.input.value='';autosize(c);
+  th.disc=true;
+  runEngine(c.key,pushUser(c.key,text,extra),surfaceOf(c));
 }
-function runEngine(key,u){
-  respond(key,function(){
-    if(key==='brief')briefEngine(u.text,u);
-    else if(key==='project')projectEngine(u.text);
-    else aiEngine(key,u.text);
-  });
-}
-function isReadonly(key){return !!S.T[key].bound&&CHATS['chat-main']&&CHATS['chat-main'].key===key&&S.view==='ai'}
 
-/* ---------------- Rendering ---------------- */
+/* ================= Rendering ================= */
 function pillHTML(pid){
   var p=PILLS[pid];if(!p)return '';
-  return '<button type="button" class="source-pill" data-local="LocalSourcePill" data-act="pill" data-pid="'+pid+'" aria-label="Source: '+esc(p.doc)+(p.page?', page '+p.page:'')+'" aria-describedby="srccard"><span class="name">'+esc(p.doc)+'</span>'+(p.page?'<span>p.'+p.page+'</span>':'')+'</button>';
+  return '<button type="button" class="source-pill" data-scale="LocalSourcePill" data-act="pill" data-pid="'+pid+'" aria-label="Source: '+esc(p.doc)+(p.page?', page '+p.page:'')+'" aria-describedby="srccard"><span class="name">'+esc(p.doc)+'</span>'+(p.page?'<span>p.'+p.page+'</span>':'')+'</button>';
 }
-function msgHTML(m,key,isLast,ro){
-  if(m.role==='user')return '<div class="chat-message" data-scale="ChatMessage" data-sender="user" data-mid="'+m.id+'"><div class="bubble">'+esc(m.text)+'</div></div>';
+function metaHTML(m){
+  var kind=m.agentId&&m.agentId!=='auto'?'agent':'auto';
+  var h='<span class="avatar-ai" data-kind="'+kind+'">'+ic(kind==='agent'?'bot':'sparkle')+'</span><b>'+esc(m.agent)+'</b>';
+  if(m.from&&m.from.length){
+    var f=m.from[0];
+    if(f.kind==='agent'&&m.via==='auto')h+='<span aria-hidden="true">·</span><span>picked by Auto</span>';
+    else if(f.kind!=='agent')h+='<span aria-hidden="true">·</span><span>'+(f.kind==='command'?'ran':(m.via==='auto'?'answered from':'from'))+'</span>'+m.from.map(function(x){return tokenChip(x.kind,x.id,true)}).join('');
+  }
+  return h+'<span class="time">'+esc(m.time||'')+'</span>';
+}
+function tipHTML(tip){
+  var name=tokenName(tip.kind,tip.id),tok=tokenChip(tip.kind,tip.id,false);
+  return '<div class="routing-tip" data-scale="LocalRoutingTip">'+ic('bulb','ic-ai')+'<span class="text">'+(tip.kind==='source'?'I picked '+tok+' for this. Next time, add it yourself with <b>#</b> to ask it directly.':'I handed this to '+tok+'. Next time, type <b>@</b> to go straight to it.')+'</span>'+button('tertiary','1','Try it',{'data-act':'use-token','data-tok-kind':tip.kind,'data-tok-id':tip.id})+'</div>';
+}
+function msgHTML(m,isLast,ro){
+  if(m.role==='user'){
+    var toks='';
+    if(m.command)toks+=tokenChip('command',m.command,false);
+    if(m.agentTok)toks+=tokenChip('agent',m.agentTok,false);
+    (m.sources||[]).forEach(function(s){toks+=tokenChip('source',s,false)});
+    return '<div class="chat-message" data-scale="ChatMessage" data-sender="user" data-mid="'+m.id+'"><div class="bubble">'+(toks?'<span class="tokens">'+toks+'</span>':'')+(m.text?'<span>'+esc(m.text)+'</span>':'')+'</div></div>';
+  }
   if(m.role==='sys')return '<div class="chat-message" data-scale="ChatMessage" data-sender="system" data-mid="'+m.id+'">'+ic(m.icon)+'<span>'+m.html+'</span></div>';
   var h='<div class="chat-message" data-scale="ChatMessage" data-sender="ai" data-mid="'+m.id+'">';
-  h+='<div class="meta">'+ic('sparkle','ic-ai')+'<b>'+esc(m.agent)+'</b>'+(m.source?'<span aria-hidden="true">·</span><span>from '+esc(m.source)+'</span>':'')+'<span class="time">'+esc(m.time||'')+'</span></div>';
+  h+='<div class="meta">'+metaHTML(m)+'</div>';
   h+='<div class="content">'+m.html.replace(/\[\[(p\d+)\]\]/g,function(_,p){return pillHTML(p)})+'</div>';
+  if(m.tip&&!ro)h+=tipHTML(m.tip);
   if(m.receipt){
     var r=m.receipt;
-    h+='<div class="field-receipt" data-local="LocalFieldReceipt" data-undone="'+(r.undone?'true':'false')+'"><span class="label">'+(r.undone?'Undone':'Updated')+'</span>'+
+    h+='<div class="field-receipt" data-scale="LocalFieldReceipt" data-undone="'+(r.undone?'true':'false')+'"><span class="label">'+(r.undone?'Undone':'Updated')+'</span>'+
       r.keys.map(function(k){return button('tertiary','1',esc(fdef(k).label),{'data-act':'jump','data-field':k})}).join('')+
       (!r.undone&&!ro&&!S.submitted?button('tertiary','1','Undo',{'data-act':'undo','data-mid':m.id},'undo','undo'):'')+'</div>';
   }
   if(m.proposal){
     var p=m.proposal;
-    h+='<div class="change-card" data-local="LocalChangeProposal"><div class="title">Suggested change to '+esc(fdef(p.field).label)+'</div><div class="rows">'+
+    h+='<div class="change-card" data-scale="LocalChangeProposal"><div class="title">Suggested change to '+esc(fdef(p.field).label)+'</div><div class="rows">'+
       '<div class="field-row" data-scale="FieldRow" data-label="Yours"><span class="label">Yours</span><span class="value">'+esc(p.from)+'</span></div>'+
       '<div class="field-row" data-scale="FieldRow" data-label="Suggested"><span class="label">Suggested</span><span class="value">'+esc(p.to)+'</span></div></div>'+
       (p.state==='open'&&!ro?'<div class="actions">'+button('secondary','1','Apply suggestion',{'data-act':'apply-prop','data-mid':m.id})+button('ghost','1','Keep mine',{'data-act':'keep-prop','data-mid':m.id})+'</div>':'<div class="done">'+ic('check')+(p.state==='applied'?'Applied':'Kept yours')+'</div>')+'</div>';
   }
   if(m.gate){
     var g=m.gate;
-    h+='<div class="change-card" data-local="LocalConfirmCard"><div class="title">Create this task?</div>';
+    h+='<div class="change-card" data-scale="LocalConfirmCard"><div class="title">Create this task?</div>';
     if(g.state==='open'&&!ro){
       h+='<div class="rows"><div class="form-element compact" data-scale="FormElement" data-type="text" data-name="task" data-label="Task"><label class="label" for="gt-'+m.id+'">Task</label><input class="sd-text-field" data-scale="TextField" data-size="2" id="gt-'+m.id+'" value="'+esc(g.title)+'"></div>'+
         '<div class="field-row" data-scale="FieldRow" data-label="Due"><span class="label">Due</span><span class="value">'+esc(g.due)+'</span></div><div class="field-row" data-scale="FieldRow" data-label="Assignee"><span class="label">Assignee</span><span class="value">'+esc(g.who)+'</span></div></div>'+
@@ -1112,7 +1370,7 @@ function msgHTML(m,key,isLast,ro){
   }
   if(m.card&&m.card.type==='similar'){
     var items=SIMILAR.filter(function(b){return !S.hidden[b.id]});
-    h+='<div class="widget-frame" data-scale="WidgetFrame" data-heading="Similar briefs" data-count="'+items.length+'" data-boxed="true"><div class="ai-stripe" aria-hidden="true"></div><div class="header">'+ic('sparkle','ic-ai')+'<span class="heading">Similar briefs</span><span class="count">'+items.length+'</span><span class="ai-badge">AI</span>'+(!ro?'<span class="actions">'+button('tertiary','1','Why these?',{'data-act':'why','data-mid':m.id})+'</span>':'')+'</div><ul class="list">';
+    h+='<div class="widget-frame" data-scale="WidgetFrame" data-heading="Similar briefs" data-count="'+items.length+'" data-boxed="true"><div class="ai-stripe" data-scale="PlannedGradientBorder" data-story="Top Stripe" aria-hidden="true"></div><div class="header">'+ic('sparkle','ic-ai')+'<span class="heading">Similar briefs</span><span class="count">'+items.length+'</span><span class="ai-badge" data-scale="PlannedAIBadge">AI</span>'+(!ro?'<span class="actions">'+button('tertiary','1','Why these?',{'data-act':'why','data-mid':m.id})+'</span>':'')+'</div><ul class="list" data-scale="PlannedInsightWidget">';
     items.forEach(function(b){
       var used=!!S.usedBrief[b.id];
       h+='<li><span class="name">'+esc(b.name)+'</span><span class="reasons">'+b.reasons.map(function(x){return badge('cyan',x)}).join('')+'</span><span class="meta">'+esc(b.meta)+'</span>'+
@@ -1121,7 +1379,7 @@ function msgHTML(m,key,isLast,ro){
     if(!items.length)h+='<li><span class="meta">No suggestions left. Ask me to look again.</span></li>';
     h+='</ul><div class="footer">Ranked by how closely each brief matches this one.</div></div>';
   }
-  if(m.choices&&!ro){h+='<div class="choice-row">'+m.choices.map(function(ch){return button('secondary','1',esc(ch.label),{'data-act':'pick-source','data-src':ch.id,'data-reask':ch.reask?'1':'0'},src(ch.id).group==='Agents'?'bot':'book')}).join('')+'</div>'}
+  if(m.choices&&!ro){h+='<div class="choice-row">'+m.choices.map(function(ch){return '<button type="button" class="token-chip" data-scale="LocalTokenChip" data-kind="'+ch.kind+'" data-act="pick-choice" data-ch-kind="'+ch.kind+'" data-ch-id="'+ch.id+'" data-reask="'+(ch.reask?1:0)+'"><span class="glyph">'+GLYPH[ch.kind]+'</span>'+esc(tokenName(ch.kind,ch.id))+'</button>'}).join('')+'</div>'}
   if(m.actions&&!ro){h+='<div class="choice-row">'+m.actions.map(function(a){return button('secondary','1',esc(a.label)+(a.icon?ic(a.icon):''),{'data-act':a.act})}).join('')+'</div>'}
   if(m.next&&isLast&&!ro&&!S.submitted){h+='<div class="next-steps"><span class="label">Next</span>'+m.next.map(function(t){return button('secondary','1',esc(t),{'data-act':'suggest','data-text':t},null,'left')}).join('')+'</div>'}
   if(!ro){
@@ -1130,44 +1388,131 @@ function msgHTML(m,key,isLast,ro){
   }
   return h+'</div>';
 }
-var GREET={
-  brief:"I'll fill this brief as we talk. Every field I write is marked, and nothing is sent until you submit from the form.",
-  project:"I can see this project's tasks, briefs and assets. Ask about any of them.",
-  ai:'Ask about work on this site, or @ an agent.'
-};
+function emptyHTML(c){
+  var surf=surfaceOf(c),head,body;
+  if(surf==='project'){head='Ask about '+PROJ;body="I can see this project's tasks, briefs and assets."}
+  else if(surf==='brief'){head='Build this brief by talking it through';body="I'll fill the form as we talk. Every field I write is marked, and nothing is sent until you submit."}
+  else {head='Hi James, what can I help with?';body='Ask about work on this site, or bring in an agent or a source.'}
+  var cmds=COMMANDS.filter(function(x){return x.on.indexOf(surf)>-1}).slice(0,4);
+  var starters=STARTERS[surf]||STARTERS.general;
+  return '<div class="empty-state" data-scale="EmptyState" data-size="panel" data-story="Panel">'+
+    '<span class="icon" aria-hidden="true">'+ic('sparkle')+'</span>'+
+    '<h2 class="heading" title="'+esc(head)+'">'+esc(head)+'</h2><p class="body">'+esc(body)+'</p>'+
+    '<div class="actions">'+
+      (cmds.length?'<div class="quick-actions">'+cmds.map(function(x){return button('secondary','1','<span class="glyph">/</span>'+esc(x.name),{'data-act':'quick','data-cmd':x.id})}).join('')+'</div>':'')+
+      '<div class="prompt-list" data-scale="LocalPromptList"><div class="head">Try asking</div>'+starters.map(function(t){return '<button type="button" class="prompt-row" data-act="suggest" data-text="'+esc(t)+'">'+ic('chat')+'<span class="text">'+esc(t)+'</span>'+ic('arrow','go')+'</button>'}).join('')+'</div>'+
+      '<div class="syntax-hint" data-scale="LocalSyntaxHint"><span>Type</span>'+
+        '<button type="button" class="syntax-key" data-act="open-menu" data-mode="@"><span class="kbd">@</span>Agents</button>'+
+        '<button type="button" class="syntax-key" data-act="open-menu" data-mode="#"><span class="kbd">#</span>Sources</button>'+
+        '<button type="button" class="syntax-key" data-act="open-menu" data-mode="/"><span class="kbd">/</span>Commands</button>'+
+      '</div>'+
+    '</div></div>';
+}
+function ctxHTML(c){
+  if(surfaceOf(c)!=='project')return '';
+  var th=th_(c),on=!th.ctxOff;
+  return '<button type="button" class="sd-button ctx-toggle" data-scale="LocalContextToggle" data-tier="ghost" data-size="1" data-act="ctx-toggle" aria-pressed="'+on+'" title="'+(on?'Using the Tasks tab on '+esc(PROJ)+'. Click to ask without it.':'Not using this page. Click to include the Tasks tab.')+'" aria-label="'+(on?'Page context on: Tasks tab on '+esc(PROJ):'Page context off. Include the Tasks tab')+'">'+ic(on?'list':'plus')+'<span class="ctx-label">Tasks</span></button>';
+}
+function chipsHTML(c){
+  var th=th_(c),surf=surfaceOf(c),h='';
+  if(th.draft.command)h+='<span class="token-chip" data-scale="LocalTokenChip" data-kind="command"><span class="glyph">/</span>'+esc(cmdById(th.draft.command).name)+'<button type="button" class="remove" data-act="remove-draft" data-kind="command" aria-label="Remove command">'+ic('x')+'</button></span>';
+  th.draft.sources.forEach(function(s){h+='<span class="token-chip" data-scale="LocalTokenChip" data-kind="source"><span class="glyph">#</span>'+esc(sourceById(s).name)+'<button type="button" class="remove" data-act="remove-draft" data-kind="source" data-id="'+s+'" aria-label="Remove '+esc(sourceById(s).name)+'">'+ic('x')+'</button></span>'});
+  return h;
+}
 function renderChat(c){
   if(!c.key)return;
-  var th=S.T[c.key],ro=!!th.bound&&c.mode==='full',html='';
+  var th=th_(c),ro=isReadonly(c),html='';
+  if(c.lastKey!==c.key){c.lastKey=c.key;c.input.value=th.draft.text||'';autosize(c);closeMenu(c);c.lastCount=-1}
   if(ro){
-    var where=th.bound==='brief'?'the brief <b>'+esc(th.where)+'</b>':(th.bound==='project'?'the project <b>'+esc(th.where)+'</b>':'<b>'+esc(th.where)+'</b>');
-    html+=callout('info','This chat is attached to '+where+'. Continue it there to change anything.','1');
+    var b=th.bound,where=b==='brief:current'?'the brief <b>'+esc(th.where)+'</b>':(b&&b.indexOf('brief:')===0?'the brief <b>'+esc(th.where)+'</b>':'the project <b>'+esc(th.where)+'</b>');
+    html+=callout('info','This chat belongs to '+where+'. Open it there to carry on.','1');
   }
-  if(!th.msgs.length){
-    html+='<div class="greeting"><div class="hi">Hi James</div><p>'+(GREET[c.key]||GREET.ai)+'</p><div class="starters">'+(STARTERS[c.key]||STARTERS.ai).map(function(t){return button('secondary','1',esc(t),{'data-act':'suggest','data-text':t},null,'left')}).join('')+'</div></div>';
-  }
-  th.msgs.forEach(function(m,i){html+=msgHTML(m,c.key,i===th.msgs.length-1,ro)});
-  if(th.typing)html+='<div class="chat-message" data-scale="ChatMessage" data-sender="ai" data-story="AI Typing"><div class="meta"><span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>'+(c.key==='brief'?'Briefing agent is working':'Thinking')+'</div></div>';
+  if(!th.msgs.length&&!ro)html+=emptyHTML(c);
+  th.msgs.forEach(function(m,i){html+=msgHTML(m,i===th.msgs.length-1,ro)});
+  if(th.typing)html+='<div class="chat-message" data-scale="ChatMessage" data-sender="ai" data-story="AI Typing"><div class="meta"><span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>'+esc(typeof th.typing==='string'?th.typing:'Thinking')+'</div></div>';
   c.inner.innerHTML=html;
   c.root.classList.toggle('is-empty',!th.msgs.length&&!ro);
-  c.composer.hidden=ro;c.cont.hidden=!ro;
+  c.wrap.hidden=ro;c.cont.hidden=!ro;
   if(ro){
-    var label=th.bound==='brief'?'Continue on the brief':(th.bound==='project'?'Continue in the project':'Open '+th.where);
-    c.cont.innerHTML=button('primary','2',esc(label)+ic('arrow'),{'data-act':'continue','data-key':c.key});
+    var lbl=th.bound==='brief:current'?'Continue on the brief':(th.bound==='project:nike'?'Continue in the project':'Go to '+th.where);
+    c.cont.innerHTML=button('primary','2',esc(lbl)+ic('arrow'),{'data-act':'continue','data-key':c.key});
   }
   c.disc.hidden=!th.disc;
-  var pin=th.pinned?src(th.pinned):null;
-  var chipIcon=pin?(pin.group==='Agents'?'bot':'book'):'auto';
-  var chipText=pin?'<span><b>'+esc(pin.name)+'</b></span>':(th.routed?'<span>Auto · <b>'+esc(src(th.routed).name)+'</b></span>':'<span><b>Auto</b></span>');
-  c.chip.innerHTML=ic(chipIcon)+chipText+ic('chevron');
-  c.chip.setAttribute('title',pin?(c.key==='brief'&&th.pinned==='briefing'?'Briefing agent is assigned to this form. Change it here.':'Answering from '+pin.name+'. Change it here.'):(th.routed?'Last answer came from '+src(th.routed).name+'. Change and re-ask here.':'Picks a source for each question'));
-  c.chip.setAttribute('aria-label','Answer from: '+(pin?pin.name:(th.routed?'Auto, last used '+src(th.routed).name:'Auto'))+'. Change source');
-  c.reset.hidden=!pin||(c.key==='brief'&&th.pinned==='briefing');
-  c.input.placeholder=c.key==='brief'?(S.submitted?'Brief submitted':'Tell me about the brief, or ask for a change'):'Ask anything, or type @ for an agent';
-  c.send.disabled=!c.input.value.trim();
+  var chips=chipsHTML(c);c.chips.innerHTML=chips;c.chips.hidden=!chips;
+  c.ctx.innerHTML=ctxHTML(c);
+  var a=agentById(th.agent);
+  c.agentBtn.innerHTML=agentTile(a.id)+'<span>'+esc(a.name)+'</span>'+ic('chevron');
+  c.agentBtn.setAttribute('aria-label','Answer with: '+a.name+'. Change agent');
+  c.agentBtn.setAttribute('title',th.kind==='brief'&&a.id==='briefing'?'Briefing agent is assigned to this form':'Who answers');
+  var cmd=th.draft.command?cmdById(th.draft.command):null;
+  c.input.placeholder=cmd?(cmd.hint||'Press Enter to run'):(th.kind==='brief'&&th.agent==='briefing'?(S.submitted?'Brief submitted':'Tell me about the brief, or ask for a change'):'Ask anything. Type @, # or /');
+  updateSend(c);
   var count=th.msgs.length+(th.typing?0.5:0);
   if(c.lastCount!==count){c.lastCount=count;c.thread.scrollTop=c.thread.scrollHeight}
+  if(c.m)renderMenu(c);
 }
 
+/* ---- LocalChatHistory (rail, switcher, AI section) ---- */
+function preview(t){var ms=t.msgs;if(!ms.length)return 'No messages yet';var m=ms[ms.length-1];var tx=m.role==='user'?m.text:(m.html||'').replace(/\[\[p\d+\]\]/g,'').replace(/<[^>]+>/g,' ');tx=tx.replace(/\s+/g,' ').trim();return (m.role==='user'?'You: ':'')+tx}
+function historyHTML(ctx,current,q,target){
+  q=(q||'').trim().toLowerCase();
+  var keys=Object.keys(S.T).filter(function(k){return S.T[k].msgs.length||k===current});
+  keys=keys.filter(function(k){var t=S.T[k];return !q||(t.title+' '+t.where+' '+t.origin).toLowerCase().indexOf(q)>-1});
+  var groups=[];
+  if(ctx){
+    var here=keys.filter(function(k){return S.T[k].bound===ctx}),rest=keys.filter(function(k){return S.T[k].bound!==ctx});
+    groups=[[ctx.indexOf('brief')===0?'On this brief':'On this project',here],['Recent',rest]];
+  } else {
+    groups=[['Today',keys.filter(function(k){return S.T[k].group==='Today'})],['Earlier',keys.filter(function(k){return S.T[k].group!=='Today'})]];
+  }
+  var html='';
+  groups.forEach(function(g){
+    if(!g[1].length)return;
+    html+='<div class="group">'+g[0]+'</div>';
+    g[1].forEach(function(k){
+      var t=S.T[k],locked=t.bound&&t.bound!==ctx;
+      html+='<button type="button" class="history-item" data-scale="LocalChatHistoryItem" data-act="pick-thread" data-target="'+target+'" data-thread="'+k+'" aria-current="'+(current===k?'true':'false')+'"'+(locked&&ctx?' aria-description="Opens read-only"':'')+'><span class="title"><span>'+esc(t.title)+'</span>'+(locked&&ctx?ic('lock'):'')+'</span><span class="preview">'+esc(preview(t))+'</span><span class="sub">'+(ctx&&t.bound===ctx?'':badge('gray',t.origin+(t.where?' · '+t.where:'')))+'<span>'+esc(t.time)+'</span></span></button>';
+    });
+  });
+  if(!html)html='<div class="empty">'+(q?'No chats match "'+esc(q)+'".':'No chats yet.')+'</div>';
+  return html;
+}
+function dockCtx(){return S.view==='brief'?'brief:current':'project:nike'}
+function effectiveMode(){return S.view==='brief'?'docked':S.dockMode}
+function renderDock(){
+  var dock=$('#dock'),v=S.view,open=(v==='brief'||v==='project')&&S.dock[v];
+  var wasHidden=dock.hidden;
+  dock.hidden=!open;
+  $('#ask-ai').setAttribute('aria-expanded',S.dock.project?'true':'false');
+  $('#fill-btn').setAttribute('aria-expanded',S.dock.brief?'true':'false');
+  if(!open){S.dockView='chat';return}
+  if(wasHidden){dock.classList.remove('is-entering');void dock.offsetWidth;dock.classList.add('is-entering');setTimeout(function(){dock.classList.remove('is-entering')},260)}
+  var mode=effectiveMode();dock.setAttribute('data-mode',mode);
+  if(mode==='full')S.dockView='chat';
+  var hv=S.dockView==='history';
+  var c=CHATS['chat-dock'],key=S.dockKey[v];
+  if(!S.T[key]){key=v==='brief'?'brief':'project';S.dockKey[v]=key}
+  c.key=key;
+  var th=S.T[key];
+  $('#dock-title').textContent=hv?'Chats':th.title;
+  $('#dock-back').hidden=!hv;$('#dock-mark').hidden=hv;
+  var hb=$('#dock-hist');hb.hidden=mode==='full';hb.setAttribute('aria-pressed',hv?'true':'false');hb.setAttribute('aria-label',hv?'Back to chat':'Chat history');hb.setAttribute('title',hv?'Back to chat':'Chat history');
+  $('#dock-new').hidden=v==='brief'||mode==='full';
+  $('#dock-full').hidden=v==='brief'||hv;
+  var fb=$('#dock-full');fb.innerHTML=ic(mode==='full'?'minimize':'maximize');fb.setAttribute('aria-label',mode==='full'?'Exit full screen':'Full screen');fb.setAttribute('title',mode==='full'?'Exit full screen':'Full screen');
+  $('#dock-histview').hidden=!hv;$('#chat-dock').hidden=hv;
+  if(hv)$('#dock-hv-list').innerHTML=historyHTML(dockCtx(),key,$('#dock-hv-q').value,'dock')+'';
+  if(mode==='full')$('#dock-rail-list').innerHTML=historyHTML(dockCtx(),key,$('#dock-rail-q').value,'dock');
+  renderChat(c);
+}
+function renderAI(){
+  var mc=CHATS['chat-main'];mc.key=S.aiThread;
+  renderChat(mc);
+  $('#hist-list').innerHTML=historyHTML(null,S.aiThread,$('#hist-q').value,'main');
+  $('#ai-head-title').textContent=S.T[S.aiThread].title;
+}
+
+/* ---- Brief form ---- */
 function renderForm(){
   var secs=[];FIELDS.forEach(function(f){if(secs.indexOf(f.sec)<0)secs.push(f.sec)});
   var html='';
@@ -1200,7 +1545,7 @@ function syncField(k){
   var mk=$('#mk-'+k);
   if(f.state==='agent'){
     var chk=f.origin!=='stated';
-    mk.innerHTML='<button type="button" class="agent-marker" data-local="LocalAgentMarker" data-check="'+(chk?'true':'false')+'" data-act="prov" data-field="'+k+'" aria-label="Filled by Briefing agent'+(chk?', needs a check':'')+'. Show where this came from.">'+ic('sparkle','ic-ai')+(chk?ic('alert','icon-warn')+'<span>Check</span>':'')+'</button>';
+    mk.innerHTML='<button type="button" class="agent-marker" data-scale="LocalAgentMarker" data-check="'+(chk?'true':'false')+'" data-act="prov" data-field="'+k+'" aria-label="Filled by Briefing agent'+(chk?', needs a check':'')+'. Show where this came from.">'+ic('sparkle','ic-ai')+(chk?ic('alert','icon-warn')+'<span>Check</span>':'')+'</button>';
   } else mk.innerHTML='';
 }
 function syncAllFields(){FIELDS.forEach(function(f){syncField(f.key)})}
@@ -1211,7 +1556,7 @@ function renderMeta(){
   rc.hidden=!n||S.submitted;
   rc.innerHTML=ic('sparkle','ic-ai')+'<span>'+n+' field'+(n===1?'':'s')+' filled by the agent '+(n===1?'needs':'need')+' a check</span>';
   $('#assist-tag').hidden=!S.T.brief.msgs.length;
-  $('#fill-btn').hidden=!!S.dock.brief||S.submitted;
+  $('#fill-btn').hidden=S.submitted;
   $('#brief-h1').textContent=S.F.name.value||'New brief';
   S.T.brief.title=S.F.name.value?S.F.name.value+' brief':'New brief';
   var st=$('#brief-status');st.setAttribute('data-status',S.submitted?'pending':'draft');st.textContent=S.submitted?'Awaiting approval':'Draft';
@@ -1223,63 +1568,31 @@ function renderTasks(){
     return '<tr data-row="'+i+'"><td>'+esc(t.t)+'</td><td><span class="cell-person"><span class="avatar" data-scale="Avatar" data-size="sm" data-name="'+esc(t.a)+'" aria-hidden="true">'+initials(t.a)+'</span>'+esc(t.a)+'</span></td><td class="cell-num">'+(t.late?'<span class="overdue">'+ic('clock')+esc(t.d)+' · Overdue</span>':esc(t.d))+'</td><td>'+statusBadge(t.s[0],t.s[1])+'</td></tr>';
   }).join('');
 }
-function renderHistory(){
-  var q=$('#hist-q').value.trim().toLowerCase();
-  var keys=Object.keys(S.T).filter(function(k){var t=S.T[k];return t.msgs.length||k===S.aiThread});
-  keys=keys.filter(function(k){var t=S.T[k];return !q||(t.title+' '+t.where+' '+t.origin).toLowerCase().indexOf(q)>-1});
-  var groups={Today:[],Earlier:[]};
-  keys.forEach(function(k){(groups[S.T[k].group]||groups.Earlier).push(k)});
-  var html='';
-  ['Today','Earlier'].forEach(function(g){
-    if(!groups[g].length)return;
-    html+='<div class="group">'+g+'</div>';
-    groups[g].forEach(function(k){
-      var t=S.T[k];
-      html+='<button type="button" class="history-item" data-local="LocalChatHistoryItem" data-thread="'+k+'" aria-current="'+(S.aiThread===k?'true':'false')+'"><span class="title">'+esc(t.title)+'</span><span class="sub">'+badge('gray',t.origin+(t.where?' · '+t.where:''))+'<span>'+esc(t.time)+'</span></span></button>';
-    });
-  });
-  if(!html)html='<div class="empty">No chats match "'+esc(q)+'".</div>';
-  $('#hist-list').innerHTML=html;
-  $('#ai-head-title').textContent=S.T[S.aiThread].title;
-}
-function renderDock(){
-  var dock=$('#dock'),v=S.view,open=(v==='brief'||v==='project')&&S.dock[v];
-  dock.hidden=!open;
-  $('#ask-ai').setAttribute('aria-expanded',S.dock.project?'true':'false');
-  if(!open)return;
-  var c=CHATS['chat-dock'];
-  if(c.key!==v){c.key=v;c.lastCount=-1;closeList(c)}
-  $('#dock-title').textContent=v==='brief'?'Briefing agent':'AI';
-  $('#dock-expand').hidden=v==='brief';
-  $('#dock-ctx').textContent=v==='brief'?'On '+(S.F.name.value||'New brief')+' · assigned to this form':"On project · Nike Spring '27 Toddler";
-}
 function crumbTrail(){
-  var proj="Nike Spring '27 Toddler",n=S.F.name.value;
-  if(S.view==='project')return [{label:'Projects',go:'project'},{label:proj}];
-  if(S.view==='brief')return [{label:'Projects',go:'project'},{label:proj,go:'project'},{label:n?n+' brief':'New brief'}];
+  var n=S.F.name.value;
+  if(S.view==='project')return [{label:'Projects',go:'project'},{label:PROJ}];
+  if(S.view==='brief')return [{label:'Projects',go:'project'},{label:PROJ,go:'project'},{label:n?n+' brief':'New brief'}];
   var t=S.T[S.aiThread];
   return S.aiThread==='ai'&&!t.msgs.length?[{label:'AI'}]:[{label:'AI',go:'ai-new'},{label:t.title}];
 }
 function renderCrumbs(){
   var tr=crumbTrail(),last=tr.length-1;
-  $('#crumbs').innerHTML='<ol data-local="LocalBreadcrumb">'+tr.map(function(c,i){
+  $('#crumbs').innerHTML='<ol data-scale="LocalBreadcrumb">'+tr.map(function(c,i){
     var inner=i===last||!c.go?'<span class="current" aria-current="page">'+esc(c.label)+'</span>':'<button type="button" class="link" data-crumb="'+c.go+'">'+esc(c.label)+'</button>';
     return '<li>'+(i?'<span class="sep" aria-hidden="true">/</span>':'')+inner+'</li>';
   }).join('')+'</ol>';
 }
 function renderAll(){
   renderDock();
-  if(!$('#dock').hidden)renderChat(CHATS['chat-dock']);
-  var mc=CHATS['chat-main'];if(mc.key!==S.aiThread){mc.key=S.aiThread;mc.lastCount=-1;closeList(mc)}
-  if(S.view==='ai'){renderChat(mc);renderHistory()}
+  if(S.view==='ai')renderAI();
   syncAllFields();renderMeta();renderTasks();renderCrumbs();
   if(S.newTaskRow!=null){flash($('#task-rows tr[data-row="'+S.newTaskRow+'"]'));S.newTaskRow=null}
 }
 
-/* ---------------- Navigation ---------------- */
+/* ================= Navigation ================= */
 function go(v,opts){
-  if(['project','brief','ai'].indexOf(v)<0)v='brief';
-  S.view=v;
+  if(['project','brief','ai'].indexOf(v)<0)v='project';
+  S.view=v;S.dockView='chat';
   ['project','brief','ai'].forEach(function(x){$('#view-'+x).hidden=x!==v});
   $$('[data-nav]').forEach(function(b){if(b.getAttribute('data-nav')===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $$('.proto-strip [data-goto]').forEach(function(b){b.setAttribute('aria-checked',b.getAttribute('data-goto')===v?'true':'false')});
@@ -1289,76 +1602,92 @@ function go(v,opts){
 }
 window.addEventListener('hashchange',function(){var h=(location.hash||'').slice(1);if(h&&h!==S.view)go(h,{fromHash:true})});
 
-/* ---------------- Chat click actions ---------------- */
+function openDock(view,key){S.dock[view]=true;if(key)S.dockKey[view]=key}
+function focusDock(){var c=CHATS['chat-dock'];if(c&&!$('#dock').hidden)setTimeout(function(){c.input.focus()},0)}
+function continueThread(k){
+  var b=S.T[k].bound;
+  if(b==='project:nike'){openDock('project',k);go('project');focusDock()}
+  else if(b==='brief:current'){openDock('brief','brief');go('brief');focusDock()}
+  else toast('Opens '+S.T[k].where+'. Not part of this prototype.');
+}
+
+/* ================= Chat click actions ================= */
 function onChatClick(c,e){
   var b=e.target.closest('[data-act]');if(!b||!c.root.contains(b))return;
-  var act=b.getAttribute('data-act'),mid=b.getAttribute('data-mid'),fm=mid?findMsg(mid):null,key=c.key;
+  var act=b.getAttribute('data-act'),mid=b.getAttribute('data-mid'),fm=mid?findMsg(mid):null,key=c.key,th=S.T[key];
   switch(act){
     case 'suggest':c.input.value=b.getAttribute('data-text');sendFrom(c);break;
+    case 'quick':applyToken(c,'command',b.getAttribute('data-cmd'));break;
+    case 'open-menu':openMenu(c,b.getAttribute('data-mode'));break;
+    case 'use-token':applyToken(c,b.getAttribute('data-tok-kind'),b.getAttribute('data-tok-id'));break;
+    case 'remove-draft':if(b.getAttribute('data-kind')==='command')th.draft.command=null;else th.draft.sources=th.draft.sources.filter(function(s){return s!==b.getAttribute('data-id')});renderAll();c.input.focus();break;
+    case 'ctx-toggle':th.ctxOff=!th.ctxOff;renderAll();c.input.focus();toast(th.ctxOff?'Next message won\'t include this page.':'Next message includes the Tasks tab.');break;
+    case 'pick-choice':
+      var ck=b.getAttribute('data-ch-kind'),cid=b.getAttribute('data-ch-id');
+      if(b.getAttribute('data-reask')==='1'){var lu=lastUser(key);if(lu){resend(c,lu,{kind:ck,id:cid});break}}
+      if(ck==='agent'){th.agent=cid;renderAll();c.input.focus()}else applyToken(c,ck,cid);
+      break;
     case 'jump':jumpTo(b.getAttribute('data-field'));break;
     case 'undo':if(fm){var r=fm.m.receipt,done=[],kept=[];Object.keys(r.prev).forEach(function(k){var p=r.prev[k],f=S.F[k];if(f.state==='user'){kept.push(fdef(k).label);return}f.value=p.value;f.state=p.state;f.origin=p.origin;f.turn=p.turn;f.brief=p.brief;done.push(k)});r.undone=true;if(fm.m.usedBrief)delete S.usedBrief[fm.m.usedBrief];toast('Undid '+done.length+' change'+(done.length===1?'':'s')+(kept.length?'. Kept '+kept.join(', ')+' because you changed '+(kept.length>1?'them':'it'):''));renderAll();flashFields(done)}break;
     case 'use-brief':useBrief(b.getAttribute('data-brief'),mid);break;
     case 'hide-brief':S.hidden[b.getAttribute('data-brief')]=true;toast("Hidden. It won't be suggested for this brief again.");renderAll();break;
-    case 'why':pushUser('brief','Why these briefs?');respond('brief',function(){pushAgent('brief',{agent:'Briefing agent',source:'Brief history',html:"<p>They share fields with this brief: same client, and either the same season or an overlapping audience. I matched on what's in the briefs, not on how the campaigns performed. There's no agreed measure of success to rank by yet.</p>"})});break;
+    case 'why':pushUser('brief','Why these briefs?');respond('brief',function(){pushAgent('brief',{agent:'Briefing agent',agentId:'briefing',from:[{kind:'source',id:'archive'}],via:'auto',html:"<p>They share fields with this brief: same client, and either the same season or an overlapping audience. I matched on what's in the briefs, not on how the campaigns performed. There's no agreed measure of success to rank by yet.</p>"})});break;
     case 'apply-prop':if(fm){var p=fm.m.proposal;S.F[p.field].value=p.to;S.F[p.field].state='user';S.F[p.field].origin=null;p.state='applied';renderAll();flashFields([p.field])}break;
     case 'keep-prop':if(fm){fm.m.proposal.state='kept';renderAll()}break;
-    case 'create-task':if(fm){var g=fm.m.gate,inp=$('#gt-'+mid);if(inp)g.title=inp.value.trim()||g.title;g.state='created';S.tasks.splice(2,0,{t:g.title,a:g.who,d:g.due,s:['draft','Draft']});S.newTaskRow=2;pushAgent('project',{agent:'AI',source:'Task agent',html:'<p>Created. It\'s on the task list, due '+esc(g.due)+'.</p>'});renderAll()}break;
+    case 'create-task':if(fm){var g=fm.m.gate,inp=$('#gt-'+mid);if(inp)g.title=inp.value.trim()||g.title;g.state='created';S.tasks.splice(2,0,{t:g.title,a:g.who,d:g.due,s:['draft','Draft']});S.newTaskRow=2;pushAgent(key,{agent:'Task agent',agentId:'tasks',html:'<p>Created. It\'s on the task list, due '+esc(g.due)+'.</p>'});renderAll()}break;
     case 'cancel-task':if(fm){fm.m.gate.state='cancelled';renderAll()}break;
-    case 'open-brief':openBriefFromChat(key);break;
+    case 'open-brief':openBriefFromChat(c);break;
+    case 'compare':toast('Opens Document compare. Not part of this prototype.');break;
     case 'go-submit':jumpSubmit();break;
-    case 'pick-source':S.T[key].pinned=b.getAttribute('data-src');if(b.getAttribute('data-reask')==='1'){var lu=lastUser(key);if(lu){runEngine(key,pushUser(key,lu.text));break}}renderAll();c.input.focus();break;
     case 'wrong':if(fm){fm.m.wrongOpen=!fm.m.wrongOpen;renderAll()}break;
     case 'wrong-reason':if(fm){fm.m.wrongOpen=false;wrongReason(c,b.getAttribute('data-reason'))}break;
-    case 'reask':openSource(c,true);c.input.focus();break;
+    case 'reask':openMenu(c,'#',{reask:true});break;
     case 'copy':if(fm){var tx=fm.m.html.replace(/\[\[p\d+\]\]/g,'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();try{navigator.clipboard.writeText(tx).then(function(){toast('Copied')},function(){toast('Copy blocked here. Select the text instead.')})}catch(err){toast('Copy blocked here. Select the text instead.')}}break;
-    case 'continue':var k=b.getAttribute('data-key');if(k==='brief'){S.dock.brief=true;go('brief')}else if(k==='project'){S.dock.project=true;go('project')}else toast('Opens '+S.T[k].where+'. Not part of this prototype.');break;
-    case 'pill':var pp=PILLS[b.getAttribute('data-pid')];toast('Opens the previewer'+(pp.page?' at page '+pp.page:'')+'. Not wired in this prototype.');break;
+    case 'continue':continueThread(b.getAttribute('data-key'));break;
+    case 'pill':var pp=PILLS[b.getAttribute('data-pid')];toast('Opens '+(pp.page?'the previewer at page '+pp.page:pp.doc)+'. Not wired in this prototype.');break;
   }
 }
 function wrongReason(c,r){
-  var key=c.key,who=key==='brief'?'Briefing agent':'AI';
+  var key=c.key,th=S.T[key],who=th.kind==='brief'&&th.agent==='briefing'?'Briefing agent':'AI';
   pushUser(key,{source:"That's wrong: wrong source",value:"That's wrong: wrong value",missing:"That's wrong: something's missing"}[r]);
   respond(key,function(){
-    if(r==='source')pushAgent(key,{agent:who,html:'<p>Pick where I should look and I\'ll answer again.</p>',choices:SOURCES.filter(function(s){return s.id!=='auto'&&s.id!==(S.T[key].pinned||S.T[key].routed)}).slice(0,4).map(function(s){return {id:s.id,label:s.name,reask:true}})});
-    else if(r==='value')pushAgent(key,{agent:who,html:key==='brief'?'<p>Which field? Click its marker on the form to see where the value came from, or tell me the right value and I\'ll change it.</p>':'<p>Tell me what\'s wrong and I\'ll correct it. The source pills show exactly what I read.</p>'});
-    else pushAgent(key,{agent:who,html:'<p>Tell me what\'s missing and I\'ll add it.</p>'});
+    if(r==='source')pushAgent(key,{agent:who,agentId:who==='AI'?'auto':'briefing',html:'<p>Pick where I should look and I\'ll answer again.</p>',choices:KSOURCES.filter(function(s){return s.id!==th.routed}).map(function(s){return {kind:'source',id:s.id,reask:true}})});
+    else if(r==='value')pushAgent(key,{agent:who,agentId:who==='AI'?'auto':'briefing',html:who!=='AI'?'<p>Which field? Click its marker on the form to see where the value came from, or tell me the right value and I\'ll change it.</p>':'<p>Tell me what\'s wrong and I\'ll correct it. The source pills show exactly what I read.</p>'});
+    else pushAgent(key,{agent:who,agentId:who==='AI'?'auto':'briefing',html:'<p>Tell me what\'s missing and I\'ll add it.</p>'});
   });
 }
 function newBrief(fromKey,withDock){
   var prev=S.T.brief;
   if(prev.msgs.length){
-    prev.bound='other';prev.where=S.F.name.value||'Untitled brief';prev.title=(S.F.name.value||'Untitled')+' brief';prev.group='Today';prev.time='Earlier today';
+    var nm=S.F.name.value||'Untitled';
+    prev.bound='brief:'+nm;prev.where=nm;prev.title=nm+' brief';prev.group='Today';prev.time='Earlier today';
     S.T['c'+(++uid)]=prev;
   }
-  S.T.brief=freshThread({pinned:'briefing',bound:'brief',title:'New brief',origin:'Brief',where:"Nike Spring '27 Toddler",time:'Now'});
+  S.T.brief=freshThread({agent:'briefing',bound:'brief:current',kind:'brief',title:'New brief',origin:'Brief',where:PROJ});
   FIELDS.forEach(function(f){S.F[f.key]=freshField();var w=$('#fw-'+f.key);if(w){w.removeAttribute('data-server-invalid');w.classList.remove('is-agent')}var er=$('#fe-'+f.key);if(er)er.hidden=true});
   S.submitted=false;S.usedBrief={};S.hidden={};
   $('#submitted').hidden=true;$('#submitted').innerHTML='';
-  S.dock.brief=!!withDock;
+  S.dock.brief=!!withDock;S.dockKey.brief='brief';
   if(withDock){
     pushSys('brief','New brief started from '+(fromKey==='project'?'the project chat':'the AI section'),'arrow');
-    pushAgent('brief',{agent:'Briefing agent',source:null,html:"<p>New blank brief on Nike Spring '27 Toddler. Tell me about the campaign and I'll fill the form as we go. Nothing is sent until you submit.</p>",next:["Use the project's name and client"].concat(STARTERS.brief)});
+    pushAgent('brief',{agent:'Briefing agent',agentId:'briefing',html:"<p>New blank brief on "+PROJ+". Tell me about the campaign and I'll fill the form as we go. Nothing is sent until you submit.</p>",next:["Use the project's name and client"].concat(STARTERS.brief)});
   }
-  if(fromKey==='project'||fromKey==='ai')pushSys(fromKey,'Opened a new brief','arrow');
-  CHATS['chat-dock'].lastCount=-1;
+  if(fromKey)pushSys(fromKey,'Opened a new brief','arrow');
   go('brief');
   var sc=$('#brief-scroll');if(sc)sc.scrollTop=0;
+  if(withDock)focusDock();
 }
-function openBriefFromChat(fromKey){newBrief(fromKey==='project'?'project':'ai',true)}
+function openBriefFromChat(c){newBrief(c.key,true)}
 function jumpTo(k){
   if(S.view!=='brief'){S.dock.brief=true;go('brief')}
   var w=$('#fw-'+k);if(!w)return;
-  if(window.innerWidth<=900){S.dock.brief=false;renderAll()}
   if(w.scrollIntoView)w.scrollIntoView({behavior:'smooth',block:'center'});
   flash(w);
   setTimeout(function(){var el=$('#f-'+k);if(el)el.focus({preventScroll:true})},250);
 }
-function jumpSubmit(){
-  if(window.innerWidth<=900){S.dock.brief=false;renderAll()}
-  var b=$('#submit-btn');if(b.scrollIntoView)b.scrollIntoView({behavior:'smooth',block:'center'});b.focus({preventScroll:true});
-}
+function jumpSubmit(){var b=$('#submit-btn');if(b.scrollIntoView)b.scrollIntoView({behavior:'smooth',block:'center'});b.focus({preventScroll:true})}
 
-/* ---------------- Provenance Popover ---------------- */
+/* ================= Provenance Popover ================= */
 var provField=null;
 function showProv(k,anchor){
   var f=S.F[k],p=$('#prov');provField=k;
@@ -1381,13 +1710,13 @@ function hideProv(){var p=$('#prov');if(!p.hidden){p.hidden=true;provField=null}
 $('#prov').addEventListener('click',function(e){
   var b=e.target.closest('[data-pa]');if(!b)return;var k=provField,f=S.F[k],a=b.getAttribute('data-pa');
   if(a==='ok'){f.state='user';f.origin=null;hideProv();renderAll();var el=$('#f-'+k);if(el)el.focus()}
-  else if(a==='show'){var turn=f.turn;hideProv();S.dock.brief=true;renderAll();var el2=$('[data-mid="'+turn+'"]',$('#chat-dock'));
+  else if(a==='show'){var turn=f.turn;hideProv();S.dock.brief=true;S.dockKey.brief='brief';renderAll();var el2=$('[data-mid="'+turn+'"]',$('#chat-dock'));
     if(el2){var nx=el2.nextElementSibling,target=el2.getAttribute('data-sender')==='user'&&nx&&nx.getAttribute('data-sender')==='ai'?nx:el2;
       if(target.scrollIntoView)target.scrollIntoView({behavior:'smooth',block:'center'});flash(target)}}
   else if(a==='source'){hideProv();toast('Opens '+f.brief+'. Not part of this prototype.')}
 });
 
-/* ---------------- Source card Popover (pills) ---------------- */
+/* ================= Source card Popover (pills) ================= */
 var cardTimer=null,cardFor=null;
 function showCard(pill){
   var p=PILLS[pill.getAttribute('data-pid')],c=$('#srccard');cardFor=pill;
@@ -1403,7 +1732,7 @@ document.addEventListener('mouseover',function(e){var p=e.target.closest&&e.targ
 document.addEventListener('mouseout',function(e){var p=e.target.closest&&e.target.closest('.source-pill');if(!p)return;if(e.relatedTarget&&p.contains(e.relatedTarget))return;clearTimeout(cardTimer);cardTimer=setTimeout(hideCard,100)});
 document.addEventListener('focusin',function(e){var p=e.target.closest&&e.target.closest('.source-pill');if(p)showCard(p);else if(cardFor)hideCard()});
 
-/* ---------------- Review Dialog + submit ---------------- */
+/* ================= Review Dialog + submit ================= */
 function originText(f){if(f.origin==='stated')return 'From your message';if(f.origin==='inferred')return 'Written by the agent';return 'Carried from '+f.brief}
 function trySubmit(){
   var missing=FIELDS.filter(function(f){return f.req&&!S.F[f.key].value});
@@ -1431,7 +1760,7 @@ $('#rv-submit').addEventListener('click',doSubmit);
 $('#rv-body').addEventListener('click',function(e){var b=e.target.closest('[data-rv]');if(!b)return;closeReview();jumpTo(b.getAttribute('data-rv'))});
 $('#review').addEventListener('click',function(e){if(e.target===$('#review'))closeReview()});
 
-/* ---------------- Open questions ---------------- */
+/* ================= Open questions ================= */
 function renderQuestions(){
   $('#drawer-body').innerHTML=QUESTIONS.map(function(q){
     if(q.h)return '<h3>'+esc(q.h)+'</h3>';
@@ -1441,67 +1770,93 @@ function renderQuestions(){
 $('#open-q').addEventListener('click',function(){var d=$('#drawer');d.hidden=!d.hidden;if(!d.hidden)$('#drawer-close').focus()});
 $('#drawer-close').addEventListener('click',function(){$('#drawer').hidden=true;$('#open-q').focus()});
 
-/* ---------------- Toast ---------------- */
+/* ================= Toast ================= */
 var toastT=null;
 function toast(msg){var t=$('#toast');t.innerHTML=ic('info')+'<span>'+esc(msg)+'</span>';t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true},2600)}
 
-/* ---------------- Global wiring ---------------- */
+/* ================= Global wiring ================= */
+function newDockChat(){
+  var k='n'+(++uid);
+  S.T[k]=freshThread({bound:'project:nike',kind:'project',origin:'Project',where:PROJ});
+  S.dockKey.project=k;S.dockView='chat';renderAll();focusDock();
+}
 document.addEventListener('click',function(e){
   var cb=e.target.closest('[data-crumb]');
-  if(cb){var to=cb.getAttribute('data-crumb');if(to==='ai-new'){S.aiThread='ai';if(S.T.ai.msgs.length)$('#new-chat').click();go('ai')}else go(to);return}
+  if(cb){var to=cb.getAttribute('data-crumb');if(to==='ai-new'){if(S.T.ai.msgs.length)$('#new-chat').click();S.aiThread='ai';go('ai')}else go(to);return}
   var g=e.target.closest('[data-goto]');if(g){go(g.getAttribute('data-goto'));return}
   var n=e.target.closest('[data-nav]');
   if(n){var v=n.getAttribute('data-nav');if(v==='ai'||v==='project'||v==='brief')go(v);else toast(n.textContent.trim()+' is outside this prototype.');return}
   var pv=e.target.closest('[data-act="prov"]');
   if(pv){var k=pv.getAttribute('data-field');if(provField===k)hideProv();else showProv(k,pv);return}
   if(!$('#prov').hidden&&!e.target.closest('#prov'))hideProv();
-  var hi=e.target.closest('.history-item');
-  if(hi){S.aiThread=hi.getAttribute('data-thread');$('#hist').classList.remove('open');$('#hist-toggle').setAttribute('aria-expanded','false');renderAll()}
+  var pt=e.target.closest('[data-act="pick-thread"]');
+  if(pt){
+    var key=pt.getAttribute('data-thread');
+    if(pt.getAttribute('data-target')==='dock'){S.dockKey[S.view]=key;S.dockView='chat';renderAll();focusDock()}
+    else {S.aiThread=key;$('#hist').classList.remove('open');$('#hist-toggle').setAttribute('aria-expanded','false');renderAll()}
+    return;
+  }
 });
 document.addEventListener('keydown',function(e){
   if(e.key!=='Escape')return;
   if(!$('#review').hidden){closeReview();$('#submit-btn').focus();return}
   if(!$('#prov').hidden){var k=provField;hideProv();var m=$('#mk-'+k+' button');if(m)m.focus();return}
   if(cardFor){hideCard();return}
-  if(!$('#drawer').hidden){$('#drawer').hidden=true;$('#open-q').focus()}
+  if(!$('#drawer').hidden){$('#drawer').hidden=true;$('#open-q').focus();return}
+  var dock=$('#dock');
+  if(!dock.hidden&&dock.contains(document.activeElement)){
+    if(S.dockView==='history'){showChatView();return}
+    if(effectiveMode()==='full'){S.dockMode='docked';renderAll();focusDock()}
+    else closeDock();
+  }
 });
+function closeDock(){S.dock[S.view]=false;S.dockMode='docked';renderAll();var t=S.view==='brief'?$('#fill-btn'):$('#ask-ai');if(t&&!t.hidden)t.focus()}
 $('#new-brief-btn').addEventListener('click',function(){newBrief(null,false)});
-$('#ask-ai').addEventListener('click',function(){S.dock.project=!S.dock.project;renderAll();if(S.dock.project)CHATS['chat-dock'].input.focus()});
-$('#fill-btn').addEventListener('click',function(){S.dock.brief=true;renderAll();CHATS['chat-dock'].input.focus()});
-$('#dock-close').addEventListener('click',function(){S.dock[S.view]=false;renderAll();var t=S.view==='brief'?$('#fill-btn'):$('#ask-ai');if(t&&!t.hidden)t.focus()});
-$('#dock-expand').addEventListener('click',function(){S.aiThread=S.view;go('ai')});
+$('#ask-ai').addEventListener('click',function(){S.dock.project=!S.dock.project;if(!S.dock.project)S.dockMode='docked';renderAll();if(S.dock.project)focusDock()});
+$('#fill-btn').addEventListener('click',function(){S.dock.brief=!S.dock.brief;renderAll();if(S.dock.brief)focusDock()});
+$('#dock-close').addEventListener('click',closeDock);
+$('#dock-full').addEventListener('click',function(){S.dockMode=S.dockMode==='full'?'docked':'full';S.dockView='chat';renderAll();focusDock()});
+$('#dock-new').addEventListener('click',newDockChat);
+$('#dock-rail-new').addEventListener('click',newDockChat);
+function showChatView(){S.dockView='chat';renderAll();focusDock()}
+$('#dock-hist').addEventListener('click',function(){if(S.dockView==='history'){showChatView();return}S.dockView='history';$('#dock-hv-q').value='';renderAll();$('#dock-hv-q').focus()});
+$('#dock-back').addEventListener('click',showChatView);
+$('#dock-hv-q').addEventListener('input',function(){$('#dock-hv-list').innerHTML=historyHTML(dockCtx(),S.dockKey[S.view],this.value,'dock')});
+$('#dock-rail-q').addEventListener('input',function(){$('#dock-rail-list').innerHTML=historyHTML(dockCtx(),S.dockKey[S.view],this.value,'dock')});
 $('#new-chat').addEventListener('click',function(){
   if(S.T.ai.msgs.length){var k='c'+(++uid);S.T[k]=S.T.ai;S.T[k].group='Today'}
-  S.T.ai=freshThread({title:'New chat',origin:'AI section',time:'Now'});S.aiThread='ai';renderAll();CHATS['chat-main'].input.focus();
+  S.T.ai=freshThread({});S.aiThread='ai';renderAll();CHATS['chat-main'].input.focus();
 });
-$('#hist-q').addEventListener('input',renderHistory);
+$('#hist-q').addEventListener('input',function(){$('#hist-list').innerHTML=historyHTML(null,S.aiThread,this.value,'main')});
 $('#hist-toggle').addEventListener('click',function(){var h=$('#hist'),o=!h.classList.contains('open');h.classList.toggle('open',o);this.setAttribute('aria-expanded',o?'true':'false')});
 $('#reset').addEventListener('click',function(){
-  initState(false);S.dock={brief:false,project:false};S.aiThread='ai';
+  initState(false);S.dock={brief:false,project:false};
   $('#submitted').hidden=true;$('#submitted').innerHTML='';
   FIELDS.forEach(function(f){var w=$('#fw-'+f.key);if(w)w.removeAttribute('data-server-invalid');var er=$('#fe-'+f.key);if(er)er.hidden=true});
-  ['chat-dock','chat-main'].forEach(function(id){var c=CHATS[id];c.input.value='';c.lastCount=-1;closeList(c)});
-  go('project');toast('Demo restarted. Start from the project.');
+  ['chat-dock','chat-main'].forEach(function(id){var c=CHATS[id];c.input.value='';c.lastKey=null;c.lastCount=-1;closeMenu(c)});
+  go('project');toast('Demo restarted. Open Ask AI to start.');
 });
 $('#theme-btn').addEventListener('click',function(){var r=document.documentElement,on=r.getAttribute('data-proto-theme')!=='dark';if(on)r.setAttribute('data-proto-theme','dark');else r.removeAttribute('data-proto-theme');this.setAttribute('aria-pressed',on?'true':'false')});
 (function(){
   var h=$('#dock-resize'),drag=false;
-  function set(w){w=Math.max(340,Math.min(560,Math.round(w)));document.documentElement.style.setProperty('--local-dock-w',w+'px');h.setAttribute('aria-valuenow',w)}
+  function set(w){w=Math.max(340,Math.min(560,Math.round(w)));document.documentElement.style.setProperty('--local-dock-w',w+'px');h.setAttribute('aria-valuenow',w);try{localStorage.setItem('sd-dock-w',w)}catch(e){}}
+  try{var saved=+localStorage.getItem('sd-dock-w');if(saved)set(saved)}catch(e){}
   h.addEventListener('mousedown',function(e){drag=true;e.preventDefault();document.body.style.userSelect='none'});
   window.addEventListener('mousemove',function(e){if(!drag)return;set($('#stage').getBoundingClientRect().right-e.clientX)});
   window.addEventListener('mouseup',function(){if(drag){drag=false;document.body.style.userSelect=''}});
-  h.addEventListener('keydown',function(e){var cur=+h.getAttribute('aria-valuenow');if(e.key==='ArrowLeft'){e.preventDefault();set(cur+16)}else if(e.key==='ArrowRight'){e.preventDefault();set(cur-16)}});
+  h.addEventListener('keydown',function(e){var cur=+h.getAttribute('aria-valuenow');if(e.key==='ArrowLeft'){e.preventDefault();set(cur+16)}else if(e.key==='ArrowRight'){e.preventDefault();set(cur-16)}else if(e.key==='Home'){e.preventDefault();set(340)}else if(e.key==='End'){e.preventDefault();set(560)}});
 })();
 
-/* ---------------- Boot ---------------- */
+/* ================= Boot ================= */
 hydrate(document);
 makeChat('chat-dock',$('#chat-dock'),'docked');
 makeChat('chat-main',$('#chat-main'),'full');
 renderForm();renderQuestions();
 initState(true);
+S.dock.project=true;
 var start=(location.hash||'').slice(1);
-go(['project','brief','ai'].indexOf(start)>-1?start:'brief');
+go(['project','brief','ai'].indexOf(start)>-1?start:'project');
 })();
 </script>
-
-</body></html>
+</body>
+</html>
