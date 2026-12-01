@@ -1423,6 +1423,48 @@ body.show-scale [data-scale^="Planned"]{outline-color:var(--info-9);}
 .scale-lbl.local{background:var(--warning-11);}
 .scale-lbl.planned{background:var(--info-11);}
 
+/* LocalSearchableSelect: Project type */
+.pt-btn{display:flex;align-items:center;gap:var(--space-2);text-align:left;cursor:pointer;font:inherit;font-size:var(--font-size-2);color:var(--text-default);background:var(--surface-default);}
+.pt-btn .pt-txt{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pt-btn.pt-empty-val .pt-txt{color:var(--text-muted);}
+.pt-chev{flex:0 0 auto;width:16px;height:16px;color:var(--text-muted);}
+.pt-btn[aria-expanded="true"]{border-color:var(--primary-default);}
+.pt-pop{position:fixed;z-index:300;display:flex;flex-direction:column;background:var(--surface-raised);border:1px solid var(--border-default);border-radius:var(--radius-2);box-shadow:var(--shadow-md);overflow:hidden;}
+.pt-pop[hidden]{display:none;}
+.pt-search{padding:var(--space-2);border-bottom:1px solid var(--border-subtle);}
+.pt-search input{width:100%;}
+.pt-list{overflow-y:auto;padding:var(--space-1) 0;}
+.pt-list .dev-line{margin:var(--space-1) 0;}
+.pt-opt{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-3);font-size:var(--font-size-2);color:var(--text-default);cursor:pointer;}
+.pt-opt span{flex:1 1 auto;}
+.pt-opt svg{flex:0 0 auto;width:14px;height:14px;color:var(--primary-default);}
+.pt-opt.hi{background:var(--surface-emphasis);}
+.pt-opt.on{color:var(--primary-text);font-weight:var(--font-weight-medium);}
+.pt-empty{padding:var(--space-2) var(--space-3);font-size:var(--font-size-1);color:var(--text-muted);}
+
+/* 30 Nov */
+#qfBox .anchor-hd{display:none;}
+#qfBox #anchorBox{margin:0 0 var(--space-3);}
+#qfBox #presetFilters{margin:0;}
+.rows-grp .row{align-items:baseline;}
+.rows-sub{font-size:var(--font-size-1);font-weight:var(--font-weight-regular);color:var(--text-muted);}
+.fs-sort #f-group{margin-top:var(--space-4);}
+#qfBox #presetFilters .lg-sub{display:none;}
+/* Advanced options at the bottom of Filter, sort and group */
+.adv-sec{border-top:1px solid var(--border-subtle);padding-top:var(--space-3);}
+.adv-btn{display:flex;align-items:center;gap:var(--space-2);width:100%;background:none;border:none;padding:var(--space-1) 0;cursor:pointer;font:inherit;
+  font-size:var(--font-size-1);font-weight:var(--font-weight-semibold);text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted);text-align:left;}
+.adv-btn:hover{color:var(--text-default);}
+.adv-chev{width:14px;height:14px;transition:transform var(--duration-fast,120ms) ease-out;}
+.adv-sec.open .adv-chev{transform:rotate(90deg);}
+.adv-ct{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:var(--font-weight-medium);color:var(--text-default);background:var(--surface-emphasis);
+  border-radius:var(--radius-pill);padding:0 var(--space-2);}
+.adv-ct:empty{display:none;}
+.adv-body{padding-top:var(--space-3);}
+.adv-body>section{margin-bottom:var(--space-4);}
+@media (prefers-reduced-motion:reduce){.adv-chev{transition:none;}}
+#advBody #tsBox .scope-note{display:none;}
+
 </style>
 </head>
 <body>
@@ -5011,11 +5053,11 @@ const DEV_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 function devNote(id,html){return `<div class="dev-note" id="${id}" role="note">${DEV_ICON}<span>${html}</span></div>`;}
 const DEV_NOTES={
   ptype:'<b>Build note · placeholder list.</b> In the build, read this from Unity: every Form Builder form whose type is Project on the site, by form name. Don’t copy these values.',
-  meta:'<b>Build note · placeholder fields.</b> In the build, read the chosen project form’s fields from the data conflict manager, limited to fields marked Reportable in the metadata manager.',
+  meta:'<b>Build note · placeholder fields.</b> In the build, read the chosen project form’s fields from the Data Config Manager, limited to fields marked Reportable in the metadata manager.',
   proj:'<b>Build note · placeholder projects.</b> In the build, list the projects created from the chosen project form that the person running the report can access.',
 };
 /* 30 Nov: build notes are one line inside the list they describe (no description box) */
-const DEV_LINES={meta:'Placeholder · load reportable fields from the data conflict manager',proj:'Placeholder · load projects from the chosen project form'};
+const DEV_LINES={meta:'Placeholder · load reportable fields from the Data Config Manager',proj:'Placeholder · load projects from the chosen project form'};
 function devLine(id,txt){return `<div class="dev-line" id="${id}" role="note" data-scale="LocalDevNote">${DEV_ICON}<span>${txt}</span></div>`;}
 function placeDevNotes(){
   const ml=$('metaList'); if(ml&&S.report&&ml.querySelector('.opt')&&!$('dnMeta'))ml.insertAdjacentHTML('afterbegin',devLine('dnMeta',DEV_LINES.meta));
@@ -5037,18 +5079,176 @@ $('userBtn').onclick=()=>openActionMenu($('userBtn'),
     {label:`${QA.notes?'✓ ':''}Show build notes`,onClick:()=>{QA.notes=!QA.notes;applyQA();}},
     {label:`${QA.scale?'✓ ':''}Show Scale component names`,onClick:()=>{QA.scale=!QA.scale;applyQA();}}]));
 
-/* 30 Nov: no help text under Project type. The build note is one line inside the dropdown, as the group label
-   over the site's project types, and follows "Show build notes". */
-const PTYPE_NOTE='Placeholder · load project forms from Unity';
+/* 30 Nov: Project type is a searchable dropdown. Sites can have many project forms, and Scale's Select has no search,
+   so this is LocalSearchableSelect. The native select stays (hidden) as the value holder, so existing change handling is untouched.
+   The build note sits inside the open list, under the search box. No help text under the field. */
+const PTYPE_NOTE='Placeholder · load from Unity Form Builder';
+const PT={open:false,q:'',hi:0};
+(function initPtypeCombo(){
+  const sel=$('ptypeSelect'); if(!sel)return;
+  sel.style.display='none'; sel.setAttribute('aria-hidden','true'); sel.tabIndex=-1;
+  const btn=document.createElement('button'); btn.type='button'; btn.id='ptBtn'; btn.className='pt-btn select';
+  btn.setAttribute('aria-haspopup','listbox'); btn.setAttribute('aria-expanded','false'); btn.setAttribute('aria-labelledby','ptLbl ptBtnTxt');
+  btn.dataset.scale='LocalSearchableSelect';
+  btn.innerHTML='<span class="pt-txt" id="ptBtnTxt"></span><svg class="pt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+  sel.after(btn);
+  const lbl=$('f-scope').querySelector('label'); if(lbl){lbl.id='ptLbl';lbl.setAttribute('for','');}
+  const pop=document.createElement('div'); pop.id='ptPop'; pop.className='pt-pop'; pop.hidden=true; pop.dataset.scale='Popover';
+  document.body.appendChild(pop);
+  btn.onclick=()=>PT.open?closePt():openPt();
+  btn.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='Enter'||e.key===' '){e.preventDefault();openPt();}};
+  document.addEventListener('mousedown',e=>{if(PT.open&&!pop.contains(e.target)&&e.target!==btn&&!btn.contains(e.target))closePt();});
+  addEventListener('resize',()=>{if(PT.open)placePt();});
+  document.addEventListener('scroll',e=>{if(PT.open&&!pop.contains(e.target))closePt();},true);
+})();
+function ptItems(){
+  const sel=$('ptypeSelect'); const q=PT.q.trim().toLowerCase();
+  const all=[...sel.options].filter(o=>o.value!=='');
+  return all.filter(o=>!q||o.value==='__all'||o.text.toLowerCase().includes(q)).map(o=>({v:o.value,t:o.text,sel:o.value===sel.value}));
+}
+function placePt(){const r=$('ptBtn').getBoundingClientRect(),pop=$('ptPop');pop.style.left=r.left+'px';pop.style.top=(r.bottom+4)+'px';pop.style.width=Math.max(r.width,300)+'px';
+  const below=innerHeight-r.bottom-12; pop.style.maxHeight=Math.max(200,below)+'px';}
+function renderPtPop(){
+  const pop=$('ptPop'); const items=ptItems();
+  PT.hi=Math.min(PT.hi,Math.max(0,items.length-1));
+  const site=items.filter(i=>i.v!=='__all'), allOpt=items.find(i=>i.v==='__all');
+  const opt=(i,idx)=>`<div class="pt-opt${i.sel?' on':''}${idx===PT.hi?' hi':''}" role="option" id="ptOpt${idx}" aria-selected="${i.sel}" data-v="${esc(i.v)}" data-i="${idx}"><span>${esc(i.t)}</span>${i.sel?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>':''}</div>`;
+  let idx=0; const list=[];
+  if(allOpt)list.push(opt(allOpt,idx++));
+  if(QA.notes)list.push(`<div class="dev-line" role="note" data-scale="LocalDevNote">${DEV_ICON}<span>${PTYPE_NOTE}</span></div>`);
+  site.forEach(i=>list.push(opt(i,idx++)));
+  if(!site.length)list.push(`<div class="pt-empty">No project types match “${esc(PT.q.trim())}”</div>`);
+  const keepQ=$('ptQ'), pos=keepQ?keepQ.selectionStart:null;
+  pop.innerHTML=`<div class="search pt-search" data-scale="TextField"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="ptQ" type="search" placeholder="Search project types" aria-label="Search project types" aria-controls="ptList" aria-activedescendant="ptOpt${PT.hi}" autocomplete="off" value="${esc(PT.q)}"></div>
+    <div class="pt-list" id="ptList" role="listbox" aria-labelledby="ptLbl">${list.join('')}</div>`;
+  const q=$('ptQ'); q.focus(); if(pos!==null)q.setSelectionRange(pos,pos);
+  q.oninput=e=>{PT.q=e.target.value;PT.hi=0;renderPtPop();};
+  q.onkeydown=e=>{
+    const n=pop.querySelectorAll('.pt-opt').length;
+    if(e.key==='ArrowDown'){e.preventDefault();PT.hi=(PT.hi+1)%Math.max(1,n);renderPtPop();}
+    else if(e.key==='ArrowUp'){e.preventDefault();PT.hi=(PT.hi-1+n)%Math.max(1,n);renderPtPop();}
+    else if(e.key==='Enter'){e.preventDefault();const o=pop.querySelector(`.pt-opt[data-i="${PT.hi}"]`);if(o)choosePt(o.dataset.v);}
+    else if(e.key==='Escape'){e.preventDefault();closePt();}
+    else if(e.key==='Tab'){closePt(false);}
+  };
+  pop.querySelectorAll('.pt-opt').forEach(o=>{o.onmousedown=e=>e.preventDefault();o.onclick=()=>choosePt(o.dataset.v);});
+  const h=pop.querySelector('.pt-opt.hi'); if(h)h.scrollIntoView({block:'nearest'});
+}
+function openPt(){PT.open=true;PT.q='';const items=ptItems();PT.hi=Math.max(0,items.findIndex(i=>i.sel));$('ptBtn').setAttribute('aria-expanded','true');$('ptPop').hidden=false;placePt();renderPtPop();}
+function closePt(refocus=true){PT.open=false;$('ptPop').hidden=true;$('ptBtn').setAttribute('aria-expanded','false');if(refocus)$('ptBtn').focus();}
+function choosePt(v){const sel=$('ptypeSelect');sel.value=v;sel.dispatchEvent(new Event('change'));closePt();renderPtBtn();}
+function renderPtBtn(){
+  const sel=$('ptypeSelect'), b=$('ptBtn'); if(!sel||!b)return;
+  const o=sel.options[sel.selectedIndex];
+  b.querySelector('.pt-txt').textContent=o?o.text:'Choose a project type…';
+  b.classList.toggle('df-need',!sel.value); b.classList.toggle('pt-empty-val',!sel.value);
+}
 const _renderPtypeScopeV5=renderPtypeScope; renderPtypeScope=function(){
   _renderPtypeScopeV5.apply(this,arguments);
   const h=$('ptypeHint'); if(h)h.style.display='none';
-  const sel=$('ptypeSelect'); if(!sel||!QA.notes)return;
-  const opts=[...sel.options].filter(o=>o.value!==''&&o.value!=='__all'); if(!opts.length)return;
-  const g=document.createElement('optgroup'); g.label=PTYPE_NOTE; opts.forEach(o=>g.appendChild(o)); sel.appendChild(g);
+  renderPtBtn(); if(PT.open)renderPtPop();
 };
 const _applyQAV5=applyQA; applyQA=function(){_applyQAV5.apply(this,arguments);if(typeof renderPtypeScope==='function')renderPtypeScope();};
 const _renderProjFilterV5=renderProjFilter; renderProjFilter=function(){_renderProjFilterV5.apply(this,arguments);placeDevNotes();};
+
+
+/* =====================================================================================
+   30 Nov call: clean-up before the revision freeze.
+   1. No Projects section: narrowing to projects is an ordinary filter on project name, as in legacy.
+   2. Group by joins Sort in Filters; the tab is titled "Filter, sort and group".
+   3. Row coverage ("Include … with no logged time") lives in Advanced options, closed by default.
+   4. No row estimate before running: rows are only known after a run. The footer shows the last run's count.
+   5. It's the Data Config Manager.
+   ===================================================================================== */
+
+/* 1. Projects section removed */
+renderProjFilter=function(){let b=$('pjBox');if(!b){b=document.createElement('section');b.id='pjBox';b.hidden=true;$('dtfBox').after(b);}b.innerHTML='';S.projPick=new Set();};
+scopeProjects=_scopeProjectsV4;
+
+/* 2. Group by sits with Sort */
+(function moveGroup(){
+  const sec=$('fsSort'), fg=$('f-group'); if(!sec||!fg)return;
+  sec.querySelector('.so-sec-lbl').textContent='Sort and group';
+  fg.classList.remove('lk');
+  const l=fg.querySelector('label'); if(l)l.innerHTML='Group rows by <span class="gate">· optional</span>';
+  sec.appendChild(fg);
+})();
+const _renderPanelV6=renderPanel; renderPanel=function(){
+  _renderPanelV6.apply(this,arguments);
+  if(S.panelTab==='filters')$('dpTitle').textContent='Filter, sort and group';
+};
+
+/* 3. (1 Dec) Row coverage is a quick filter, not an Advanced option: it decides which rows are in the report,
+   the same job as "Remove null bookings". With nothing else in Advanced options, that section goes. */
+(function moveCoverage(){
+  const pane=document.querySelector('.dp-pane[data-pane="filters"]'), ab=$('anchorBox'), pf=$('presetFilters'); if(!pane||!ab||!pf)return;
+  const qf=document.createElement('section'); qf.id='qfBox'; qf.innerHTML='<div class="so-sec-lbl">Quick filters</div>';
+  pf.before(qf); qf.appendChild(ab); qf.appendChild(pf);
+  const adv=$('advToggle'); if(adv)adv.remove();
+})();
+function syncQuick(){
+  const qf=$('qfBox'); if(!qf)return;
+  const ab=$('anchorBox'), hasToggle=!!$('anchorChk');
+  ab.style.display=hasToggle?'':'none';                 // reports with fixed coverage show nothing here
+  const lbl=pf=>pf&&pf.querySelector('.so-sec-lbl'); const inner=lbl($('presetFilters')); if(inner)inner.remove();
+  qf.style.display=(hasToggle||$('presetFilters').innerHTML.trim())&&S.report?'':'none';
+}
+const _renderFiltersV6=renderFilters; renderFilters=function(){_renderFiltersV6.apply(this,arguments);syncQuick();};
+const _renderAnchorV6=renderAnchor; renderAnchor=function(){_renderAnchorV6.apply(this,arguments);syncQuick();};
+/* Advanced options no longer exists: keep the old toggle code from failing */
+const _advStub=document.createElement('div'); _advStub.id='advToggle'; _advStub.hidden=true; document.body.appendChild(_advStub);
+/* 4. Rows: no estimate before running */
+const _estimateRowsV6=estimateRows;
+estimateRows=function(){return 0;};          // nothing in the page can know the rows before a run
+projRowsFor=function(){return 0;};            // so the row cap no longer disables breakdowns or Run; the engine checks it at run
+function lastRunRows(){
+  const s=curSaved(); if(!s||!s.runs)return 0;
+  if(!s.lastRows){const est=Math.round(_estimateRowsV6()*rowMult(S.breakdown)*anchorMult());if(est>0)s.lastRows=est;}
+  return s.lastRows;
+}
+const _renderPreviewV6=renderPreview; renderPreview=function(){
+  _renderPreviewV6.apply(this,arguments);
+  document.querySelectorAll('#preview .pv-sr').forEach(r=>{if(r.querySelector('dt').textContent==='Projects')r.remove();});
+  const g=document.querySelector('#dpFoot .est .mgrp'); if(!g||!S.report)return;
+  const n=lastRunRows();
+  g.innerHTML=`<div class="row"><span class="k">Rows</span><span class="v rows-last">${n?`${n.toLocaleString()} <span class="rows-sub">at last run</span>`:'<span class="rows-sub">Known after the first run</span>'}</span></div>`;
+  g.classList.add('rows-grp');
+  const cap=document.querySelector('#dpFoot .est .cap'); if(cap)cap.textContent=`Column cap ${COL_CEILING}. Rows are counted when the report runs.`;
+};
+const _queueV6=queue; queue=function(){const s=curSaved();if(s){const est=Math.round(_estimateRowsV6()*rowMult(S.breakdown)*anchorMult());if(est>0)s.lastRows=est;}const r=_queueV6.apply(this,arguments);setTimeout(()=>renderPreview(),0);return r;};
+
+/* 1 Dec, Mark: settings only a few clients need are tucked away. "Advanced options" sits at the bottom of
+   Filter, sort and group, closed by default, holding Row coverage, Timesheet entries counted and Remove null bookings.
+   When any of them differs from the report's default, the closed header says how many, so nothing changes data unseen. */
+const ADV={open:false};
+(function buildAdv(){
+  const pane=document.querySelector('.dp-pane[data-pane="filters"]'); if(!pane)return;
+  const sec=document.createElement('section'); sec.id='advBox'; sec.className='adv-sec';
+  sec.innerHTML=`<button type="button" class="adv-btn" id="advBtn" aria-expanded="false" aria-controls="advBody" data-scale="Accordion"><svg class="adv-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg><span>Advanced options</span><span class="adv-ct" id="advCt"></span></button><div class="adv-body" id="advBody" hidden></div>`;
+  pane.appendChild(sec);
+  const body=sec.querySelector('#advBody');
+  ['qfBox','tsBox'].forEach(id=>{const el=$(id);if(el)body.appendChild(el);});
+  $('advBtn').onclick=()=>{ADV.open=!ADV.open;syncAdvBox();};
+})();
+function advChanged(){
+  if(!S.report)return 0;
+  let n=0; const a=REPORT_ANCHOR[S.report];
+  if(a&&a.toggle&&S.anchor!==a.def)n++;
+  if(typeof usesTimesheets==='function'&&usesTimesheets()&&tsExtra().length)n++;
+  if(S.nullBookings&&presetsApply())n++;
+  return n;
+}
+function syncAdvBox(){
+  const sec=$('advBox'); if(!sec)return;
+  const ts=$('tsBox'); if(ts&&ts.parentNode!==$('advBody'))$('advBody').appendChild(ts);
+  const body=$('advBody'), has=[...body.children].some(c=>c.style.display!=='none'&&c.innerHTML.trim());
+  sec.style.display=S.report&&has?'':'none';
+  body.hidden=!ADV.open; $('advBtn').setAttribute('aria-expanded',String(ADV.open)); sec.classList.toggle('open',ADV.open);
+  const n=advChanged(); $('advCt').textContent=n?`${n} changed`:'';
+}
+const _renderFiltersV6b=renderFilters; renderFilters=function(){_renderFiltersV6b.apply(this,arguments);syncAdvBox();};
+const _renderPreviewV6b=renderPreview; renderPreview=function(){_renderPreviewV6b.apply(this,arguments);syncAdvBox();};
+const _openBuilderV6b=openBuilder; openBuilder=function(){ADV.open=false;return _openBuilderV6b.apply(this,arguments);};
 
 </script>
 </body>
