@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAM Activity prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE  work: a product prototype for the DAM team, Scale-governed
+   IDEA   the DAM itself: lightbox and edit mode, working, with a slim prototype bar above
+   PICTURE the live asset surface; Activity and Usage panels driven by real filters
+   COLOUR Scale sand surfaces, Cerulean for actions, meaning colours only for messages
+   TYPE   Inter (sole typeface), JetBrains Mono for IDs
+   LAYOUT bar on top, product frame fills the rest; preview hides under 760px so the panel stays usable */
+:root{color-scheme:light dark;--page:light-dark(#e9e9e6,#0b0b09);--page-ink:light-dark(#21201c,#f0efe3);--page-muted:light-dark(#63635e,#b6b5aa);--page-line:light-dark(#cfcfca,#3c3b31);--page-card:light-dark(#fdfdfc,#191918)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+.scale{--surface-default:#fdfdfc;--surface-subtle:#f9f9f8;--surface-muted:#f0f0ef;--surface-emphasis:#e9e9e6;--surface-raised:#ffffff;--text-default:#21201c;--text-muted:#63635e;--text-disabled:#bcbbb5;--text-on-primary:#ffffff;--border-subtle:#f0f0ef;--border-default:#dad9d6;--border-emphasis:#cfcfca;--primary-default:#0c818f;--primary-hover:#007381;--primary-text:#006c78;--primary-subtle:#e3f5f8;--accent-9:#0c818f;--info-3:#e9f3ff;--info-7:#97c5f9;--info-11:#0073dd;--info-12:#003463;--warning-3:#fff0cb;--warning-7:#fdb757;--warning-11:#a96600;--warning-12:#4d3618;--error-3:#feebe7;--error-7:#f5a997;--error-11:#cf3716;--error-12:#5c281c;--success-3:#e4f7f0;--success-7:#8aceb7;--success-11:#008062;--success-12:#1d3b31;--status-progress-bg:#ffefd6;--status-progress-border:#ec9455;--status-progress-text:#582d1d;--status-review-bg:#f5eeff;--status-review-border:#bc94e6;--status-review-text:#411f5f;--status-active-bg:#e4f7f0;--status-active-border:#59ba9c;--status-active-text:#1d3b31;--filetype-badge-bg:rgba(28,28,25,0.62);--filetype-badge-fg:#ffffff;--shadow-float:0 8px 24px rgba(16,16,0,0.16)}
+.scale.dark{--surface-default:#12110e;--surface-subtle:#191918;--surface-muted:#23231f;--surface-emphasis:#2b2a21;--surface-raised:#191918;--text-default:#f0efe3;--text-muted:#b6b5aa;--text-disabled:#626056;--text-on-primary:#12110e;--border-subtle:#23231f;--border-default:#3c3b31;--border-emphasis:#4a493f;--primary-default:#6acad9;--primary-hover:#b3ecf6;--primary-text:#6acad9;--primary-subtle:#072c31;--info-3:#0a2847;--info-7:#1d5e9d;--info-11:#70b8ff;--info-12:#c8e3ff;--warning-3:#2f200d;--warning-7:#704f20;--warning-11:#fbb554;--warning-12:#fce3c4;--error-3:#381710;--error-7:#853b2b;--error-11:#ff9277;--error-12:#fbd3ca;--success-3:#0d2d24;--success-7:#246854;--success-11:#60d1af;--success-12:#aaf0d8;--status-progress-bg:#331e0b;--status-progress-border:#a35829;--status-progress-text:#ffe0c2;--status-review-bg:#2d1c3d;--status-review-border:#8258ab;--status-review-text:#e9dafc;--status-active-bg:#0d2d24;--status-active-border:#2b7e67;--status-active-text:#aaf0d8}
+.scale{--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:40px;--space-9:64px;--radius-2:4px;--radius-control:4px;--radius-card:6px;--radius-modal:8px;--radius-pill:9999px;--font-size-0:11px;--line-height-0:16px;--font-size-1:12px;--line-height-1:16px;--font-size-2:14px;--line-height-2:20px;--font-size-3:16px;--line-height-3:24px;--label-col:calc(var(--space-9) + var(--space-7) + var(--space-1))}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--page);color:var(--page-ink);font:14px/20px Inter,system-ui,-apple-system,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+button,input,select{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px max(16px,2vw);border-bottom:1px solid var(--page-line);background:var(--page-card)}
+.bar h1{margin:0 auto 0 0;font-size:15px;line-height:20px;font-weight:600;letter-spacing:-.01em}
+.bar h1 small{display:block;font-size:12px;font-weight:400;color:var(--page-muted)}
+.seg{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--page-muted)}
+.seg .opts{display:inline-flex;border:1px solid var(--page-line);border-radius:6px;padding:2px;background:var(--page)}
+.seg button{border:0;background:transparent;color:var(--page-ink);padding:4px 10px;border-radius:4px;font-size:12px;font-weight:500;cursor:pointer;min-height:28px}
+.seg button[aria-pressed=true]{background:var(--page-card);box-shadow:0 0 0 1px var(--page-line)}
+.seg select{border:1px solid var(--page-line);border-radius:6px;background:var(--page);color:var(--page-ink);font-size:12px;padding:5px 8px;min-height:32px}
+.bar button:focus-visible,.bar select:focus-visible{outline:2px solid #0c818f;outline-offset:2px}
+.stage{flex:1;min-height:0;padding:12px max(12px,1.5vw)}
+@media (max-width:600px){.stage{padding:8px}.bar h1 small{display:none}}
+</style>
+<header class="bar" data-scale="LocalPrototypeBar">
+  <h1>Audit trail prototype<small>Activity and Usage, edit mode and lightbox. Sample asset and people.</small></h1>
+  <div class="seg"><span id="lab-surface">Surface</span><div class="opts" role="group" aria-labelledby="lab-surface" id="opt-surface"></div></div>
+  <div class="seg"><span id="lab-viewer">Viewer</span><div class="opts" role="group" aria-labelledby="lab-viewer" id="opt-viewer"></div></div>
+  <div class="seg"><span id="lab-tenant">Tenant</span><div class="opts" role="group" aria-labelledby="lab-tenant" id="opt-tenant"></div></div>
+  <label class="seg" for="opt-state">State <select id="opt-state"></select></label>
+</header>
+
+<style>
+.app{height:100%;display:flex;flex-direction:column;overflow:hidden;border-radius:var(--radius-modal);border:1px solid var(--page-line);background:var(--surface-default);color:var(--text-default);font-family:Inter,system-ui,sans-serif;font-size:var(--font-size-2);line-height:var(--line-height-2);position:relative}
+.scale button{font-family:inherit}
+.scale button:focus-visible,.scale a:focus-visible,.scale input:focus-visible,.scale [tabindex]:focus-visible{outline:2px solid var(--accent-9);outline-offset:2px}
+.hd{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-3);border-bottom:1px solid var(--border-default);background:var(--surface-subtle);flex-wrap:nowrap}
+.hd .name{flex:1;min-width:0}
+.hd .name b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd .name span{display:block;font-size:var(--font-size-1);line-height:var(--line-height-1);color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.body{flex:1;display:flex;min-height:0}
+.preview{flex:1;display:flex;align-items:center;justify-content:center;background:var(--surface-muted);padding:var(--space-5)}
+.art{position:relative;width:min(100%,360px);aspect-ratio:4/5;border-radius:var(--radius-card);overflow:hidden;background:linear-gradient(160deg,#c9783c 0%,#8c3f1c 55%,#3b1d10 100%)}
+.art::before{content:"";position:absolute;left:18%;right:18%;top:38%;height:34%;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 40% 35%,#f2c27b,#b86a2c 60%,#7a3a16);box-shadow:0 18px 0 -6px rgba(0,0,0,.25)}
+.art::after{content:"";position:absolute;left:8%;right:8%;top:66%;height:10%;border-radius:50%;background:#efe9dc;opacity:.9;z-index:-0}
+.art .ft{position:absolute;right:var(--space-2);bottom:var(--space-2);padding:0 var(--space-2);border-radius:var(--radius-2);background:var(--filetype-badge-bg);color:var(--filetype-badge-fg);font-size:var(--font-size-0);font-weight:600;z-index:1}
+.side{display:flex;background:var(--surface-raised);border-left:1px solid var(--border-default)}
+.panel{width:420px;flex:none;overflow:auto;padding:var(--space-4) var(--space-4) var(--space-5);display:flex;flex-direction:column;gap:var(--space-3)}
+.panel h2{margin:0;font-size:var(--font-size-3);line-height:var(--line-height-3);font-weight:600}
+.ft-bar{display:flex;gap:var(--space-4);justify-content:center;padding:var(--space-2);border-top:1px solid var(--border-default);font-size:var(--font-size-1);color:var(--text-muted);flex-wrap:wrap}
+.edit .side{border-left:0;border-right:1px solid var(--border-default);background:var(--surface-subtle)}
+@media (max-width:760px){.preview{display:none}.side{flex:1}.panel{width:auto;flex:1}.hide-s{display:none!important}}
+@media (max-width:980px){.hide-m{display:none!important}}
+</style>
+<main class="stage"><div id="app" class="app scale" aria-live="off"></div></main>
+
+<style>
+.ico{display:inline-flex;flex:none}
+.sd-button{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);height:var(--space-6);padding:0 var(--space-3);border-radius:var(--radius-control);border:1px solid transparent;font-size:var(--font-size-2);font-weight:600;cursor:pointer;background:transparent;color:var(--primary-text);white-space:nowrap}
+.sd-button[data-tier=primary]{background:var(--primary-default);color:var(--text-on-primary)}
+.sd-button[data-tier=primary]:hover:not(:disabled){background:var(--primary-hover)}
+.sd-button[data-tier=secondary]{border-color:var(--primary-default)}
+.sd-button[data-tier=destructive]{background:var(--error-11);color:var(--text-on-primary)}
+.sd-button[data-tier=tertiary]:hover:not(:disabled),.sd-button[data-tier=secondary]:hover:not(:disabled){background:var(--primary-subtle)}
+.sd-button[data-size="1"]{height:var(--space-5);padding:0 var(--space-2);font-size:var(--font-size-1)}
+.sd-button:disabled{opacity:.45;cursor:not-allowed}
+.ib{display:inline-flex;align-items:center;justify-content:center;width:var(--space-6);height:var(--space-6);border:0;border-radius:var(--radius-control);background:transparent;color:var(--text-muted);cursor:pointer;flex:none;position:relative}
+.ib::after{content:"";position:absolute;inset:-6px}
+.ib:hover{background:var(--surface-emphasis);color:var(--text-default)}
+.sd-badge{display:inline-flex;align-items:center;gap:var(--space-1);padding:0 var(--space-2);border-radius:var(--radius-2);border:1px solid var(--border-default);background:var(--surface-muted);color:var(--text-default);font-size:var(--font-size-0);line-height:var(--line-height-1);font-weight:500;white-space:nowrap}
+.sb{border-width:1px;border-style:solid}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:var(--font-size-1)}
+.rail{display:flex;flex-direction:column;gap:2px;padding:var(--space-2);border-left:1px solid var(--border-default);flex:none}
+.edit .rail{border-left:0;border-right:1px solid var(--border-default);width:88px}
+.ri{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);width:100%;padding:var(--space-2) var(--space-1);border:0;border-radius:var(--radius-2);background:transparent;color:var(--text-muted);font-size:var(--font-size-1);font-weight:500;cursor:pointer}
+.ri:hover:not([aria-selected=true]){background:var(--surface-emphasis);color:var(--text-default)}
+.ri[aria-selected=true]{background:var(--primary-subtle);color:var(--primary-text);box-shadow:inset 2px 0 0 var(--accent-9)}
+.lb .ri{padding:var(--space-3) var(--space-2)}
+.rail hr{width:100%;border:0;border-top:1px solid var(--border-default);margin:var(--space-2) 0}
+.new{position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:var(--accent-9)}
+</style>
+
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center}
+.chip{height:28px;padding:0 var(--space-3);border-radius:var(--radius-pill);border:1px solid var(--border-default);background:transparent;color:var(--text-default);font-size:var(--font-size-1);font-weight:500;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--primary-subtle);color:var(--primary-text);border-color:var(--primary-default)}
+.chip:disabled{color:var(--text-disabled);cursor:not-allowed}
+.find{display:flex;align-items:center;gap:var(--space-2);padding:0 var(--space-3);background:var(--surface-muted);border-radius:var(--radius-control);color:var(--text-muted)}
+.find input{flex:1;border:0;background:transparent;color:var(--text-default);font-size:var(--font-size-2);padding:var(--space-2) 0;min-height:36px}
+.find input:focus-visible{outline-offset:6px}
+.src{padding:var(--space-3);background:var(--surface-subtle);border:1px solid var(--border-default);border-radius:var(--radius-card);display:flex;flex-direction:column;gap:var(--space-2)}
+.src .lbl,.eb{font-size:var(--font-size-1);line-height:var(--line-height-1);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted)}
+.fr{display:grid;grid-template-columns:var(--label-col) minmax(0,1fr);gap:var(--space-1) var(--space-2);font-size:var(--font-size-1);line-height:var(--line-height-1)}
+.fr .k{color:var(--text-muted)}.fr .v{font-weight:500;overflow-wrap:anywhere}
+.eb{padding:var(--space-4) 0 var(--space-1);list-style:none}
+ol.ev{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:var(--space-5) minmax(0,1fr);gap:var(--space-3);padding:var(--space-3) 0;border-bottom:1px solid var(--border-subtle)}
+.av{display:inline-flex;align-items:center;justify-content:center;width:var(--space-5);height:var(--space-5);border-radius:var(--radius-pill);background:var(--surface-emphasis);color:var(--text-default);font-size:var(--font-size-0);font-weight:600}
+.av.sys{color:var(--text-muted)}
+.line b{font-weight:600}
+.line a,.child a{color:var(--primary-text);font-weight:500;text-decoration:none}
+.line a:hover,.child a:hover{text-decoration:underline}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);margin-top:var(--space-1);font-size:var(--font-size-1);line-height:var(--line-height-1);color:var(--text-muted)}
+.diff{display:grid;grid-template-columns:var(--label-col) minmax(0,1fr);gap:var(--space-1) var(--space-2);margin-top:var(--space-2);font-size:var(--font-size-1);line-height:var(--line-height-1)}
+.diff .k{color:var(--text-muted)}.diff .old{color:var(--text-muted);text-decoration:line-through}.diff .new-v{font-weight:500}
+.child{margin-top:var(--space-2);padding-left:var(--space-3);border-left:1px solid var(--border-default);font-size:var(--font-size-1);line-height:var(--line-height-1)}
+.child.err{color:var(--error-11)}
+.tri svg{transition:transform .12s}.tri.closed svg{transform:rotate(-90deg)}
+.roll{display:inline-flex;align-items:center;gap:var(--space-2);padding:0;border:0;background:transparent;color:inherit;font-size:var(--font-size-2);cursor:pointer;text-align:left}
+.rollist{margin:var(--space-2) 0 0;padding:0 0 0 var(--space-3);list-style:none;border-left:1px solid var(--border-default);display:flex;flex-direction:column;gap:var(--space-1);font-size:var(--font-size-1);line-height:var(--line-height-1)}
+.rollist span{color:var(--text-muted)}
+.callout{display:flex;gap:var(--space-2);padding:var(--space-3);border-radius:var(--radius-card);font-size:var(--font-size-1);line-height:var(--line-height-1);border:1px solid}
+.callout[data-status=info]{background:var(--info-3);border-color:var(--info-7);color:var(--info-12)}.callout[data-status=info] .ico{color:var(--info-11)}
+.callout[data-status=warning]{background:var(--warning-3);border-color:var(--warning-7);color:var(--warning-12)}.callout[data-status=warning] .ico{color:var(--warning-11)}
+.scope{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-1) var(--space-1) var(--space-1) var(--space-3);border-radius:var(--radius-pill);background:var(--primary-subtle);color:var(--primary-text);font-size:var(--font-size-1);font-weight:500;align-self:flex-start;max-width:100%}
+.scope span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scope .ib{width:24px;height:24px;color:var(--primary-text)}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-2);text-align:center;padding:var(--space-6) var(--space-4);color:var(--text-muted)}
+.empty b{color:var(--text-default);font-weight:600}
+.empty p{margin:0;max-width:260px;font-size:var(--font-size-1);line-height:var(--line-height-1)}
+.empty[data-tone=error] .ico{color:var(--error-11)}
+.skel{display:grid;grid-template-columns:var(--space-5) 1fr;gap:var(--space-3);padding:var(--space-3) 0;border-bottom:1px solid var(--border-subtle)}
+.bone{height:var(--space-3);border-radius:var(--radius-2);background:var(--surface-emphasis);animation:pulse 1.2s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.55}to{opacity:1}}
+</style>
+
+<style>
+.ug-h{display:flex;align-items:center;gap:var(--space-2);width:100%;padding:var(--space-3) 0;border:0;border-bottom:1px solid var(--border-subtle);background:transparent;color:var(--text-default);font-size:var(--font-size-2);font-weight:600;cursor:pointer;text-align:left}
+.ug-h .ico{color:var(--text-muted)}
+.cnt{font-size:var(--font-size-0);font-weight:600;padding:0 var(--space-2);border-radius:var(--radius-pill);background:var(--surface-muted);color:var(--text-default);margin-left:auto}
+.ur{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-2);align-items:center;padding-left:var(--space-5);border-bottom:1px solid var(--border-subtle)}
+.ur a{display:block;padding:var(--space-2) 0;color:inherit;text-decoration:none;border-radius:var(--radius-2)}
+.ur a:hover .t{color:var(--primary-text)}
+.ur .t{display:inline-flex;align-items:center;gap:var(--space-1);font-weight:500;overflow-wrap:anywhere}
+.ur .t .ico{color:var(--text-muted)}
+.more{padding:var(--space-2) 0 var(--space-2) var(--space-5)}
+.intro{margin:var(--space-1) 0 0;font-size:var(--font-size-1);line-height:var(--line-height-1);color:var(--text-muted)}
+</style>
+
+<style>
+.menu{position:absolute;z-index:20;min-width:220px;padding:var(--space-1);background:var(--surface-raised);border:1px solid var(--border-default);border-radius:var(--radius-2);box-shadow:var(--shadow-float);display:flex;flex-direction:column}
+.menu button{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-3);border:0;border-radius:var(--radius-2);background:transparent;color:var(--text-default);font-size:var(--font-size-2);cursor:pointer;text-align:left}
+.menu button:hover:not(:disabled){background:var(--surface-emphasis)}
+.menu button.danger{color:var(--error-11)}
+.menu button:disabled{color:var(--text-disabled);cursor:not-allowed}
+.menu small{display:block;font-size:var(--font-size-0);color:var(--text-muted)}
+.menu hr{border:0;border-top:1px solid var(--border-default);margin:var(--space-1) 0;width:100%}
+.scrim{position:absolute;inset:0;z-index:30;background:rgba(18,17,14,.45);display:flex;align-items:center;justify-content:center;padding:var(--space-4)}
+.dlg{width:min(480px,100%);max-height:100%;overflow:auto;padding:var(--space-5);background:var(--surface-raised);color:var(--text-default);border-radius:var(--radius-modal);box-shadow:var(--shadow-float);display:flex;flex-direction:column;gap:var(--space-4)}
+.dlg h2{margin:0;font-size:var(--font-size-3);line-height:var(--line-height-3);font-weight:600;overflow-wrap:anywhere}
+.dlg p{margin:0;color:var(--text-muted)}
+.dlg ul{list-style:none;margin:0;padding:var(--space-3);display:flex;flex-direction:column;gap:var(--space-2);background:var(--surface-subtle);border:1px solid var(--border-default);border-radius:var(--radius-card);font-size:var(--font-size-1);line-height:var(--line-height-1)}
+.dlg li{display:flex;gap:var(--space-2);align-items:flex-start}
+.dlg li .ico{color:var(--text-muted);padding-top:1px}
+.dlg label{display:flex;flex-direction:column;gap:var(--space-1);font-size:var(--font-size-1);font-weight:500}
+.dlg input{font-size:16px;padding:var(--space-2) var(--space-3);border:1px solid var(--border-emphasis);border-radius:var(--radius-control);background:var(--surface-raised);color:var(--text-default)}
+.dlg .acts{display:flex;justify-content:flex-end;gap:var(--space-2);flex-wrap:wrap}
+.toast{position:absolute;z-index:40;left:50%;bottom:var(--space-6);transform:translateX(-50%);display:flex;gap:var(--space-2);align-items:center;max-width:calc(100% - 32px);padding:var(--space-2) var(--space-3);border-radius:var(--radius-card);background:var(--info-3);border:1px solid var(--info-7);color:var(--info-12);font-size:var(--font-size-1);line-height:var(--line-height-1);box-shadow:var(--shadow-float)}
+.toast .ico{color:var(--info-11)}
+</style>
+
+<script>
+{
+const ICONS = {"info": ["0 0 24 24", "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "<circle cx=\"12\" cy=\"12\" r=\"10\"></circle> <path d=\"M12 16v-4\"></path> <path d=\"M12 8h.01\"></path>"], "crop": ["0 0 24 24", "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "<path d=\"M6 2v14a2 2 0 0 0 2 2h14\"></path> <path d=\"M18 22V8a2 2 0 0 0-2-2H2\"></path>"], "panels-top-left": ["0 0 24 24", "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"></rect> <path d=\"M3 9h18\"></path> <path d=\"M9 21V9\"></path>"], "git-graph": ["0 0 24 24", "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "<circle cx=\"5\" cy=\"6\" r=\"3\"></circle> <path d=\"M5 9v6\"></path> <circle cx=\"5\" cy=\"18\" r=\"3\"></circle> <path d=\"M12 3v18\"></path> <circle cx=\"19\" cy=\"6\" r=\"3\"></circle> <path d=\"M16 15.7A9 9 0 0 0 19 9\"></path>"], "lock-keyhole-open": ["0 0 24 24", "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "<circle cx=\"12\" cy=\"16\" r=\"1\"></circle> <rect width=\"18\" height=\"12\" x=\"3\" y=\"10\" rx=\"2\"></rect> <path d=\"M7 10V7a5 5 0 0 1 9.33-2.5\"></path>"], "users": ["0 0 24 24", "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"></path> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\"></path> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"></path> <circle cx=\"9\" cy=\"7\" r=\"4\"></circle>"], "history": ["0 0 24 24", "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"></path> <path d=\"M3 3v5h5\"></path> <path d=\"M12 7v5l4 2\"></path>"], "waypoints": ["0 0 24 24", "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "<path d=\"m10.586 5.414-5.172 5.172\"></path> <path d=\"m18.586 13.414-5.172 5.172\"></path> <path d=\"M6 12h12\"></path> <circle cx=\"12\" cy=\"20\" r=\"2\"></circle> <circle cx=\"12\" cy=\"4\" r=\"2\"></circle> <circle cx=\"20\" cy=\"12\" r=\"2\"></circle> <circle cx=\"4\" cy=\"12\" r=\"2\"></circle>"], "download": ["0 0 24 24", "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "<path d=\"M12 15V3\"></path> <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"></path> <path d=\"m7 10 5 5 5-5\"></path>"], "x": ["0 0 24 24", "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "<path d=\"M18 6 6 18\"></path> <path d=\"m6 6 12 12\"></path>"], "chevron-left": ["0 0 24 24", "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "<path d=\"m15 18-6-6 6-6\"></path>"], "chevron-right": ["0 0 24 24", "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "<path d=\"m9 18 6-6-6-6\"></path>"], "list-filter": ["0 0 24 24", "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "<path d=\"M2 5h20\"></path> <path d=\"M6 12h12\"></path> <path d=\"M9 19h6\"></path>"], "settings": ["0 0 24 24", "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"></path> <circle cx=\"12\" cy=\"12\" r=\"3\"></circle>"], "workflow": ["0 0 24 24", "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "<rect width=\"8\" height=\"8\" x=\"3\" y=\"3\" rx=\"2\"></rect> <path d=\"M7 11v4a2 2 0 0 0 2 2h4\"></path> <rect width=\"8\" height=\"8\" x=\"13\" y=\"13\" rx=\"2\"></rect>"], "layout-template": ["0 0 24 24", "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "<rect width=\"18\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"></rect> <rect width=\"9\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"></rect> <rect width=\"5\" height=\"7\" x=\"16\" y=\"14\" rx=\"1\"></rect>"], "bookmark": ["0 0 24 24", "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "<path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"></path>"], "globe": ["0 0 24 24", "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "<circle cx=\"12\" cy=\"12\" r=\"10\"></circle> <path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\"></path> <path d=\"M2 12h20\"></path>"], "share-2": ["0 0 24 24", "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "<circle cx=\"18\" cy=\"5\" r=\"3\"></circle> <circle cx=\"6\" cy=\"12\" r=\"3\"></circle> <circle cx=\"18\" cy=\"19\" r=\"3\"></circle> <line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\"></line> <line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\"></line>"], "gallery-horizontal-end": ["0 0 24 24", "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "<path d=\"M2 7v10\"></path> <path d=\"M6 5v14\"></path> <rect width=\"12\" height=\"18\" x=\"10\" y=\"3\" rx=\"2\"></rect>"], "triangle-alert": ["0 0 24 24", "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"></path> <path d=\"M12 9v4\"></path> <path d=\"M12 17h.01\"></path>"], "circle-alert": ["0 0 24 24", "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "<circle cx=\"12\" cy=\"12\" r=\"10\"></circle> <line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\"></line> <line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\"></line>"], "refresh-cw": ["0 0 24 24", "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"></path> <path d=\"M21 3v5h-5\"></path> <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"></path> <path d=\"M8 16H3v5\"></path>"], "eye-off": ["0 0 24 24", "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49\"></path> <path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\"></path> <path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\"></path> <path d=\"m2 2 20 20\"></path>"], "ellipsis": ["0 0 24 24", "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "<circle cx=\"12\" cy=\"12\" r=\"1\"></circle> <circle cx=\"19\" cy=\"12\" r=\"1\"></circle> <circle cx=\"5\" cy=\"12\" r=\"1\"></circle>"], "upload": ["0 0 24 24", "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "<path d=\"M12 3v12\"></path> <path d=\"m17 8-5-5-5 5\"></path> <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"></path>"], "square-arrow-out-up-right": ["0 0 24 24", "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "<path d=\"M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6\"></path> <path d=\"m21 3-9 9\"></path> <path d=\"M15 3h6v6\"></path>"], "archive": ["0 0 24 24", "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\"></rect> <path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\"></path> <path d=\"M10 12h4\"></path>"], "trash-2": ["0 0 24 24", "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "<path d=\"M10 11v6\"></path> <path d=\"M14 11v6\"></path> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"></path> <path d=\"M3 6h18\"></path> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"></path>"], "attributes": ["0 0 24 24", "fill=\"currentColor\" stroke=\"none\"", "<path d=\"M16.2,16.6c-1.6,0-2.9,1.1-3.3,2.5h-3c-1.1,0-2-.9-2-2v-5.1h5c.4,1.4,1.7,2.5,3.3,2.5s3.5-1.5,3.5-3.5-1.5-3.5-3.5-3.5-2.8,1-3.3,2.4h-5v-3c1.4-.4,2.4-1.7,2.4-3.3S8.8.3,6.9.3s-3.5,1.5-3.5,3.5,1.1,2.9,2.5,3.3v10.1c0,2.2,1.8,4,4,4h3c.4,1.4,1.7,2.4,3.3,2.4s3.5-1.5,3.5-3.5-1.5-3.5-3.5-3.5ZM16.2,9.6c.8,0,1.5.7,1.5,1.5s-.7,1.5-1.5,1.5-1.5-.7-1.5-1.5.7-1.5,1.5-1.5ZM5.4,3.8c0-.8.7-1.5,1.5-1.5s1.5.7,1.5,1.5-.7,1.5-1.5,1.5-1.5-.7-1.5-1.5ZM16.2,21.5c-.8,0-1.5-.7-1.5-1.5s.7-1.5,1.5-1.5,1.5.7,1.5,1.5-.7,1.5-1.5,1.5Z\"></path>"], "similar": ["0 0 24 24", "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"", "<path d=\"M3 9c2.8-3.4 6.2-3.4 9 0s6.2 3.4 9 0\"></path><path d=\"M3 15c2.8-3.4 6.2-3.4 9 0s6.2 3.4 9 0\"></path>"], "triangle": ["0 0 96.154 96.154", "fill=\"currentColor\"", "<path d=\"M0.561,20.971l45.951,57.605c0.76,0.951,2.367,0.951,3.127,0l45.956-57.609c0.547-0.689,0.709-1.716,0.414-2.61c-0.061-0.187-0.129-0.33-0.186-0.437c-0.351-0.65-1.025-1.056-1.765-1.056H2.093c-0.736,0-1.414,0.405-1.762,1.056c-0.059,0.109-0.127,0.253-0.184,0.426C-0.15,19.251,0.011,20.28,0.561,20.971z\"></path>"]};
+const ic = (n, s = 16, label) => `<span class="ico" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><svg width="${s}" height="${s}" viewBox="${ICONS[n][0]}" ${ICONS[n][1]}>${ICONS[n][2]}</svg></span>`;
+const tri = open => `<span class="tri ${open ? '' : 'closed'}" data-scale="DisclosureTriangle" data-open="${open}">${ic('triangle', 7)}</span>`;
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const FN = 'HRV_XMAS26_Turkey_Hero_4x5_RGB.jpg';
+const AREAS = [['source','Source'],['lifecycle','Lifecycle'],['versions','Versions'],['edits','Edits'],['rights','Rights'],['usage','Usage'],['access','Access']];
+const DEFAULT_CHIPS = { lightbox: ['source','lifecycle','versions','rights'], edit: ['source','lifecycle','versions','edits','rights','usage','access'] };
+const STATES = [['populated','Populated'],['loading','Loading'],['precapture','History starts after upload'],['migrated','Migrated asset'],['halfpush','Unity push half-arrived'],['error','Load failed']];
+
+const P = {
+  priya: { n: 'Priya Nair', i: 'PN' }, ciaran: { n: 'Ciarán Walsh', i: 'CW' }, aoife: { n: 'Aoife Byrne', i: 'AB' },
+  tom: { n: 'Tom Reid', i: 'TR' }, niamh: { n: 'Niamh Doyle', i: 'ND' }, sinead: { n: 'Sinéad Kelly', i: 'SK' },
+  guest: { n: 'j.moss@agency-partner.com', i: 'JM', guest: true }, sys: { n: 'System', sys: true }, admin: { n: 'SD Admin', i: 'SA' }
+};
+
+/* One event stream. area = which chip it belongs to. obj = the Usage item it relates to. unity = only exists where Unity is connected. */
+const EVENTS = [
+  { day: 'Today', t: '14:32', area: 'rights', who: P.priya, line: '<b>Priya Nair</b> edited rights', src: 'DAM',
+    diff: [['Territories','Global','UK, Ireland'],['Expiry date','31 Jan 2027','28 Feb 2027']],
+    kids: [{ area: 'usage', who: P.sys, obj: 'Website hero', line: 'Public link <b>Website hero</b> revoked, as these rights no longer allow it', meta: '14:32 · System · same change' }] },
+  { day: 'Today', t: '11:20', area: 'usage', who: P.ciaran, obj: 'XMAS26_Instore_A1_Poster.indd', line: '<b>Ciarán Walsh</b> placed this in <b>XMAS26_Instore_A1_Poster.indd</b>', src: 'InDesign', v: 'v3' },
+  { day: 'Today', t: '11:05', area: 'versions', who: P.ciaran, line: '<b>Ciarán Walsh</b> checked in version 3', src: 'InDesign', v: 'v3',
+    diff: [['Version','v2','v3'],['Comment',null,'“Colour-corrected for print”']] },
+  { day: 'Yesterday · 26 Nov', t: '16:40', area: 'versions', who: P.ciaran, line: '<b>Ciarán Walsh</b> checked out this asset', src: 'InDesign', extra: 'from v2' },
+  { day: 'Yesterday · 26 Nov', t: '', area: 'access', roll: { title: '<b>Downloaded 47 times</b> by 12 people', meta: '26–27 Nov · 38 in the DAM, 9 through a share',
+    items: [['Tom Reid','Original, v2 · 6 times'],['Aoife Byrne','Web 1080 px, v2 · 4 times'],['Guests on “Agency partner pack”','Original, v2 · 9 times'],['9 other people','Various renditions · 28 times']] } },
+  { day: 'Yesterday · 26 Nov', t: '10:12', area: 'edits', who: P.aoife, line: '<b>Aoife Byrne</b> edited attributes and tags', src: 'DAM',
+    diff: [['Campaign','Christmas 26','Christmas 26 · Hero'],['Tags added',null,'turkey, festive table (accepted AI suggestion)']] },
+  { day: 'Yesterday · 26 Nov', t: '09:30', area: 'usage', unity: true, who: P.tom, obj: 'Xmas 26 · Social cutdowns', line: '<b>Tom Reid</b> attached this to <b>Xmas 26 · Social cutdowns</b>', src: 'Unity', extra: '<span class="mono">WF-20530</span>' },
+  { day: '24 Nov', t: '15:20', area: 'access', who: P.guest, obj: 'Agency partner pack', line: '<b>j.moss@agency-partner.com</b> downloaded the original', src: 'Guest', extra: 'through “Agency partner pack”' },
+  { day: '24 Nov', t: '11:02', area: 'usage', who: P.aoife, obj: 'Product page 4x5', line: '<b>Aoife Byrne</b> published public link <b>Product page 4x5</b>', src: 'DAM', extra: 'watermarked · expires 31 Jan 2027' },
+  { day: '24 Nov', t: '09:48', area: 'usage', who: P.aoife, obj: 'Agency partner pack', line: '<b>Aoife Byrne</b> shared this with 2 guests', src: 'DAM', extra: 'link “Agency partner pack” · expires 8 Dec' },
+  { day: '22 Nov', t: '15:10', area: 'usage', who: P.ciaran, obj: 'XMAS26_Leaflet_Spread_04.indd', line: '<b>Ciarán Walsh</b> placed this in <b>XMAS26_Leaflet_Spread_04.indd</b>', src: 'InDesign', v: 'v2' },
+  { day: '22 Nov', t: '10:05', area: 'versions', who: P.aoife, line: '<b>Aoife Byrne</b> uploaded version 2', src: 'DAM', v: 'v2',
+    diff: [['Version','v1','v2'],['Rights',null,'Carried over from the asset, unchanged']] },
+  { day: '21 Nov', t: '14:00', area: 'usage', unity: true, who: P.niamh, obj: 'Xmas 26 · In-store POS rollout', line: '<b>Niamh Doyle</b> attached this to <b>Xmas 26 · In-store POS rollout</b>', src: 'Unity', extra: '<span class="mono">WF-20511</span>' },
+  { day: '21 Nov', t: '09:15', area: 'usage', who: P.aoife, obj: 'Christmas 26 hero set', line: '<b>Aoife Byrne</b> added this to the collection <b>Christmas 26 hero set</b>', src: 'DAM' },
+  { day: '20 Nov', t: '16:20', area: 'usage', unity: true, who: P.niamh, obj: 'Store comms · December', line: '<b>Niamh Doyle</b> attached this to <b>Store comms · December</b>', src: 'Unity', extra: '<span class="mono">WF-20602</span>' },
+  { day: '20 Nov', t: '11:30', area: 'lifecycle', who: P.aoife, line: '<b>Aoife Byrne</b> published this asset from draft', src: 'DAM' },
+  { day: '18 Nov', t: '17:02', area: 'source', unity: true, who: P.sys, line: '<b>Pushed from Unity</b> by workflow <a href="#" data-act="toast" data-msg="Opens WF-20418 in Unity">WF-20418</a>', src: 'Unity', v: 'v1',
+    kids: [{ area: 'source', who: P.sys, line: 'Details applied: rights, 6 attributes and 4 tags', meta: '17:02 · Unity · same push' }] },
+  { day: '18 Nov', t: '16:40', area: 'source', unity: true, who: P.sinead, line: '<b>Sinéad Kelly</b> approved this at Brand sign-off', src: 'Unity', extra: 'Step 4 of 6 · Christmas 26 · Hero campaign' },
+  { day: '18 Nov', t: '16:55', area: 'source', damonly: true, who: P.aoife, line: '<b>Aoife Byrne</b> uploaded this asset', src: 'DAM', v: 'v1' }
+];
+
+const ALT = {
+  precapture: [{ day: '14 Oct', t: '09:10', area: 'edits', who: P.aoife, line: '<b>Aoife Byrne</b> edited attributes', src: 'DAM', diff: [['Brand','Harvest','Harvest Kitchen']] }],
+  migrated: [{ day: '14 Jan 2027', t: '02:14', area: 'source', who: P.sys, line: '<b>Migrated into the DAM</b> with its legacy metadata', src: 'System', v: 'v1' }],
+  halfpush: [{ day: 'Today', t: '09:14', area: 'source', who: P.sys, line: '<b>Pushed from Unity</b>, file only', src: 'Unity', v: 'v1',
+    kids: [{ area: 'source', who: P.sys, err: true, line: 'Details push failed: rights, attributes and tags missing', meta: '09:14 · Unity · same push' }] }]
+};
+
+const wf = (t, id, step, st, lab) => ({ t, meta: `<span class="mono">${id}</span><span>${step}</span><span class="sd-badge sb" data-scale="StatusBadge" data-status="${st}" style="background:var(--status-${st}-bg);border-color:var(--status-${st}-border);color:var(--status-${st}-text)">${lab}</span>`, where: 'Unity' });
+const USAGE = [
+  { id: 'workflows', icon: 'workflow', label: 'Workflows', count: 3, unity: true, rows: [
+    wf('Xmas 26 · In-store POS rollout','WF-20511','Step 3 of 6 · Print proof','progress','In progress'),
+    wf('Xmas 26 · Social cutdowns','WF-20530','Step 2 of 4 · Copy review','review','In review'),
+    wf('Store comms · December','WF-20602','Step 1 of 3 · Brief','active','Active')] },
+  { id: 'links', icon: 'globe', label: 'Public links', count: 2, rows: [
+    { t: 'Product page 4x5', meta: '<span>Watermarked · expires 31 Jan 2027</span>' },
+    { t: 'Homepage hero banner', meta: '<span>Original · no expiry</span>' }] },
+  { id: 'shares', icon: 'share-2', label: 'External shares', count: 214, rows: [
+    { t: 'Retail partner portal · Q1', meta: '<span>14 guests · no expiry · opened today</span>' },
+    { t: 'Agency partner pack', meta: '<span>2 guests · expires 8 Dec</span>' },
+    { t: 'Press kit · Christmas', meta: '<span>31 guests · expires 15 Jan</span>' }], more: 'Show all 214' },
+  { id: 'layouts', icon: 'layout-template', label: 'InDesign layouts', count: 2, rows: [
+    { t: 'XMAS26_Instore_A1_Poster.indd', meta: '<span>Placed at v3 · saved today 11:20</span>' },
+    { t: 'XMAS26_Leaflet_Spread_04.indd', meta: `<span>Placed at v2</span><span class="sd-badge sb" data-scale="Badge" data-status="warning" style="background:var(--warning-3);border-color:var(--warning-7);color:var(--warning-12)">${ic('triangle-alert',12)} v3 available</span>` }] },
+  { id: 'collections', icon: 'bookmark', label: 'Collections', count: 38, rows: [
+    { t: 'Christmas 26 hero set', meta: '<span>Shared collection · 24 assets</span>' },
+    { t: 'Brand team picks', meta: '<span>Aoife Byrne · private</span>' },
+    { t: 'Retail Q4 selects', meta: '<span>Shared collection · 112 assets</span>' }], more: 'Show all 38' },
+  { id: 'sets', icon: 'gallery-horizontal-end', label: 'Sets', count: 1, rows: [{ t: 'Turkey hero crops', meta: '<span>4 crops · 1:1, 4:5, 9:16, 16:9</span>' }] }
+];
+
+const S = { surface: 'lightbox', viewer: 'admin', tenant: 'unity', state: 'populated', lbTab: 'activity', edTab: 'activity',
+  chips: new Set(DEFAULT_CHIPS.lightbox), find: '', ufind: '', scope: null, open: new Set(['workflows']), roll: false, menu: null, dlg: null, typed: '' };
+const app = document.getElementById('app');
+let toastTimer = null;
+
+const isAdmin = () => S.viewer === 'admin';
+const allowed = a => a !== 'access' || isAdmin();
+function setSurface(s) {
+  S.surface = s; S.scope = null; S.find = ''; S.menu = null; S.dlg = null;
+  S.chips = new Set(DEFAULT_CHIPS[s].filter(allowed));
+  render();
+}
+function resetOpen() { S.open = new Set([S.tenant === 'unity' ? 'workflows' : 'shares']); }
+
+function avatar(w) {
+  if (w.sys) return `<span class="av sys" data-scale="LocalSystemActor" aria-hidden="true">${ic('settings', 14)}</span>`;
+  return `<span class="av" data-scale="Avatar" data-name="${esc(w.n)}" data-size="sm" aria-hidden="true">${w.i}</span>`;
+}
+const badge = t => `<span class="sd-badge" data-scale="Badge" data-color="gray">${t}</span>`;
+
+function srcRows() {
+  if (S.state === 'precapture') return [['Origin','Uploaded'],['Uploaded','2 Jun 2026 by SD Admin']];
+  if (S.state === 'migrated') return [['Origin','Migrated from Scene7'],['Legacy ID','<span class="mono">S7-88231904</span>'],['Batch','<span class="mono">MIG-2027-01-14-007</span>'],['Migrated','14 Jan 2027']];
+  const wfLink = `<a href="#" data-act="toast" data-msg="Opens Christmas 26 · Hero campaign in Unity" style="color:var(--primary-text);font-weight:500;text-decoration:none">Christmas 26 · Hero campaign</a> <span class="mono" style="color:var(--text-muted)">WF-20418</span>`;
+  if (S.state === 'halfpush') return [['Origin','Pushed from a Unity workflow'],['Workflow',wfLink],['Details','<span style="color:var(--warning-11)">Not received</span>']];
+  if (S.tenant === 'damonly') return [['Origin','Uploaded to the DAM'],['Uploaded','18 Nov 2026 by Aoife Byrne'],['This version','v3 · checked in from InDesign by Ciarán Walsh, 27 Nov']];
+  return [['Origin','Pushed from a Unity workflow'],['Workflow',wfLink],['Approved','Sinéad Kelly at Brand sign-off (step 4 of 6) · 18 Nov 2026, 16:40'],['Added to DAM','18 Nov 2026, 17:02 · by the workflow’s Push to DAM step'],['This version','v3 · checked in from InDesign by Ciarán Walsh, 27 Nov']];
+}
+const sourceCard = () => `<section class="src" data-scale="LocalSourceSummary" aria-label="Source"><div class="lbl">Source</div>${srcRows().map(([k, v]) => `<div class="fr" data-scale="FieldRow"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('')}</section>`;
+
+function dataset() {
+  if (ALT[S.state]) return ALT[S.state];
+  return EVENTS.filter(e => S.tenant === 'unity' ? !e.damonly : !e.unity);
+}
+function matches(e) {
+  if (!allowed(e.area)) return false;
+  if (S.scope) return e.obj === S.scope || (e.kids || []).some(k => k.obj === S.scope);
+  if (!S.chips.has(e.area)) return false;
+  if (!S.find) return true;
+  const hay = [e.line, e.who && e.who.n, e.extra, e.roll && e.roll.title, ...(e.diff || []).flat(), ...(e.kids || []).map(k => k.line)].join(' ').replace(/<[^>]+>/g, '').toLowerCase();
+  return hay.includes(S.find.toLowerCase());
+}
+
+function eventRow(e) {
+  if (e.roll) {
+    return `<li class="row" data-scale="LocalActivityRow"><span class="av sys" aria-hidden="true">${ic('download', 14)}</span><div>
+      <button type="button" class="roll" data-act="roll" aria-expanded="${S.roll}">${tri(S.roll)}<span>${e.roll.title}</span></button>
+      <div class="meta">${e.roll.meta}</div>
+      ${S.roll ? `<ul class="rollist">${e.roll.items.map(([a, b]) => `<li>${a} <span>· ${b}</span></li>`).join('')}</ul>` : ''}</div></li>`;
+  }
+  const meta = [e.t && `<span>${e.t}</span>`, e.src && badge(e.src), e.v && badge(e.v), e.extra && `<span>${e.extra}</span>`].filter(Boolean).join('');
+  const diff = e.diff ? `<div class="diff" data-scale="LocalChangeDiff">${e.diff.map(([k, o, n]) => `<span class="k">${k}</span><span>${o === null ? `<span class="new-v">${n}</span>` : `<span class="old">${o}</span> → <span class="new-v">${n}</span>`}</span>`).join('')}</div>` : '';
+  const kids = (e.kids || []).map(k => `<div class="child ${k.err ? 'err' : ''}" data-scale="LocalCorrelatedEvent"><div style="display:flex;gap:var(--space-1);align-items:flex-start">${k.err ? ic('circle-alert', 12) : ''}<span>${k.line}</span></div><div class="meta">${k.meta}</div></div>`).join('');
+  return `<li class="row" data-scale="LocalActivityRow">${avatar(e.who)}<div><div class="line">${e.line}</div><div class="meta">${meta}</div>${diff}${kids}</div></li>`;
+}
+
+function listHTML() {
+  if (S.state === 'loading') return `<div aria-busy="true" aria-label="Loading activity">${Array.from({ length: 5 }, (_, i) => `<div class="skel" data-scale="PlannedSkeleton"><span class="av"></span><div style="display:flex;flex-direction:column;gap:var(--space-2)"><div class="bone" style="width:${80 - i * 7}%"></div><div class="bone" style="width:${45 + i * 5}%"></div></div></div>`).join('')}</div>`;
+  const evs = dataset().filter(matches);
+  let out = '';
+  if (!evs.length) {
+    out = `<div class="empty" data-scale="EmptyState" data-size="panel">${ic('list-filter', 24)}<b>Nothing matches</b><p>${S.find ? 'No events mention “' + esc(S.find) + '” with these filters.' : 'No events in the areas you’ve picked.'}</p><button type="button" class="sd-button" data-scale="Button" data-tier="tertiary" data-act="showall">Show all activity</button></div>`;
+  } else {
+    let day = null; out = '<ol class="ev">';
+    for (const e of evs) { if (e.day !== day) { day = e.day; out += `<li class="eb" role="presentation">${day}</li>`; } out += eventRow(e); }
+    out += '</ol>';
+  }
+  if (!isAdmin() && !S.scope) out += `<div class="callout" data-scale="Callout" data-status="info" role="note">${ic('eye-off')}<span>Downloads and guest activity are left out of this history. DAM admins and rights managers can see them.</span></div>`;
+  if (S.state === 'precapture') out += `<div class="callout" data-scale="Callout" data-status="info" role="note">${ic('info')}<span>History starts 3 Oct 2026. Changes made to this asset before then weren’t recorded.</span></div>`;
+  return out;
+}
+
+function activityPanel() {
+  if (S.state === 'error') return `<h2>Activity</h2><div class="empty" data-scale="EmptyState" data-size="panel" data-tone="error">${ic('circle-alert', 24)}<b>Activity didn’t load</b><p>The asset is fine. Only its history couldn’t be fetched.</p><button type="button" class="sd-button" data-scale="Button" data-tier="secondary" data-act="retry">${ic('refresh-cw')}Try again</button></div>`;
+  const allOn = AREAS.filter(([a]) => allowed(a)).every(([a]) => S.chips.has(a));
+  const chips = AREAS.map(([a, l]) => `<button type="button" class="chip" data-act="chip" data-a="${a}" aria-pressed="${S.chips.has(a) && allowed(a)}" ${allowed(a) ? '' : 'disabled title="DAM admins and rights managers only"'} ${S.scope ? 'disabled' : ''}>${l}</button>`).join('');
+  const warn = S.state === 'halfpush' ? `<div class="callout" data-scale="Callout" data-status="warning" role="note">${ic('triangle-alert')}<span>Kept in draft: its rights and attributes didn’t arrive from Unity. It publishes once the details push succeeds or a rights manager fills them in.</span></div>` : '';
+  return `<div style="display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-2)"><h2>Activity</h2>${S.surface === 'edit' && S.state === 'populated' ? '<span style="font-size:var(--font-size-1);color:var(--text-muted)">Since 18 Nov 2026</span>' : ''}</div>
+    ${sourceCard()}${warn}
+    ${S.scope ? `<div class="scope" data-scale="LocalScopeChip"><span>History for ${esc(S.scope)}</span><button type="button" class="ib" data-act="unscope" aria-label="Clear and show all activity">${ic('x', 14)}</button></div>` : `
+    <div class="chips sd-toggle-group" data-scale="ToggleGroup" data-type="multiple" role="group" aria-label="Show activity for">${chips}${allOn ? '' : '<button type="button" class="sd-button" data-scale="Button" data-tier="tertiary" data-size="1" data-act="showall">Show all</button>'}</div>
+    <label class="find" data-scale="TextField">${ic('list-filter')}<input id="find" type="text" placeholder="Find people or fields" aria-label="Find people or fields" value="${esc(S.find)}"></label>`}
+    <div id="list">${listHTML()}</div>`;
+}
+
+function usageListHTML() {
+  const q = S.ufind.toLowerCase();
+  const groups = USAGE.filter(g => !(g.unity && S.tenant !== 'unity'));
+  return `<ul style="list-style:none;margin:0;padding:0">${groups.map(g => {
+    const rows = g.rows.filter(r => !q || r.t.toLowerCase().includes(q));
+    const open = q ? rows.length > 0 : S.open.has(g.id);
+    if (q && !rows.length) return '';
+    return `<li data-scale="Accordion"><button type="button" class="ug-h" data-act="group" data-g="${g.id}" aria-expanded="${open}">${tri(open)}${ic(g.icon)}<span>${g.label}</span><span class="cnt">${g.count}</span></button>
+      ${open ? `<ul style="list-style:none;margin:0;padding:0">${rows.map(r => `<li class="ur" data-scale="LocalUsageRow"><a href="#" data-act="toast" data-msg="Opens ${esc(r.t)}${r.where ? ' in Unity' : ''}"><span class="t">${esc(r.t)}${ic('square-arrow-out-up-right', 12)}</span><span class="meta">${r.meta}</span></a><button type="button" class="ib" data-scale="IconButton" data-tier="ghost" data-act="scope" data-obj="${esc(r.t)}" aria-label="Show history for ${esc(r.t)}" title="History">${ic('history')}</button></li>`).join('')}</ul>${g.more && !q ? `<div class="more"><button type="button" class="sd-button" data-scale="Button" data-tier="tertiary" data-size="1" data-act="toast" data-msg="Opens the full list of ${g.count} ${g.label.toLowerCase()}">${g.more}</button></div>` : ''}` : ''}</li>`;
+  }).join('') || '<li class="empty"><b>Nothing matches</b><p>No uses of this asset match that search.</p></li>'}</ul>`;
+}
+const usagePanel = () => S.state === 'loading' ? `<h2>Usage</h2>${listHTML()}` : `<div><h2>Usage</h2><p class="intro">Where this asset is live now. Downloads aren’t listed, as Screendragon can’t see a file once it’s downloaded.</p></div>
+  <label class="find" data-scale="TextField">${ic('list-filter')}<input id="ufind" type="text" placeholder="Find in usage" aria-label="Find in usage" value="${esc(S.ufind)}"></label>
+  <div id="ulist">${usageListHTML()}</div>`;
+
+const stub = (name) => `<h2>${name}</h2><div class="empty" data-scale="EmptyState" data-size="panel">${ic('info', 24)}<b>Not part of this prototype</b><p>This prototype covers Activity${S.surface === 'lightbox' ? ' and Usage' : ''}.</p><button type="button" class="sd-button" data-scale="Button" data-tier="tertiary" data-act="tab" data-t="activity">Go to Activity</button></div>`;
+const summary = () => S.tenant === 'unity' ? '3 workflows · 2 public links · 214 shares' : '214 shares · 2 public links · 38 collections';
+
+function railBtn(id, label, icon, sel, iconOnly, isNew) {
+  return `<button type="button" role="tab" class="ri" data-act="tab" data-t="${id}" aria-selected="${sel}" ${iconOnly ? `aria-label="${label}" title="${label}"` : ''} style="position:relative">${icon}${iconOnly ? '' : `<span>${label}</span>`}${isNew ? '<span class="new" aria-hidden="true"></span>' : ''}</button>`;
+}
+
+function render() {
+  const lb = S.surface === 'lightbox';
+  const tab = lb ? S.lbTab : S.edTab;
+  app.className = 'app scale ' + (lb ? 'lb' : 'edit dark');
+  const names = { details: 'Details', attributes: 'Attributes', similar: 'Similar', rights: 'Rights', download: 'Download', adjust: 'Adjust', template: 'Template', versions: 'Versions', access: 'Access' };
+  const panel = tab === 'activity' ? activityPanel() : tab === 'usage' ? usagePanel() : stub(names[tab]);
+  const more = `<button type="button" class="ib" data-scale="IconButton" data-tier="ghost" data-act="menu" aria-label="More actions" aria-haspopup="menu" aria-expanded="${!!S.menu}">${ic('ellipsis', 18)}</button>`;
+  const art = `<div class="preview"><div class="art" role="img" aria-label="Asset preview: roast turkey hero shot"><span class="ft">JPG</span></div></div>`;
+  let html;
+  if (lb) {
+    const rail = `<nav class="rail" role="tablist" aria-label="Asset panels" data-scale="TabbedPanel" data-orientation="vertical" data-icon-only="true">${[
+      railBtn('details','Details',ic('info',20),tab==='details',1),railBtn('attributes','Attributes',ic('attributes',20),tab==='attributes',1),
+      railBtn('similar','Similar',ic('similar',20),tab==='similar',1),railBtn('rights','Rights',ic('lock-keyhole-open',20),tab==='rights',1),
+      railBtn('usage','Usage',ic('waypoints',20),tab==='usage',1,1),railBtn('activity','Activity',ic('history',20),tab==='activity',1,1),
+      railBtn('download','Download',ic('download',20),tab==='download',1)].join('')}</nav>`;
+    html = `<header class="hd">
+      <button type="button" class="ib" aria-label="Previous asset">${ic('chevron-left',18)}</button><button type="button" class="ib" aria-label="Next asset">${ic('chevron-right',18)}</button>
+      <span class="hide-s" style="font-size:var(--font-size-1);color:var(--text-muted);white-space:nowrap">12 of 48</span>
+      <div class="name"><b>${FN}</b><span>JPG · 4000 × 5000 · 6.2 MB · Version 3</span></div>
+      <button type="button" class="sd-button hide-m" data-scale="Button" data-tier="tertiary" data-size="1" data-act="tab" data-t="usage" aria-label="In use: ${summary()}. Open Usage">${ic('waypoints',14)}${summary()}</button>
+      <button type="button" class="sd-button hide-s" data-scale="Button" data-tier="secondary">Add to queue</button>
+      <button type="button" class="sd-button" data-scale="Button" data-tier="primary" data-act="toast" data-msg="Download starts here in the product">${ic('download')}<span class="hide-s">Download</span></button>
+      ${more}<button type="button" class="ib" aria-label="Close">${ic('x',18)}</button></header>
+      <div class="body">${art}<div class="side"><section class="panel" aria-label="${names[tab] || tab}">${panel}</section>${rail}</div></div>
+      <footer class="ft-bar hide-s"><span>← → Assets</span><span>+ − Zoom</span><span>0 Fit</span><span>Esc Close</span></footer>`;
+  } else {
+    const rail = `<nav class="rail" role="tablist" aria-label="Asset panels" data-scale="TabbedPanel" data-orientation="vertical" data-rail-position="start">${[
+      railBtn('details','Details',ic('info',20),tab==='details'),railBtn('attributes','Attributes',ic('attributes',20),tab==='attributes'),'<hr>',
+      railBtn('adjust','Adjust',ic('crop',20),tab==='adjust'),railBtn('template','Template',ic('panels-top-left',20),tab==='template'),'<hr>',
+      railBtn('versions','Versions',ic('git-graph',20),tab==='versions'),railBtn('rights','Rights',ic('lock-keyhole-open',20),tab==='rights'),
+      railBtn('access','Access',ic('users',20),tab==='access'),railBtn('activity','Activity',ic('history',20),tab==='activity',0,1)].join('')}</nav>`;
+    html = `<header class="hd">
+      <button type="button" class="ib" aria-label="Back to library">${ic('chevron-left',18)}</button>
+      <div class="name"><b>${FN}</b><span>JPG · 4000 × 5000 · 6.2 MB · Version 3 · Editing</span></div>
+      <button type="button" class="sd-button hide-s" data-scale="Button" data-tier="secondary">${ic('download')}Download</button>
+      ${more}<button type="button" class="sd-button" data-scale="Button" data-tier="primary" disabled>Save</button></header>
+      <div class="body"><div class="side">${rail}<section class="panel" aria-label="${names[tab] || tab}">${panel}</section></div>${art}</div>`;
+  }
+  app.innerHTML = html + menuHTML() + dialogHTML();
+  syncBar();
+}
+
+function menuHTML() {
+  if (!S.menu) return '';
+  const del = isAdmin();
+  return `<div class="menu" role="menu" data-scale="DropdownMenu" style="top:52px;right:${S.surface === 'lightbox' ? '56px' : '84px'}">
+    <button type="button" role="menuitem" data-act="dlg" data-d="version">${ic('upload')}Upload new version</button>
+    <button type="button" role="menuitem" data-act="dlg" data-d="archive">${ic('archive')}Archive</button><hr>
+    <button type="button" role="menuitem" class="danger" data-act="dlg" data-d="delete" ${del ? '' : 'disabled'}>${ic('trash-2')}<span>Delete${del ? '' : '<small>Only DAM admins can delete</small>'}</span></button></div>`;
+}
+
+function uses(kind) {
+  const u = S.tenant === 'unity';
+  const L = {
+    delete: [u && ['workflow','<b>3 open workflows</b> lose this asset: In-store POS rollout, Social cutdowns, Store comms'],['globe','<b>2 public links</b> stop working, including Product page 4x5'],['share-2','<b>214 external shares</b> no longer show it'],['layout-template','<b>2 InDesign layouts</b> lose their link'],['bookmark','It leaves <b>38 collections</b> and <b>1 Set</b>']],
+    archive: [['globe','<b>2 public links</b> stop working until it’s restored'],['share-2','<b>214 external shares</b> stop showing it'],u && ['workflow','<b>3 open workflows</b> keep it attached, marked Archived'],['layout-template','<b>2 InDesign layouts</b> keep their link, flagged as archived']],
+    version: [['globe','<b>2 public links</b> switch to the new version automatically'],u && ['workflow','<b>3 open workflows</b> keep v3 and show that v4 is available'],['layout-template','<b>2 InDesign layouts</b> keep v3 until a designer relinks them'],['lock-keyhole-open', isAdmin() ? '<b>Rights carry over from the asset.</b> You can edit them as a rights manager; the change is logged as a rights edit' : '<b>Rights stay as they are</b>: UK and Ireland, expires 28 Feb 2027. Only a rights manager can change them']]
+  };
+  return L[kind].filter(Boolean).map(([i, t]) => `<li>${ic(i, 14)}<span>${t}</span></li>`).join('');
+}
+function dialogHTML() {
+  if (!S.dlg) return '';
+  const D = {
+    delete: { t: `Delete ${FN}?`, p: 'This asset is in use. Deleting it removes all 3 versions and ends every use below. This can’t be undone.',
+      extra: `<label for="typed">Type DELETE to confirm<input id="typed" type="text" autocomplete="off" value="${esc(S.typed)}"></label>`,
+      btn: `<button type="button" class="sd-button" data-scale="Button" data-tier="destructive" data-act="confirm" ${S.typed === 'DELETE' ? '' : 'disabled'}>Delete asset</button>` },
+    archive: { t: 'Archive this asset?', p: 'It stays in the DAM and can be restored. While it’s archived:', extra: '',
+      btn: '<button type="button" class="sd-button" data-scale="Button" data-tier="secondary" data-act="confirm">Archive asset</button>' },
+    version: { t: 'Upload a new version?', p: 'This asset is live in several places. Here is what a new version changes.', extra: '',
+      btn: `<button type="button" class="sd-button" data-scale="Button" data-tier="primary" data-act="confirm">${ic('upload')}Choose file</button>` }
+  }[S.dlg];
+  return `<div class="scrim" data-act="close-dlg"><div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t" data-scale="AlertDialog" data-act="stay">
+    <h2 id="dlg-t">${D.t}</h2><p>${D.p}</p><ul>${uses(S.dlg)}</ul>${D.extra}
+    <div class="acts"><button type="button" class="sd-button" data-scale="Button" data-tier="secondary" data-act="close-dlg">Cancel</button>${D.btn}</div></div></div>`;
+}
+
+function toast(msg) {
+  clearTimeout(toastTimer);
+  const old = app.querySelector('.toast'); if (old) old.remove();
+  const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.dataset.scale = 'Toast';
+  t.innerHTML = ic('info') + '<span></span>'; t.querySelector('span:last-child').textContent = 'Prototype: ' + msg; app.appendChild(t);
+  toastTimer = setTimeout(() => t.remove(), 2600);
+}
+
+app.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-act]'); if (!el) { if (S.menu) { S.menu = null; render(); } return; }
+  const a = el.dataset.act;
+  if (a === 'stay') return;
+  if (a !== 'menu' && a !== 'dlg') S.menu = null;
+  if (a === 'toast') { ev.preventDefault(); toast(el.dataset.msg); render(); return; }
+  if (a === 'chip') { const x = el.dataset.a; S.chips.has(x) ? S.chips.delete(x) : S.chips.add(x); }
+  else if (a === 'showall') { S.chips = new Set(AREAS.map(([x]) => x).filter(allowed)); S.find = ''; }
+  else if (a === 'roll') S.roll = !S.roll;
+  else if (a === 'tab') { if (S.surface === 'lightbox') S.lbTab = el.dataset.t; else S.edTab = el.dataset.t; }
+  else if (a === 'group') { const g = el.dataset.g; S.open.has(g) ? S.open.delete(g) : S.open.add(g); }
+  else if (a === 'scope') { S.scope = el.dataset.obj; S.lbTab = 'activity'; }
+  else if (a === 'unscope') S.scope = null;
+  else if (a === 'retry') { S.state = 'loading'; render(); setTimeout(() => { S.state = 'populated'; render(); }, 700); return; }
+  else if (a === 'menu') S.menu = !S.menu;
+  else if (a === 'dlg') { S.menu = null; S.dlg = el.dataset.d; S.typed = ''; render(); const f = app.querySelector('#typed') || app.querySelector('.dlg button'); f && f.focus(); return; }
+  else if (a === 'close-dlg') { if (ev.target !== el) return; S.dlg = null; }
+  else if (a === 'confirm') { const d = S.dlg; S.dlg = null; render(); toast(d === 'delete' ? 'the asset would be deleted here' : d === 'archive' ? 'the asset would be archived here' : 'the file picker opens here'); return; }
+  render();
+});
+app.addEventListener('input', ev => {
+  if (ev.target.id === 'find') { S.find = ev.target.value; document.getElementById('list').innerHTML = listHTML(); }
+  if (ev.target.id === 'ufind') { S.ufind = ev.target.value; document.getElementById('ulist').innerHTML = usageListHTML(); }
+  if (ev.target.id === 'typed') { S.typed = ev.target.value; const b = app.querySelector('[data-act=confirm]'); if (b) b.disabled = S.typed !== 'DELETE'; }
+});
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape' && (S.dlg || S.menu)) { S.dlg = null; S.menu = null; render(); }
+});
+
+function seg(id, opts, cur, fn) {
+  const box = document.getElementById(id);
+  box.innerHTML = opts.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${v === cur}">${l}</button>`).join('');
+  box.onclick = e => { const b = e.target.closest('button'); if (b) fn(b.dataset.v); };
+}
+function syncBar() {
+  seg('opt-surface', [['lightbox','Lightbox'],['edit','Edit mode']], S.surface, v => setSurface(v));
+  seg('opt-viewer', [['admin','DAM admin'],['editor','Editor']], S.viewer, v => { S.viewer = v; S.chips = new Set([...S.chips].filter(allowed)); if (v === 'admin' && S.surface === 'edit') S.chips.add('access'); S.dlg = null; render(); });
+  seg('opt-tenant', [['unity','Unity + DAM'],['damonly','DAM only']], S.tenant, v => { S.tenant = v; S.scope = null; resetOpen(); render(); });
+  const sel = document.getElementById('opt-state');
+  if (!sel.options.length) { sel.innerHTML = STATES.map(([v, l]) => `<option value="${v}">${l}</option>`).join(''); sel.onchange = () => { S.state = sel.value; S.scope = null; render(); }; }
+  sel.value = S.state;
+}
+
+render();
+}
+</script>
+</body>
+</html>
