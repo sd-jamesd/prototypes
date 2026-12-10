@@ -372,29 +372,33 @@ button.token-chip[data-kind="command"]:hover{background:var(--surface-muted)}
 .token-chip .remove{display:inline-grid;place-items:center;width:var(--space-4);height:var(--space-4);margin-left:var(--local-focus);border-radius:var(--radius-1);color:inherit;opacity:.7}
 .token-chip .remove:hover{opacity:1;background:var(--surface-muted)}
 .token-chip .remove .ic{width:var(--space-3);height:var(--space-3)}
-.plus-menu{position:absolute;left:var(--space-2);bottom:calc(100% + var(--space-2));z-index:31;min-width:calc(var(--local-card-w) * .78);max-width:calc(100% - var(--space-4));padding:var(--space-1);background:var(--surface-raised);border-radius:var(--radius-2);box-shadow:var(--shadow-4);display:flex;flex-direction:column}
-.plus-menu .item{display:flex;align-items:center;gap:var(--space-2);min-height:var(--space-6);padding:var(--space-1) var(--space-2);border-radius:var(--radius-2);text-align:left;font-size:var(--font-size-2);color:var(--text-default)}
-.plus-menu .item:hover,.plus-menu .item:focus-visible{background:var(--surface-emphasis)}
-.plus-menu .item:focus-visible{outline-offset:calc(var(--local-focus) * -1)}
-.plus-menu .lead{display:inline-grid;place-items:center;width:var(--space-4);color:var(--text-muted)}
-.plus-menu .label{flex:1;min-width:0;display:flex;flex-direction:column}
-.plus-menu .desc{font-size:var(--font-size-1);line-height:var(--line-height-1);color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.plus-menu .trail{color:var(--primary-text);display:inline-grid;place-items:center;min-width:var(--space-4)}
-.plus-menu .trail.kbd{color:var(--text-default)}
-.plus-menu .separator{height:var(--local-hairline);background:var(--border-subtle);margin:var(--space-1) calc(var(--space-1) * -1)}
-.plus-button[aria-expanded="true"]{background:var(--surface-emphasis);color:var(--text-default)}
 .composer-wrap{container-type:inline-size;container-name:composer}
 
 /* ================= Local: routing tip (teaches # and @) ================= */
 .handoff{display:flex;align-items:center;gap:var(--space-2);font-size:var(--font-size-1);line-height:var(--line-height-1);color:var(--text-muted)}
 .handoff b{color:var(--text-default);font-weight:var(--font-weight-semibold)}
 .history-row{position:relative}
-.history-row .history-item{padding-right:calc(var(--space-6) + var(--space-2))}
-.pin-toggle{position:absolute;top:var(--space-2);right:var(--space-2);opacity:0;transition:opacity var(--duration-fast) var(--ease-out)}
-.history-list.roomy .pin-toggle{top:var(--space-3)}
-.history-row:hover .pin-toggle,.pin-toggle:focus-visible,.pin-toggle[aria-pressed="true"]{opacity:1}
-.pin-toggle[aria-pressed="true"]{color:var(--primary-text)}
-.pin-toggle[aria-pressed="true"] .ic{fill:currentColor}
+.history-row .history-item{padding-right:calc(var(--space-6) + var(--space-1))}
+.row-more{position:absolute;top:50%;right:var(--space-1);transform:translateY(-50%);opacity:0;color:var(--text-muted);transition:opacity var(--duration-fast) var(--ease-out)}
+.history-row:hover .row-more,.row-more:focus-visible,.row-more[aria-expanded="true"],.history-row:has(.history-item[aria-current="true"]) .row-more{opacity:1}
+.row-more:hover,.row-more[aria-expanded="true"]{background:var(--surface-muted);color:var(--text-default)}
+.history-row.is-renaming{padding:var(--local-focus) 0}
+.rename-input{height:calc(var(--space-6) - var(--space-1))}
+.row-menu{position:fixed;z-index:70;min-width:calc(var(--local-card-w) * .5);padding:var(--space-1);background:var(--surface-raised);border-radius:var(--radius-2);box-shadow:var(--shadow-4);display:flex;flex-direction:column}
+.row-menu .item{display:flex;align-items:center;gap:var(--space-2);height:var(--space-6);padding:0 var(--space-2);border-radius:var(--radius-2);text-align:left;font-size:var(--font-size-2);color:var(--text-default)}
+.row-menu .item .ic{color:var(--text-muted)}
+.row-menu .item:hover,.row-menu .item:focus-visible{background:var(--surface-emphasis)}
+.row-menu .item:focus-visible{outline-offset:calc(var(--local-focus) * -1)}
+.row-menu .item[data-tone="destructive"]{color:var(--error-11)}
+.row-menu .item[data-tone="destructive"] .ic{color:var(--error-11)}
+
+
+
+
+
+
+
+
 .history-list .group .ic{width:var(--space-3);height:var(--space-3);vertical-align:calc(var(--local-focus) * -1);margin-right:var(--space-1)}
 .routing-tip{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap;padding:var(--space-2) var(--space-2) var(--space-2) var(--space-3);border-radius:var(--radius-card);background:var(--local-ai-tint),var(--surface-raised);border:var(--local-hairline) solid var(--border-default);font-size:var(--font-size-1);line-height:var(--line-height-1);color:var(--text-muted)}
 .routing-tip .text{flex:1;min-width:0}
@@ -462,15 +466,15 @@ button.token-chip[data-kind="command"]:hover{background:var(--surface-muted)}
 .history-list{flex:1;overflow:auto;min-height:0}
 .history-list .group{font-size:var(--font-size-0);line-height:var(--line-height-0);font-weight:var(--font-weight-semibold);letter-spacing:.04em;text-transform:uppercase;color:var(--text-muted);padding:var(--space-3) var(--space-2) var(--space-1)}
 .history-list .group:first-child{padding-top:var(--space-1)}
-.history-item{width:100%;text-align:left;display:flex;flex-direction:column;gap:var(--space-1);padding:var(--space-2);border-radius:var(--radius-control)}
+.history-item{width:100%;text-align:left;display:flex;align-items:center;height:var(--space-6);padding:0 var(--space-2);border-radius:var(--radius-control)}
 .history-item:hover{background:var(--surface-emphasis)}
 .history-item[aria-current="true"]{background:var(--primary-subtle)}
-.history-item .title{display:flex;align-items:center;gap:var(--space-1);font-size:var(--font-size-1);line-height:var(--line-height-1);font-weight:var(--font-weight-medium);color:var(--text-default);min-width:0}
+.history-item .title{display:flex;align-items:center;gap:var(--space-1);font-size:var(--font-size-2);line-height:var(--line-height-2);color:var(--text-default);min-width:0}
 .history-item .title span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .history-item .title .ic{width:var(--space-3);height:var(--space-3);color:var(--text-muted)}
-.history-item .sub{display:flex;align-items:center;gap:var(--space-2);font-size:var(--font-size-0);color:var(--text-muted);min-width:0}
-.history-item .sub .sd-badge{min-width:0;flex:0 1 auto}
-.history-item .sub > span:last-child{white-space:nowrap;flex:none}
+
+
+
 .history-list .empty{padding:var(--space-4) var(--space-2);font-size:var(--font-size-1);color:var(--text-muted)}
 
 .history{width:var(--local-history-w);flex:none;border-right:var(--local-hairline) solid var(--border-default);background:var(--surface-subtle);display:flex;flex-direction:column;min-height:0;padding:var(--space-3) var(--space-2) var(--space-2)}
@@ -501,17 +505,17 @@ button.token-chip[data-kind="command"]:hover{background:var(--surface-muted)}
 .history-view .history-search{margin:0}
 .history-view .history-search,.history-view .history-search:focus-within{background:var(--surface-raised)}
 .history-foot{margin:0;padding:var(--space-3) var(--space-1);border-top:var(--local-hairline) solid var(--border-subtle);font-size:var(--font-size-1);line-height:var(--line-height-1);color:var(--text-muted)}
-.history-list.roomy .group{padding:var(--space-4) var(--space-2) var(--space-2)}
-.history-list.roomy .group:first-child{padding-top:var(--space-2)}
-.history-list.roomy .history-item{padding:var(--space-3);gap:var(--space-1);border-radius:var(--radius-card)}
-.history-list.roomy .history-item + .history-item{margin-top:var(--local-focus)}
-.history-list.roomy .history-item .title{font-size:var(--font-size-2);line-height:var(--line-height-2)}
-.history-list.roomy .history-item .title .ic{width:var(--space-4);height:var(--space-4)}
-.history-list.roomy .history-item .preview{display:block;font-size:var(--font-size-1);line-height:var(--line-height-1);color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.history-list.roomy .history-item .sub{margin-top:var(--space-1)}
-.history-item .preview{display:none}
-.history-list.roomy .history-item:hover{background:var(--surface-raised);box-shadow:inset 0 0 0 var(--local-hairline) var(--border-default)}
-.history-list.roomy .history-item[aria-current="true"]{background:var(--primary-subtle);box-shadow:none}
+.history-list .group{padding:var(--space-4) var(--space-2) var(--space-1)}
+.history-list .group:first-child{padding-top:var(--space-1)}
+
+
+
+
+
+
+
+
+
 .panel-body{flex:1;min-height:0;display:flex}
 .panel-rail{width:var(--local-panel-rail-w);flex:none;display:none;flex-direction:column;min-height:0;padding:var(--space-3) var(--space-2) var(--space-2);border-right:var(--local-hairline) solid var(--border-default);background:var(--surface-subtle)}
 .assistant-panel[data-mode="full"]{position:absolute;inset:0;width:auto;z-index:25;border-left:0}
@@ -532,7 +536,10 @@ button.token-chip[data-kind="command"]:hover{background:var(--surface-muted)}
 .empty-state .suggestion-chips{align-self:center}
 .chat.full .thread{padding:var(--space-5) var(--space-4)}
 .chat.full .thread-inner,.chat.full .composer-wrap{max-width:var(--local-reading-max);width:100%;margin-inline:auto}
-.message-actions{display:flex;gap:var(--space-1);flex-wrap:wrap;opacity:.75;transition:opacity var(--duration-fast) var(--ease-out)}
+.message-actions{display:flex;align-items:center;gap:var(--space-1);flex-wrap:wrap;opacity:0;transition:opacity var(--duration-fast) var(--ease-out)}
+.chat-message:hover .message-actions,.message-actions:focus-within,.chat-message.is-last .message-actions{opacity:1}
+.chat-message[data-sender="user"] .message-actions{justify-content:flex-end}
+.msg-time{font-size:var(--font-size-1);line-height:var(--line-height-1);color:var(--text-muted);padding:0 var(--space-2);white-space:nowrap}
 .chat-message:hover .message-actions,.message-actions:focus-within{opacity:1}
 .choice-row{display:flex;gap:var(--space-2);flex-wrap:wrap;align-items:center}
 .next-steps{display:flex;flex-direction:column;gap:var(--space-2);align-items:flex-start}
@@ -554,7 +561,14 @@ button.token-chip[data-kind="command"]:hover{background:var(--surface-muted)}
 
 /* ---- LocalComposer + LocalCommandMenu ---- */
 .composer-wrap{padding:var(--space-2) var(--space-3) var(--space-3);display:flex;flex-direction:column;gap:var(--space-2)}
-.composer-wrap .disclaimer{margin:0;text-align:center;font-size:var(--font-size-0);line-height:var(--line-height-0);color:var(--text-muted)}
+.composer-foot{display:flex;align-items:center;gap:var(--space-3);min-height:var(--space-5);padding:0 var(--space-1)}
+.composer-foot .disclaimer{flex:1;min-width:0;margin:0;text-align:right;font-size:var(--font-size-0);line-height:var(--line-height-0);color:var(--text-muted)}
+.composer-foot .ctx-slot:empty + .disclaimer{text-align:center}
+.ctx-foot{display:inline-flex;align-items:center;gap:var(--space-1);height:var(--space-5);padding:0 var(--space-1);margin-left:calc(var(--space-1) * -1);border-radius:var(--radius-control);font-size:var(--font-size-0);line-height:var(--line-height-0);font-weight:var(--font-weight-medium);color:var(--text-muted);white-space:nowrap}
+.ctx-foot .ic{width:var(--space-3);height:var(--space-3)}
+button.ctx-foot:hover{background:var(--surface-emphasis);color:var(--text-default)}
+.ctx-foot[aria-pressed="false"]{color:var(--text-subtle)}
+.ctx-foot[data-locked="true"]{cursor:default}
 .composer-shell{position:relative}
 .composer-shell::before{content:"";position:absolute;inset:calc(var(--local-glow-spread) * -1) calc(var(--space-2) * -.75) calc(var(--space-3) * -1);border-radius:calc(var(--radius-5) * 2);background:var(--local-ai-glow);filter:blur(var(--local-glow-blur));opacity:var(--local-ai-glow-opacity);pointer-events:none;transition:opacity var(--duration-base) var(--ease-out)}
 .composer-shell:focus-within::before{opacity:calc(var(--local-ai-glow-opacity) * 1.5)}
@@ -831,6 +845,7 @@ button.token-chip[data-kind="command"]:hover{background:var(--surface-muted)}
   <div class="head"><h2 id="dr-title">Open questions</h2><button type="button" class="icon-button" data-scale="IconButton" data-tier="ghost" data-size="2" id="drawer-close" aria-label="Close open questions" data-ic="x"></button></div>
   <div class="body" id="drawer-body"></div>
 </aside>
+<div class="row-menu" data-scale="DropdownMenu" data-size="2" role="menu" id="row-menu" aria-label="Chat actions" hidden></div>
 <div class="toast" data-scale="Toast" data-variant="soft" id="toast" role="status" aria-live="polite" hidden></div>
 <div class="sr-only" id="live" aria-live="polite"></div>
 
@@ -875,6 +890,9 @@ var ICON={
   bulb:'<path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V18h6v-1.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/>',
   paperclip:'<path d="m21.4 11.1-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/>',
   pin:'<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
+  more:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+  edit:'<path d="M12 20h9"/><path d="M16.4 3.6a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  trash:'<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>',
   lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   back:'<path d="m15 18-6-6 6-6"/>',
   history:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>',
@@ -908,6 +926,7 @@ function statusBadge(status,label){return '<span class="badge" data-scale="Statu
 function callout(status,html,size){return '<div class="sd-callout" data-scale="Callout" data-status="'+status+'" data-variant="soft" data-size="'+(size||'2')+'" role="status">'+ic(status==='success'?'check':'info')+'<div>'+html+'</div></div>'}
 
 /* ================= Catalogue: agents (@), sources (#), commands (/) ================= */
+var FLAGS={commands:false,nextSteps:false};
 var AGENTS=[
   {id:'auto',name:'Spark',desc:'Routes each question to the right agent or source'},
   {id:'briefing',name:'Briefing Agent',desc:'Builds briefs on the brief form'},
@@ -996,6 +1015,12 @@ function initials(n){return n.replace(/'/g,'').split(/\s+/).map(function(p){retu
 var PROJ="Nike Spring '27 Toddler";
 
 var QUESTIONS=[
+  {h:'Chatbot catchup (10 Dec)'},
+  {q:'Does the disclaimer default live in the front end or AI Manager label config?',o:'Mark',b:'Footer line',a:'AI can make mistakes.'},
+  {q:'Welcome line: one now. Who writes the later set of 10 to 15?',o:'James',b:'Spark section empty state',a:'One line.'},
+  {q:'Where are starter prompts configured, per instance and per surface?',o:'Mark',b:'In-context empty state',a:'Examples in the front end.'},
+  {q:'Edit, Re-ask and Copy on messages: v1 or later? Tom\'s priority is hover time only.',o:'Tom, Mark',b:'Message actions',a:'All shown in the prototype.'},
+  {q:'Rename needs an alias column; delete is a soft delete with Undo, no confirm dialog.',o:'Mark',b:'History row menu',a:'Built that way in the prototype.'},
   {h:'Spark rebrand (8 Dec)'},
   {q:'Spark buttons: brand pill with a teal outline, or Scale Button tiers with radius-control?',o:'James, design system',b:'Ask Spark, Run Briefing Agent',a:'Prototype uses the brand pill. The dev build already ships a pill for Ask AI.'},
   {q:'Mark animations run 1.6s, past the 250ms motion cap. Exempt as icon animations?',o:'James, design system',b:'Spark is thinking, agent working',a:'Prototype treats them as icon loops. Layout motion still follows the cap.'},
@@ -1069,7 +1094,13 @@ function pushAgent(key,m){m.id=m.id||nid();m.role='agent';m.time=m.time||clock()
 function pushSys(key,html,icon){var m={id:nid(),role:'sys',html:html,icon:icon||'info'};S.T[key].msgs.push(m);return m}
 function findMsg(id){for(var k in S.T){var ms=S.T[k].msgs;for(var i=0;i<ms.length;i++)if(ms[i].id===id)return {m:ms[i],key:k}}return null}
 function lastUser(key){var ms=S.T[key].msgs;for(var i=ms.length-1;i>=0;i--)if(ms[i].role==='user')return ms[i];return null}
-function respond(key,fn,label){var th=S.T[key];th.typing=label||true;renderAll();setTimeout(function(){th.typing=false;fn();renderAll()},700)}
+function respond(key,fn,label){
+  var th=S.T[key],steps=Array.isArray(label)?label:[label||'Spark is thinking…'],i=0;
+  th.typing=steps[0];renderAll();
+  var iv=setInterval(function(){if(i<steps.length-1){i++;th.typing=steps[i];renderAll()}},STEP_MS);
+  setTimeout(function(){clearInterval(iv);th.typing=false;fn();renderAll()},STEP_MS*steps.length);
+}
+var STEP_MS=600;
 function announce(m){var l=$('#live');if(!l)return;var tx=(m.html||'').replace(/\[\[p\d+\]\]/g,'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();l.textContent=(m.agent||'AI')+': '+tx}
 
 /* ================= Field writes ================= */
@@ -1238,7 +1269,15 @@ function deriveTitle(th,u){
 }
 function runEngine(key,u,surface){
   var th=S.T[key];
-  var aid=u.agentTok||th.agent,label=u.command||u.sources.length||aid==='auto'?'Spark is thinking…':agentById(aid).name+' is working…';
+  var aid=u.agentTok||th.agent,label;
+  if(u.command)label=['Spark is thinking…','Pulling it together…'];
+  else if(u.sources.length)label=['Spark is thinking…','Looking in #'+sourceById(u.sources[0]).name+'…','Pulling it together…'];
+  else if(th.kind==='brief'&&aid==='briefing')label=['Briefing Agent is reading your message…','Briefing Agent is working…'];
+  else if(aid!=='auto')label=[agentById(aid).name+' is working…',agentById(aid).name+' is pulling it together…'];
+  else {var r=route((u.text||'').toLowerCase());
+    if(r&&r.kind==='agent')label=['Spark is thinking…','Handing over to '+agentById(r.id).name+'…',agentById(r.id).name+' is working…'];
+    else if(r)label=['Spark is thinking…','Looking in #'+sourceById(r.id).name+'…','Pulling it together…'];
+    else label=['Spark is thinking…','Pulling it together…'];}
   respond(key,function(){
     if(u.command)commandEngine(key,u,surface);
     else if(th.kind==='brief'&&!u.sources.length){if(th.agent!=='briefing')otherAgentInBrief(th.agent);else briefEngine(u.text,u)}
@@ -1264,22 +1303,20 @@ function chatShell(id){
       '<label class="sr-only" for="'+id+'-in">Message</label>'+
       '<textarea class="input" id="'+id+'-in" rows="1" aria-haspopup="listbox" aria-expanded="false" aria-controls="'+id+'-lb" aria-autocomplete="list" aria-describedby="'+id+'-disc"></textarea>'+
       '<div class="tools">'+
-        '<button type="button" class="icon-button plus-button" data-scale="IconButton" data-tier="ghost" data-size="2" id="'+id+'-plus" aria-label="Add" title="Attach, commands, page context" aria-haspopup="menu" aria-expanded="false" aria-controls="'+id+'-plusmenu">'+ic('plus')+'</button>'+
-        '<div class="plus-menu" data-scale="DropdownMenu" data-size="2" role="menu" id="'+id+'-plusmenu" aria-label="Add" hidden></div>'+
         '<span class="spacer"></span>'+
         '<button type="button" class="agent-picker" data-scale="LocalAgentPicker" id="'+id+'-agent" aria-haspopup="listbox" aria-expanded="false"></button>'+
         '<button type="button" class="icon-button send-button" data-scale="IconButton" data-tier="primary" data-size="2" id="'+id+'-send" aria-label="Send">'+ic('arrowup')+'</button>'+
       '</div>'+
     '</div>'+
     '</div>'+
-    '<p class="disclaimer" id="'+id+'-disc" hidden>Spark can make mistakes. Check answers against the cited sources.</p>'+
+    '<div class="composer-foot" data-scale="LocalComposerFoot"><span class="ctx-slot" id="'+id+'-ctx"></span><p class="disclaimer" id="'+id+'-disc">AI can make mistakes.</p></div>'+
   '</div>'+
   '<div class="continue" id="'+id+'-cont" hidden></div>';
 }
 function makeChat(id,mount,mode){
   mount.innerHTML=chatShell(id);
   var c={id:id,mode:mode,key:null,lastKey:null,root:mount,thread:$('#'+id+'-thread'),inner:$('#'+id+'-inner'),
-    input:$('#'+id+'-in'),menu:$('#'+id+'-menu'),box:$('#'+id+'-box'),chips:$('#'+id+'-chips'),cmdBtn:$('#'+id+'-plus'),plus:$('#'+id+'-plus'),plusMenu:$('#'+id+'-plusmenu'),agentBtn:$('#'+id+'-agent'),
+    input:$('#'+id+'-in'),menu:$('#'+id+'-menu'),box:$('#'+id+'-box'),chips:$('#'+id+'-chips'),ctx:$('#'+id+'-ctx'),agentBtn:$('#'+id+'-agent'),
     send:$('#'+id+'-send'),disc:$('#'+id+'-disc'),wrap:$('#'+id+'-wrap'),cont:$('#'+id+'-cont'),
     m:null,lastCount:-1};
   CHATS[id]=c;
@@ -1288,8 +1325,6 @@ function makeChat(id,mount,mode){
   c.input.addEventListener('blur',function(){setTimeout(function(){if(document.activeElement!==c.input)closeMenu(c)},150)});
   c.menu.addEventListener('mousedown',function(e){e.preventDefault()});
   c.send.addEventListener('click',function(){sendFrom(c)});
-  c.plus.addEventListener('click',function(){togglePlus(c)});
-  c.plusMenu.addEventListener('keydown',function(e){plusKey(c,e)});
   c.agentBtn.addEventListener('click',function(){toggleMenu(c,'agent')});
   c.root.addEventListener('click',function(e){onChatClick(c,e)});
   return c;
@@ -1305,8 +1340,8 @@ function itemsFor(c,mode,q){
   q=(q||'').toLowerCase();var surf=surfaceOf(c),th=th_(c),items;
   function agentItems(withAuto,group){return AGENTS.filter(function(a){return withAuto?true:a.id!=='auto'}).map(function(a){
       var cur=mode==='agent'&&!th.source&&a.id===th.agent,hint=cur?ic('check'):(a.id==='briefing'&&surf==='brief'?'Assigned to this form':'');
-      return {kind:'agent',id:a.id,label:a.name,desc:a.id==='auto'?'Any source. Hands off to an agent when one fits':a.desc,hint:hint,tile:agentTile(a.id),group:a.id==='auto'?null:group}})}
-  function sourceItems(group){return KSOURCES.map(function(s){var cur=mode==='agent'&&th.source===s.id;return {kind:'source',id:s.id,label:s.name,desc:s.desc,hint:cur?ic('check'):esc(s.meta),tile:tile('source','<span class="glyph">#</span>'),group:group}})}
+      return {kind:'agent',id:a.id,label:a.name,desc:a.id==='auto'?'Any source. Hands off to an agent when one fits':'',hint:hint,tile:agentTile(a.id),group:a.id==='auto'?null:group}})}
+  function sourceItems(group){return KSOURCES.map(function(s){var cur=mode==='agent'&&th.source===s.id;return {kind:'source',id:s.id,label:s.name,desc:'',hint:'<span class="meta">'+esc(s.meta)+'</span>'+(cur?ic('check'):''),tile:tile('source','<span class="glyph">#</span>'),group:group}})}
   if(mode==='agent'){
     var all=agentItems(true,'Agents');items=[all[0]].concat(sourceItems('Spark, from one source'),all.slice(1));
   } else if(mode==='@'){
@@ -1332,13 +1367,13 @@ function renderMenu(c){
   var h='';
   if(m.mode==='agent')h+='<div class="menu-title">Who answers</div>';
   else if(m.reask)h+='<div class="menu-title">Ask again using</div>';
-  else h+='<div class="menu-tabs" data-scale="Tabs" data-story="Ghost" role="tablist" aria-label="Insert">'+[['@','Agents'],['#','Sources'],['/','Commands']].map(function(t){return '<button type="button" class="menu-tab" role="tab" data-menu-tab="'+t[0]+'" aria-selected="'+(m.mode===t[0])+'"><span class="glyph">'+t[0]+'</span>'+t[1]+'</button>'}).join('')+'</div>';
+  else h+='<div class="menu-tabs" data-scale="Tabs" data-story="Ghost" role="tablist" aria-label="Insert">'+[['@','Agents'],['#','Sources']].concat(FLAGS.commands?[['/','Commands']]:[]).map(function(t){return '<button type="button" class="menu-tab" role="tab" data-menu-tab="'+t[0]+'" aria-selected="'+(m.mode===t[0])+'"><span class="glyph">'+t[0]+'</span>'+t[1]+'</button>'}).join('')+'</div>';
   h+='<div class="menu-list" role="listbox" id="'+c.id+'-lb" aria-label="'+(m.mode==='agent'?'Who answers':MODE_KIND[m.mode]?{agent:'Agents',source:'Sources',command:'Commands'}[MODE_KIND[m.mode]]:'')+'">';
   if(!items.length)h+='<div class="menu-empty">'+(m.q?'Nothing matches "'+esc(m.q)+'".':'Nothing to show here yet.')+'</div>';
   var lastGroup=null;
   items.forEach(function(it,i){
     if(it.group&&it.group!==lastGroup){h+='<div class="group" role="presentation">'+esc(it.group)+'</div>'}lastGroup=it.group||null;
-    h+='<div class="option" role="option" id="'+c.id+'-opt-'+i+'" data-i="'+i+'" aria-selected="'+(i===m.i)+'">'+it.tile+'<span class="text"><span class="name">'+esc(it.label)+'</span><span class="desc">'+esc(it.desc)+'</span></span><span class="hint">'+(it.hint||'')+'</span></div>';
+    h+='<div class="option" role="option" id="'+c.id+'-opt-'+i+'" data-i="'+i+'" aria-selected="'+(i===m.i)+'">'+it.tile+'<span class="text"><span class="name">'+esc(it.label)+'</span>'+(it.desc?'<span class="desc">'+esc(it.desc)+'</span>':'')+'</span><span class="hint">'+(it.hint||'')+'</span></div>';
   });
   h+='</div><div class="menu-foot"><span><span class="kbd">↑</span><span class="kbd">↓</span> move</span><span><span class="kbd">Enter</span> choose</span><span><span class="kbd">Esc</span> close</span></div>';
   c.menu.innerHTML=h;c.menu.hidden=false;
@@ -1369,10 +1404,17 @@ function choose(c){
   if(reask){var lu=lastUser(c.key);if(lu){resend(c,lu,it);return}}
   applyToken(c,it.kind,it.id);
 }
+function announceSwitch(c,before){
+  var th=th_(c),after=th.source?'s:'+th.source:'a:'+th.agent;
+  if(before===after||!th.msgs.length)return;
+  if(th.source)pushSys(c.key,'Spark will answer from <b>#'+esc(sourceById(th.source).name)+'</b>','sparkle');
+  else if(th.agent==='auto')pushSys(c.key,'You\'re now talking to <b>Spark</b>','sparkle');
+  else pushSys(c.key,'You\'re now talking to <b>'+esc(agentById(th.agent).name)+'</b>','bot');
+}
 function applyToken(c,kind,id){
-  var th=th_(c);
-  if(kind==='agent'){th.agent=id;th.source=null;flashPicker(c)}
-  else if(kind==='source'){th.source=id;th.agent='auto';flashPicker(c)}
+  var th=th_(c),before=th.source?'s:'+th.source:'a:'+th.agent;
+  if(kind==='agent'){th.agent=id;th.source=null;flashPicker(c);announceSwitch(c,before)}
+  else if(kind==='source'){th.source=id;th.agent='auto';flashPicker(c);announceSwitch(c,before)}
   else if(kind==='command'){
     var cmd=cmdById(id);th.draft.command=id;
     if(cmd&&cmd.now&&!c.input.value.trim()){renderAll();sendFrom(c);return}
@@ -1398,7 +1440,7 @@ function onKey(c,e){
 }
 function onInput(c){
   var v=c.input.value;th_(c).draft.text=v;
-  var mm=v.match(/(^|\s)([@#\/])([^\s@#\/]{0,24})$/);
+  var mm=v.match(FLAGS.commands?/(^|\s)([@#\/])([^\s@#\/]{0,24})$/:/(^|\s)([@#])([^\s@#]{0,24})$/);
   if(mm){var trig=v.length-mm[3].length-1;if(c.m&&c.m.trig===trig&&c.m.mode===mm[2]){c.m.q=mm[3];c.m.i=0;renderMenu(c)}else openMenu(c,mm[2],{q:mm[3],trig:trig,keepFocus:true})}
   else if(c.m&&c.m.trig!=null)closeMenu(c);
   updateSend(c);
@@ -1425,22 +1467,22 @@ function metaHTML(m){
     var f=m.from[0];
     if(f.kind!=='agent')h+='<span aria-hidden="true">·</span><span>'+(f.kind==='command'?'ran':(m.via==='auto'?'answered from':'from'))+'</span>'+m.from.map(function(x){return tokenChip(x.kind,x.id,true)}).join('');
   }
-  return h+'<span class="time">'+esc(m.time||'')+'</span>';
+  return h;
 }
 function tipHTML(tip){
   var name=tokenName(tip.kind,tip.id),tok=tokenChip(tip.kind,tip.id,false);
   return '<div class="routing-tip" data-scale="LocalRoutingTip">'+ic('bulb','ic-ai')+'<span class="text">'+(tip.kind==='source'?'I picked '+tok+' for this. Next time, add it yourself with <b>#</b> to ask it directly.':'I handed this to '+tok+'. Next time, type <b>@</b> to go straight to it.')+'</span>'+button('tertiary','1','Try it',{'data-act':'use-token','data-tok-kind':tip.kind,'data-tok-id':tip.id})+'</div>';
 }
+function relTime(t){if(!t)return '';if(/^\d\d:\d\d$/.test(t)){return t===clock()?'Just now':'Today, '+t}return t}
 function msgHTML(m,isLast,ro){
   if(m.role==='user'){
     var toks='';
     if(m.command)toks+=tokenChip('command',m.command,false);
-    if(m.agentTok)toks+=tokenChip('agent',m.agentTok,false);
-    (m.sources||[]).forEach(function(s){toks+=tokenChip('source',s,false)});
-    return '<div class="chat-message" data-scale="ChatMessage" data-sender="user" data-mid="'+m.id+'"><div class="bubble">'+(toks?'<span class="tokens">'+toks+'</span>':'')+(m.text?'<span>'+esc(m.text)+'</span>':'')+'</div></div>';
+    /* who answers is a chat setting, shown on the reply and the switch line, not on your bubble */
+    return '<div class="chat-message" data-scale="ChatMessage" data-sender="user" data-mid="'+m.id+'"><div class="bubble">'+(toks?'<span class="tokens">'+toks+'</span>':'')+(m.text?'<span>'+esc(m.text)+'</span>':'')+'</div>'+(!ro&&m.text?'<div class="message-actions">'+button('ghost','1','Edit',{'data-act':'edit','data-mid':m.id},'compose')+button('ghost','1','Copy',{'data-act':'copy-user','data-mid':m.id},'copy')+'<span class="msg-time">'+esc(relTime(m.time))+'</span></div>':'')+'</div>';
   }
   if(m.role==='sys')return '<div class="chat-message" data-scale="ChatMessage" data-sender="system" data-mid="'+m.id+'">'+ic(m.icon)+'<span>'+m.html+'</span></div>';
-  var h='<div class="chat-message" data-scale="ChatMessage" data-sender="ai" data-mid="'+m.id+'">';
+  var h='<div class="chat-message'+(isLast?' is-last':'')+'" data-scale="ChatMessage" data-sender="ai" data-mid="'+m.id+'">';
   if(m.via==='auto'&&m.from&&m.from[0]&&m.from[0].kind==='agent')h+='<div class="handoff" data-scale="LocalHandoff">'+ic('sparkle','ic-ai')+'<span>Spark handed this to <b>'+esc(m.agent)+'</b></span></div>';
   h+='<div class="meta">'+metaHTML(m)+'</div>';
   h+='<div class="content">'+m.html.replace(/\[\[(p\d+)\]\]/g,function(_,p){return pillHTML(p)})+'</div>';
@@ -1481,13 +1523,15 @@ function msgHTML(m,isLast,ro){
   }
   if(m.choices&&!ro){h+='<div class="choice-row">'+m.choices.map(function(ch){return '<button type="button" class="token-chip" data-scale="LocalTokenChip" data-kind="'+ch.kind+'" data-act="pick-choice" data-ch-kind="'+ch.kind+'" data-ch-id="'+ch.id+'" data-reask="'+(ch.reask?1:0)+'"><span class="glyph">'+GLYPH[ch.kind]+'</span>'+esc(tokenName(ch.kind,ch.id))+'</button>'}).join('')+'</div>'}
   if(m.actions&&!ro){h+='<div class="choice-row">'+m.actions.map(function(a){return button('secondary','1',esc(a.label)+(a.icon?ic(a.icon):''),{'data-act':a.act})}).join('')+'</div>'}
-  if(m.next&&isLast&&!ro&&!S.submitted){h+='<div class="next-steps"><span class="label">Next</span>'+m.next.map(function(t){return button('secondary','1',esc(t),{'data-act':'suggest','data-text':t},null,'left')}).join('')+'</div>'}
+  if(FLAGS.nextSteps&&m.next&&isLast&&!ro&&!S.submitted){h+='<div class="next-steps"><span class="label">Next</span>'+m.next.map(function(t){return button('secondary','1',esc(t),{'data-act':'suggest','data-text':t},null,'left')}).join('')+'</div>'}
   if(!ro){
-    h+='<div class="message-actions">'+button('ghost','1','This is wrong',{'data-act':'wrong','data-mid':m.id,'data-wrong':'true','aria-expanded':m.wrongOpen?'true':'false'},'flag')+button('ghost','1','Re-ask',{'data-act':'reask','data-mid':m.id},'refresh')+button('ghost','1','Copy',{'data-act':'copy','data-mid':m.id},'copy')+'</div>';
+    h+='<div class="message-actions">'+'<span class="msg-time">'+esc(relTime(m.time))+'</span>'+button('ghost','1','This is wrong',{'data-act':'wrong','data-mid':m.id,'data-wrong':'true','aria-expanded':m.wrongOpen?'true':'false'},'flag')+button('ghost','1','Re-ask',{'data-act':'reask','data-mid':m.id},'refresh')+button('ghost','1','Copy',{'data-act':'copy','data-mid':m.id},'copy')+'</div>';
     if(m.wrongOpen)h+='<div class="choice-row" role="group" aria-label="What\'s wrong?"><span class="wrong-label">What\'s wrong?</span>'+button('secondary','1','Wrong source',{'data-act':'wrong-reason','data-reason':'source','data-mid':m.id})+button('secondary','1','Wrong value',{'data-act':'wrong-reason','data-reason':'value','data-mid':m.id})+button('secondary','1','Something missing',{'data-act':'wrong-reason','data-reason':'missing','data-mid':m.id})+'</div>';
   }
   return h+'</div>';
 }
+/* Welcome line: one for now, a rotating set later. Starters: configured per instance, per surface. */
+var WELCOME='Hi James, what do you want to get started on today?';
 var CHIPS={
   project:["What's overdue on this project?","Who's over-allocated in Design next week?","What did we run for Nike toddler last spring?"],
   general:['What are the logo clear-space rules?',"Who's over-allocated in Design next week?",'How do I add a field to a brief form?']
@@ -1499,12 +1543,12 @@ function emptyHTML(c){
   var surf=surfaceOf(c);
   if(surf==='general'){
     return '<div class="empty-state" data-scale="EmptyState" data-size="panel" data-story="Panel">'+
-      '<h2 class="spark-lockup">'+mark('spark',48,'ic-ai')+'<span class="wordmark">Spark</span></h2><p class="tagline">Ideas, ignited. <span>Work, accelerated.</span></p>'+
-      '<div class="actions">'+startersHTML(CHIPS.general,'spark')+
+      '<h2 class="spark-lockup">'+mark('spark',48,'ic-ai')+'<span class="wordmark">Spark</span></h2><p class="tagline">'+esc(WELCOME)+'</p>'+
+      '<div class="actions">'+
         '<div class="syntax-hint" data-scale="LocalSyntaxHint"><span>Type</span>'+
           '<button type="button" class="syntax-key" data-act="open-menu" data-mode="@"><span class="kbd">@</span>Agents</button>'+
           '<button type="button" class="syntax-key" data-act="open-menu" data-mode="#"><span class="kbd">#</span>Sources</button>'+
-          '<button type="button" class="syntax-key" data-act="open-menu" data-mode="/"><span class="kbd">/</span>Commands</button>'+
+          (FLAGS.commands?'<button type="button" class="syntax-key" data-act="open-menu" data-mode="/"><span class="kbd">/</span>Commands</button>':'')+
         '</div>'+
       '</div></div>';
   }
@@ -1513,40 +1557,15 @@ function emptyHTML(c){
   else {head='Ask about '+PROJ;body='Spark can see its tasks, briefs and assets.';chips=CHIPS.project;kind='spark'}
   return '<div class="starters" data-scale="LocalStarterPrompts"><div class="intro"><h2 class="heading" title="'+esc(head)+'">'+esc(head)+'</h2><p class="body">'+esc(body)+'</p></div>'+startersHTML(chips,kind)+'</div>';
 }
-function plusItems(c){
-  var th=th_(c),items=[{act:'attach',icon:ic('paperclip'),label:'Attach a file'},{act:'commands',icon:'<span class="glyph">/</span>',label:'Commands',hint:'/'}];
-  if(surfaceOf(c)==='project')items.push({sep:true},{act:'ctx',check:true,on:!th.ctxOff,icon:ic('list'),label:'Include the Tasks tab',desc:PROJ});
-  return items;
-}
-function renderPlus(c){
-  c.plusMenu.innerHTML=plusItems(c).map(function(it,i){
-    if(it.sep)return '<div class="separator" role="separator"></div>';
-    return '<button type="button" class="item" role="'+(it.check?'menuitemcheckbox':'menuitem')+'"'+(it.check?' aria-checked="'+it.on+'"':'')+' data-plus="'+it.act+'"'+(it.act==='commands'?' id="'+c.id+'-cmd"':'')+' tabindex="-1">'+
-      '<span class="lead">'+it.icon+'</span><span class="label">'+esc(it.label)+(it.desc?'<span class="desc">'+esc(it.desc)+'</span>':'')+'</span>'+
-      (it.check?'<span class="trail">'+(it.on?ic('check'):'')+'</span>':(it.hint?'<span class="trail kbd">'+it.hint+'</span>':''))+'</button>';
-  }).join('');
-  $$('[data-plus]',c.plusMenu).forEach(function(b){b.addEventListener('click',function(){plusChoose(c,b.getAttribute('data-plus'))})});
-}
-function openPlus(c){closeMenu(c);renderPlus(c);c.plusMenu.hidden=false;c.plus.setAttribute('aria-expanded','true');var f=$('[data-plus]',c.plusMenu);if(f)f.focus()}
-function closePlus(c,refocus){if(c.plusMenu.hidden)return;c.plusMenu.hidden=true;c.plus.setAttribute('aria-expanded','false');if(refocus)c.plus.focus()}
-function togglePlus(c){if(c.plusMenu.hidden)openPlus(c);else closePlus(c,true)}
-function plusKey(c,e){
-  var items=$$('[data-plus]',c.plusMenu),i=items.indexOf(document.activeElement);
-  if(e.key==='ArrowDown'){e.preventDefault();items[(i+1)%items.length].focus()}
-  else if(e.key==='ArrowUp'){e.preventDefault();items[(i-1+items.length)%items.length].focus()}
-  else if(e.key==='Home'){e.preventDefault();items[0].focus()}
-  else if(e.key==='End'){e.preventDefault();items[items.length-1].focus()}
-  else if(e.key==='Escape'||e.key==='Tab'){e.preventDefault();e.stopPropagation();closePlus(c,true)}
-}
-function plusChoose(c,act){
-  var th=th_(c);closePlus(c);
-  if(act==='attach'){toast('Attach a file to ask about it. Not wired in this prototype.');c.plus.focus()}
-  else if(act==='commands'){openMenu(c,'/')}
-  else if(act==='ctx'){th.ctxOff=!th.ctxOff;renderAll();c.input.focus();toast(th.ctxOff?'Next message won\'t include this page.':'Next message includes the Tasks tab.')}
+function ctxFootHTML(c){
+  var surf=surfaceOf(c),th=th_(c);
+  if(surf==='brief')return '<span class="ctx-foot" data-locked="true" title="Briefing Agent always reads this form">'+ic('file')+'Brief form</span>';
+  if(surf!=='project')return '';
+  var on=!th.ctxOff;
+  return '<button type="button" class="ctx-foot" data-scale="LocalContextToggle" data-act="ctx-toggle" aria-pressed="'+on+'" title="'+(on?'Spark can see the Tasks tab on '+esc(PROJ)+'. Click to leave it out.':'Not using this page. Click to include the Tasks tab.')+'" aria-label="'+(on?'Page context on: Tasks tab on '+esc(PROJ)+'. Turn off':'Page context off. Include the Tasks tab')+'">'+ic(on?'list':'plus')+(on?'Tasks':'Tasks not included')+'</button>';
 }
 function chipsHTML(c){
   var th=th_(c),surf=surfaceOf(c),h='';
-  if(surf==='project'&&th.ctxOff)h+='<span class="token-chip" data-scale="LocalTokenChip" data-kind="command" title="This message won\'t include the Tasks tab on '+esc(PROJ)+'">'+ic('list')+'Without page context<button type="button" class="remove" data-act="ctx-on" aria-label="Include the Tasks tab again">'+ic('x')+'</button></span>';
   if(th.draft.command)h+='<span class="token-chip" data-scale="LocalTokenChip" data-kind="command"><span class="glyph">/</span>'+esc(cmdById(th.draft.command).name)+'<button type="button" class="remove" data-act="remove-draft" data-kind="command" aria-label="Remove command">'+ic('x')+'</button></span>';
   return h;
 }
@@ -1560,7 +1579,7 @@ function renderChat(c){
   }
   if(!th.msgs.length&&!ro)html+=emptyHTML(c);
   th.msgs.forEach(function(m,i){html+=msgHTML(m,i===th.msgs.length-1,ro)});
-  if(th.typing){var tl=typeof th.typing==='string'?th.typing:'Spark is thinking…',isAg=/Agent is working/.test(tl);html+='<div class="chat-message" data-scale="ChatMessage" data-sender="ai" data-story="AI Typing" role="status"><div class="meta"><span class="typing-mark">'+(isAg?workingMark(20):thinkingMark(24))+'</span>'+esc(tl)+'</div></div>';}
+  if(th.typing){var tl=typeof th.typing==='string'?th.typing:'Spark is thinking…',isAg=/Agent is /.test(tl);html+='<div class="chat-message" data-scale="ChatMessage" data-sender="ai" data-story="AI Typing" role="status"><div class="meta"><span class="typing-mark">'+(isAg?workingMark(20):thinkingMark(24))+'</span>'+esc(tl)+'</div></div>';}
   c.inner.innerHTML=html;
   c.root.classList.toggle('is-empty',!th.msgs.length&&!ro);c.root.classList.toggle('is-contextual',surfaceOf(c)!=='general');
   c.wrap.hidden=ro;c.cont.hidden=!ro;
@@ -1568,7 +1587,7 @@ function renderChat(c){
     var lbl=th.bound==='brief:current'?'Continue on the brief':(th.bound==='project:nike'?'Continue in the project':'Go to '+th.where);
     c.cont.innerHTML=button('primary','2',esc(lbl)+ic('arrow'),{'data-act':'continue','data-key':c.key});
   }
-  c.disc.hidden=!th.disc;
+  c.ctx.innerHTML=ctxFootHTML(c);
   var chips=chipsHTML(c);c.chips.innerHTML=chips;c.chips.hidden=!chips;
   var a=agentById(th.agent),src=th.source?sourceById(th.source):null;
   c.agentBtn.setAttribute('data-kind',src?'source':(a.id==='auto'?'auto':'agent'));
@@ -1587,7 +1606,7 @@ function renderChat(c){
 function preview(t){var ms=t.msgs;if(!ms.length)return 'No messages yet';var m=ms[ms.length-1];var tx=m.role==='user'?m.text:(m.html||'').replace(/\[\[p\d+\]\]/g,'').replace(/<[^>]+>/g,' ');tx=tx.replace(/\s+/g,' ').trim();return (m.role==='user'?'You: ':'')+tx}
 function historyHTML(ctx,current,q,target){
   q=(q||'').trim().toLowerCase();
-  var keys=Object.keys(S.T).filter(function(k){return S.T[k].msgs.length||k===current});
+  var keys=Object.keys(S.T).filter(function(k){return !S.T[k].deleted&&(S.T[k].msgs.length||k===current)});
   keys=keys.filter(function(k){var t=S.T[k];return !q||(t.title+' '+t.where+' '+t.origin).toLowerCase().indexOf(q)>-1});
   var pinned=keys.filter(function(k){return S.T[k].pinned});keys=keys.filter(function(k){return !S.T[k].pinned});
   var groups=[[ic('pin')+'Pinned',pinned]];
@@ -1603,7 +1622,9 @@ function historyHTML(ctx,current,q,target){
     html+='<div class="group">'+g[0]+'</div>';
     g[1].forEach(function(k){
       var t=S.T[k],locked=t.bound&&t.bound!==ctx;
-      html+='<div class="history-row">'+'<button type="button" class="history-item" data-scale="LocalChatHistoryItem" data-act="pick-thread" data-target="'+target+'" data-thread="'+k+'" aria-current="'+(current===k?'true':'false')+'"'+(locked&&ctx?' aria-description="Opens read-only"':'')+'><span class="title"><span>'+esc(t.title)+'</span>'+(locked&&ctx?ic('lock'):'')+'</span><span class="preview">'+esc(preview(t))+'</span><span class="sub">'+(ctx&&t.bound===ctx?'':badge('gray',t.origin+(t.where?' · '+t.where:'')))+'<span>'+esc(t.time)+'</span></span></button>'+'<button type="button" class="icon-button pin-toggle" data-scale="IconButton" data-tier="ghost" data-size="1" data-act="pin-thread" data-thread="'+k+'" aria-pressed="'+(t.pinned?'true':'false')+'" aria-label="'+(t.pinned?'Unpin ':'Pin ')+esc(t.title)+'" title="'+(t.pinned?'Unpin':'Pin to top')+'">'+ic('pin')+'</button></div>';
+      if(S.renaming===k){html+='<div class="history-row is-renaming"><label class="sr-only" for="rn-'+k+'">Rename chat</label><input class="sd-text-field rename-input" data-scale="TextField" data-size="1" id="rn-'+k+'" data-thread="'+k+'" value="'+esc(t.title)+'"></div>';return}
+      html+='<div class="history-row"><button type="button" class="history-item" data-scale="LocalChatHistoryItem" data-act="pick-thread" data-target="'+target+'" data-thread="'+k+'" aria-current="'+(current===k?'true':'false')+'"'+(locked?' aria-description="Opens read-only. Belongs to '+esc(t.where)+'"':'')+' title="'+esc(t.title+(t.where?' · '+t.origin+' · '+t.where:''))+'"><span class="title"><span>'+esc(t.title)+'</span>'+(locked?ic('lock'):'')+'</span></button>'+
+        '<button type="button" class="icon-button row-more" data-scale="IconButton" data-tier="ghost" data-size="1" data-act="row-menu" data-thread="'+k+'" aria-haspopup="menu" aria-expanded="false" aria-label="More for '+esc(t.title)+'">'+ic('more')+'</button></div>';
     });
   });
   if(!html)html='<div class="empty">'+(q?'No chats match "'+esc(q)+'".':'No chats yet.')+'</div>';
@@ -1724,7 +1745,7 @@ function renderAll(){
 /* ================= Navigation ================= */
 function go(v,opts){
   if(['project','brief','ai'].indexOf(v)<0)v='project';
-  S.view=v;S.dockView='chat';
+  S.view=v;S.dockView='chat';if(typeof closeRowMenu==='function')closeRowMenu(false);S.renaming=null;
   ['project','brief','ai'].forEach(function(x){$('#view-'+x).hidden=x!==v});
   $$('[data-nav]').forEach(function(b){if(b.getAttribute('data-nav')===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $$('.proto-strip [data-goto]').forEach(function(b){b.setAttribute('aria-checked',b.getAttribute('data-goto')===v?'true':'false')});
@@ -1753,7 +1774,7 @@ function onChatClick(c,e){
     case 'open-menu':openMenu(c,b.getAttribute('data-mode'));break;
     case 'use-token':applyToken(c,b.getAttribute('data-tok-kind'),b.getAttribute('data-tok-id'));break;
     case 'remove-draft':if(b.getAttribute('data-kind')==='command')th.draft.command=null;renderAll();c.input.focus();break;
-    case 'ctx-on':th.ctxOff=false;renderAll();c.input.focus();break;
+    case 'ctx-toggle':th.ctxOff=!th.ctxOff;renderAll();var cb=$('#'+c.id+'-ctx .ctx-foot');if(cb)cb.focus();break;
     case 'pick-choice':
       var ck=b.getAttribute('data-ch-kind'),cid=b.getAttribute('data-ch-id');
       if(b.getAttribute('data-reask')==='1'){var lu=lastUser(key);if(lu){resend(c,lu,{kind:ck,id:cid});break}}
@@ -1774,6 +1795,8 @@ function onChatClick(c,e){
     case 'wrong':if(fm){fm.m.wrongOpen=!fm.m.wrongOpen;renderAll()}break;
     case 'wrong-reason':if(fm){fm.m.wrongOpen=false;wrongReason(c,b.getAttribute('data-reason'))}break;
     case 'reask':openMenu(c,'#',{reask:true});break;
+    case 'edit':if(fm){c.input.value=fm.m.text;autosize(c);updateSend(c);c.input.focus();c.input.setSelectionRange(c.input.value.length,c.input.value.length);toast('Edit your message, then send it again.')}break;
+    case 'copy-user':if(fm){try{navigator.clipboard.writeText(fm.m.text).then(function(){toast('Copied')},function(){toast('Copy blocked here. Select the text instead.')})}catch(err){toast('Copy blocked here. Select the text instead.')}}break;
     case 'copy':if(fm){var tx=fm.m.html.replace(/\[\[p\d+\]\]/g,'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();try{navigator.clipboard.writeText(tx).then(function(){toast('Copied')},function(){toast('Copy blocked here. Select the text instead.')})}catch(err){toast('Copy blocked here. Select the text instead.')}}break;
     case 'continue':continueThread(b.getAttribute('data-key'));break;
     case 'pill':var pp=PILLS[b.getAttribute('data-pid')];toast('Opens '+(pp.page?'the previewer at page '+pp.page:pp.doc)+'. Not wired in this prototype.');break;
@@ -1904,7 +1927,38 @@ $('#drawer-close').addEventListener('click',function(){$('#drawer').hidden=true;
 
 /* ================= Toast ================= */
 var toastT=null;
-function toast(msg){var t=$('#toast');t.innerHTML=ic('info')+'<span>'+esc(msg)+'</span>';t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true},2600)}
+function toast(msg,action){var t=$('#toast');t.innerHTML=ic('info')+'<span>'+esc(msg)+'</span>'+(action?button('tertiary','1',esc(action.label),{'data-toast-act':'1'}):'');t.hidden=false;
+  var b=$('[data-toast-act]',t);if(b)b.addEventListener('click',function(){t.hidden=true;action.fn()});
+  clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true},action?6000:2600)}
+/* ---- History row menu: Pin, Rename, Delete ---- */
+var rowMenuFor=null;
+function openRowMenu(btn){
+  var k=btn.getAttribute('data-thread'),t=S.T[k],mnu=$('#row-menu');rowMenuFor={k:k,btn:btn};
+  mnu.innerHTML=[['pin',t.pinned?'Unpin':'Pin','pin'],['rename','Rename','edit'],['delete','Delete','trash']].map(function(o){return '<button type="button" class="item" role="menuitem" tabindex="-1" data-row-act="'+o[0]+'"'+(o[0]==='delete'?' data-tone="destructive"':'')+'>'+ic(o[2])+o[1]+'</button>'}).join('');
+  mnu.hidden=false;btn.setAttribute('aria-expanded','true');
+  var r=btn.getBoundingClientRect(),w=mnu.offsetWidth||160,h=mnu.offsetHeight||110;
+  mnu.style.left=Math.max(8,Math.min(r.right-w,window.innerWidth-w-8))+'px';
+  mnu.style.top=(r.bottom+4+h>window.innerHeight-8?r.top-h-4:r.bottom+4)+'px';
+  $('[data-row-act]',mnu).focus();
+}
+function closeRowMenu(refocus){var mnu=$('#row-menu');if(mnu.hidden)return;mnu.hidden=true;if(rowMenuFor){rowMenuFor.btn.setAttribute('aria-expanded','false');if(refocus&&document.body.contains(rowMenuFor.btn))rowMenuFor.btn.focus()}rowMenuFor=null}
+function rowAct(act){
+  var k=rowMenuFor.k,t=S.T[k];closeRowMenu(false);
+  if(act==='pin'){t.pinned=!t.pinned;renderAll();toast(t.pinned?'Pinned to the top of your chats.':'Unpinned.')}
+  else if(act==='rename'){S.renaming=k;renderAll();var inp=$('#rn-'+k);if(inp){inp.focus();inp.select()}}
+  else if(act==='delete'){t.deleted=true;
+    if(S.dockKey.project===k){S.dockKey.project='project';if(!S.T.project||S.T.project.deleted)S.T.project=freshThread({bound:'project:nike',kind:'project',origin:'Project',where:PROJ})}
+    if(S.aiThread===k){S.aiThread='ai'}
+    renderAll();toast('Chat deleted.',{label:'Undo',fn:function(){t.deleted=false;renderAll()}})}
+}
+$('#row-menu').addEventListener('click',function(e){var b=e.target.closest('[data-row-act]');if(b)rowAct(b.getAttribute('data-row-act'))});
+$('#row-menu').addEventListener('keydown',function(e){var items=$$('[data-row-act]',this),i=items.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'){e.preventDefault();items[(i+1)%items.length].focus()}else if(e.key==='ArrowUp'){e.preventDefault();items[(i-1+items.length)%items.length].focus()}
+  else if(e.key==='Escape'||e.key==='Tab'){e.preventDefault();e.stopPropagation();closeRowMenu(true)}});
+document.addEventListener('keydown',function(e){var inp=e.target.closest&&e.target.closest('.rename-input');if(!inp)return;
+  if(e.key==='Enter'){e.preventDefault();commitRename(inp)}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();S.renaming=null;renderAll()}},true);
+document.addEventListener('focusout',function(e){var inp=e.target.closest&&e.target.closest('.rename-input');if(inp&&S.renaming)setTimeout(function(){if(S.renaming)commitRename(inp)},0)});
+function commitRename(inp){var k=inp.getAttribute('data-thread'),v=inp.value.trim();if(v)S.T[k].title=v;S.renaming=null;renderAll();var b=document.querySelector('[data-act="row-menu"][data-thread="'+k+'"]');if(b)b.focus()}
 
 /* ================= Global wiring ================= */
 function newDockChat(){
@@ -1921,9 +1975,9 @@ document.addEventListener('click',function(e){
   var pv=e.target.closest('[data-act="prov"]');
   if(pv){var k=pv.getAttribute('data-field');if(provField===k)hideProv();else showProv(k,pv);return}
   if(!$('#prov').hidden&&!e.target.closest('#prov'))hideProv();
-  Object.keys(CHATS).forEach(function(k){var cc=CHATS[k];if(!cc.plusMenu.hidden&&!e.target.closest('#'+cc.id+'-plusmenu')&&!e.target.closest('#'+cc.id+'-plus'))closePlus(cc)});
-  var pn=e.target.closest('[data-act="pin-thread"]');
-  if(pn){var pk=pn.getAttribute('data-thread'),pth=S.T[pk];pth.pinned=!pth.pinned;renderAll();if(S.view==='ai')renderAI();toast(pth.pinned?'Pinned. It stays at the top of your chats.':'Unpinned.');var again=document.querySelector('[data-act="pin-thread"][data-thread="'+pk+'"]');if(again)again.focus();return}
+  var rm=e.target.closest('[data-act="row-menu"]');
+  if(rm){if(rowMenuFor&&rowMenuFor.btn===rm){closeRowMenu(true)}else{closeRowMenu(false);openRowMenu(rm)}return}
+  if(!e.target.closest('#row-menu'))closeRowMenu(false);
   var pt=e.target.closest('[data-act="pick-thread"]');
   if(pt){
     var key=pt.getAttribute('data-thread');
@@ -1953,8 +2007,8 @@ $('#dock-close').addEventListener('click',closeDock);
 $('#dock-full').addEventListener('click',function(){S.dockMode=S.dockMode==='full'?'docked':'full';S.dockView='chat';renderAll();focusDock()});
 $('#dock-new').addEventListener('click',newDockChat);
 $('#dock-rail-new').addEventListener('click',newDockChat);
-function showChatView(){S.dockView='chat';renderAll();focusDock()}
-$('#dock-hist').addEventListener('click',function(){if(S.dockView==='history'){showChatView();return}S.dockView='history';$('#dock-hv-q').value='';renderAll();$('#dock-hv-q').focus()});
+function showChatView(){closeRowMenu(false);S.dockView='chat';renderAll();focusDock()}
+$('#dock-hist').addEventListener('click',function(){closeRowMenu(false);if(S.dockView==='history'){showChatView();return}S.dockView='history';$('#dock-hv-q').value='';renderAll();$('#dock-hv-q').focus()});
 $('#dock-back').addEventListener('click',showChatView);
 $('#dock-hv-q').addEventListener('input',function(){$('#dock-hv-list').innerHTML=historyHTML(dockCtx(),S.dockKey[S.view],this.value,'dock')});
 $('#dock-rail-q').addEventListener('input',function(){$('#dock-rail-list').innerHTML=historyHTML(dockCtx(),S.dockKey[S.view],this.value,'dock')});
