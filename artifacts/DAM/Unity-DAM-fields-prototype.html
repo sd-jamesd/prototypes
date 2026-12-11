@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unity DAM fields prototype</title>
+<meta name="claude:search" content="A clickable prototype of a Unity workflow form with two DAM-connected fields: a Files 2.0 field for working files and a Reference files field drawn by the DAM. Walk a guided tour or click through pulling from the DAM, per-file approval in a previewer, check-in confirmation, submit and push, batch review and every empty, loading, error and access state. Built in the Scale design system with light and dark themes, like a product mock-up or interactive spec.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a shipped-product mock-up dev reads straight into React
+   IDEA the real Unity 8 form, with the DAM drawn inside its reference field
+   PICTURE the form itself, both fields live, every flow one click away
+   COLOUR Scale tokens only, light and dark pairs; purple is reserved for prototype annotation
+   TYPE Inter throughout, Scale type scale
+   LAYOUT icon rail, header, form column to 1160px; dialogs full screen under 700px */
+/* Scale tokens and component classes for the Unity and DAM file field prototype.
+   Values from the Scale design system artifact (project/tokens.json, Storybook sync 29 Oct 2026).
+   Components use var(--token) only. Light and dark are token pairs on .scale / .scale.dark. */
+
+.scale {
+  --surface-default:#fdfdfc; --surface-subtle:#f9f9f8; --surface-muted:#f0f0ef; --surface-emphasis:#e9e9e6;
+  --surface-hover:rgba(16,16,0,.06); --surface-raised:#ffffff;
+  --text-default:#21201c; --text-muted:#63635e; --text-subtle:#83827c; --text-disabled:#bcbbb5; --text-on-primary:#ffffff; --text-on-media:#ffffff;
+  --border-subtle:#f0f0ef; --border-default:#dad9d6; --border-emphasis:#cfcfca;
+  --primary-default:#0c818f; --primary-hover:#007381; --primary-pressed:#006c78; --primary-text:#006c78; --primary-subtle:#e3f5f8; --primary-subtle-hover:#d3eff3; --primary-muted:#c1e6ec;
+  --accent-9:#0c818f;
+  --filetype-badge-bg:rgba(28,28,25,.62); --filetype-badge-fg:#ffffff;
+  --status-complete-bg:#e4f7f0; --status-complete-border:#59ba9c; --status-complete-fg:#008062; --status-complete-text:#1d3b31; --status-complete-strong:#29a383;
+  --status-cancelled-bg:#feebe7; --status-cancelled-border:#ec8f7a; --status-cancelled-fg:#cf3716; --status-cancelled-text:#5c281c; --status-cancelled-strong:#e54d2e;
+  --status-review-bg:#f5eeff; --status-review-border:#bc94e6; --status-review-fg:#8145b5; --status-review-text:#411f5f; --status-review-strong:#8e4ec6;
+  --status-progress-bg:#ffefd6; --status-progress-border:#ec9455; --status-progress-fg:#cc4e00; --status-progress-text:#582d1d; --status-progress-strong:#f76b15;
+  --status-draft-bg:#f0f0ef; --status-draft-border:#bcbbb5; --status-draft-fg:#63635e; --status-draft-text:#21201c; --status-draft-strong:#8e8d86;
+  --success-3:#e4f7f0; --success-7:#8aceb7; --success-9:#29a383; --success-11:#008062; --success-12:#1d3b31;
+  --warning-3:#fff0cb; --warning-7:#fdb757; --warning-9:#f5a524; --warning-11:#a96600; --warning-12:#4d3618;
+  --error-3:#feebe7; --error-7:#f5a997; --error-9:#e54d2e; --error-10:#d73d1d; --error-11:#cf3716; --error-12:#5c281c;
+  --info-3:#e9f3ff; --info-7:#97c5f9; --info-11:#0073dd; --info-12:#003463;
+  --neutral-9:#8e8d86;
+  /* Component tokens (Scale spec, button tiers) */
+  --btn-secondary-border:var(--neutral-9); --btn-tertiary-hover:var(--primary-subtle);
+  /* Bulk action bar overlay ground (design decision, Nov 2026): #21201c light, #3b3a33 dark */
+  --overlay-ground:#21201c; --overlay-edge:rgba(255,255,255,.14); --overlay-hover:rgba(255,255,255,.1); --overlay-text:#ffffff; --overlay-muted:rgba(255,255,255,.72);
+  --scrim:rgba(18,17,14,.48);
+  --annotation:#8e4ec6;
+  --shadow-float:0 8px 24px rgba(18,17,14,.16), 0 1px 3px rgba(18,17,14,.08);
+  --shadow-modal:0 24px 64px rgba(18,17,14,.28);
+  --space-0:0; --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px; --space-6:32px; --space-7:40px; --space-8:48px; --space-9:64px;
+  --radius-1:3px; --radius-2:4px; --radius-control:4px; --radius-card:6px; --radius-modal:8px; --radius-pill:9999px;
+  --size-0:11px; --size-1:12px; --size-2:14px; --size-3:16px; --size-4:18px; --size-5:22px; --size-6:24px;
+  --lh-0:16px; --lh-1:16px; --lh-2:20px; --lh-3:24px; --lh-4:24px; --lh-5:32px;
+  --weight-regular:400; --weight-medium:500; --weight-semibold:600;
+  --border-width:1px; --border-width-card:2px;
+  --font-family-text:"Inter", system-ui, -apple-system, sans-serif; --font-family-mono:"JetBrains Mono", ui-monospace, monospace;
+  --duration-base:200ms; --duration-fast:120ms; --ease-out:cubic-bezier(.2,.8,.2,1);
+  color-scheme:light;
+  font-family:var(--font-family-text); font-size:var(--size-2); line-height:var(--lh-2); color:var(--text-default); background:var(--surface-default);
+  -webkit-font-smoothing:antialiased;
+}
+.scale.dark {
+  --surface-default:#12110e; --surface-subtle:#191918; --surface-muted:#23231f; --surface-emphasis:#2b2a21; --surface-hover:rgba(247,247,196,.08); --surface-raised:#191918;
+  --text-default:#f0efe3; --text-muted:#b6b5aa; --text-subtle:#7d7c75; --text-disabled:#626056; --text-on-primary:#12110e;
+  --border-subtle:#23231f; --border-default:#3c3b31; --border-emphasis:#4a493f;
+  --primary-default:#6acad9; --primary-hover:#b3ecf6; --primary-pressed:#b3ecf6; --primary-text:#6acad9; --primary-subtle:#072c31; --primary-subtle-hover:#003941; --primary-muted:#004750;
+  --status-complete-bg:#0d2d24; --status-complete-border:#2b7e67; --status-complete-fg:#60d1af; --status-complete-text:#aaf0d8;
+  --status-cancelled-bg:#381710; --status-cancelled-border:#ac4d39; --status-cancelled-fg:#ff9277; --status-cancelled-text:#fbd3ca;
+  --status-review-bg:#2d1c3d; --status-review-border:#8258ab; --status-review-fg:#d29dff; --status-review-text:#e9dafc;
+  --status-progress-bg:#331e0b; --status-progress-border:#a35829; --status-progress-fg:#ffa057; --status-progress-text:#ffe0c2;
+  --status-draft-bg:#23231f; --status-draft-border:#626056; --status-draft-fg:#b6b5aa; --status-draft-text:#f0efe3;
+  --success-3:#0d2d24; --success-7:#246854; --success-11:#60d1af; --success-12:#aaf0d8;
+  --warning-3:#2f200d; --warning-7:#704f20; --warning-11:#fbb554; --warning-12:#fce3c4;
+  --error-3:#381710; --error-7:#853b2b; --error-11:#ff9277; --error-12:#fbd3ca;
+  --info-3:#0a2847; --info-7:#1d5e9d; --info-11:#70b8ff; --info-12:#c8e3ff;
+  --neutral-9:#706e64; --overlay-ground:#3b3a33;
+  color-scheme:dark;
+}
+.scale *, .scale *::before, .scale *::after { box-sizing:border-box; }
+.scale :focus-visible { outline:2px solid var(--accent-9); outline-offset:2px; }
+.scale .icon { flex:0 0 auto; }
+.scale .muted { color:var(--text-muted); }
+.scale .mono { font-family:var(--font-family-mono); font-size:var(--size-1); }
+.scale .spacer { flex:1 1 auto; }
+.scale .truncate { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+
+/* Button / IconButton */
+.sd-button, .sd-icon-button { font:inherit; font-weight:var(--weight-medium); display:inline-flex; align-items:center; justify-content:center; gap:var(--space-2);
+  height:var(--space-6); padding:0 var(--space-3); border-radius:var(--radius-control); border:var(--border-width) solid transparent; cursor:pointer; white-space:nowrap;
+  transition:background var(--duration-fast) var(--ease-out); text-decoration:none; position:relative; }
+.sd-icon-button { width:var(--space-6); padding:0; }
+.sd-button[data-size="1"], .sd-icon-button[data-size="1"] { height:var(--space-5); font-size:var(--size-1); padding:0 var(--space-2); }
+.sd-icon-button[data-size="1"] { width:var(--space-5); padding:0; }
+.sd-button[data-size="3"] { height:var(--space-7); padding:0 var(--space-4); }
+.sd-button[data-tier="primary"], .sd-icon-button[data-tier="primary"] { background:var(--primary-default); color:var(--text-on-primary); }
+.sd-button[data-tier="primary"]:hover { background:var(--primary-hover); }
+.sd-button[data-tier="secondary"], .sd-icon-button[data-tier="secondary"] { background:transparent; color:var(--text-default); border-color:var(--btn-secondary-border); }
+.sd-button[data-tier="secondary"]:hover, .sd-icon-button[data-tier="secondary"]:hover { background:var(--surface-muted); }
+.sd-button[data-tier="tertiary"] { background:transparent; color:var(--primary-text); }
+.sd-button[data-tier="tertiary"]:hover { background:var(--btn-tertiary-hover); }
+.sd-button[data-tier="ghost"], .sd-icon-button[data-tier="ghost"] { background:transparent; color:var(--text-muted); }
+.sd-button[data-tier="ghost"]:hover, .sd-icon-button[data-tier="ghost"]:hover { background:var(--surface-hover); color:var(--text-default); }
+.sd-button[data-tier="destructive"] { background:var(--error-9); color:var(--text-on-primary); }
+.sd-button[data-tier="destructive"]:hover { background:var(--error-10); }
+.sd-button:disabled, .sd-icon-button:disabled { opacity:.45; cursor:default; }
+.sd-icon-button::after, .sd-button[data-size="1"]::after { content:""; position:absolute; inset:calc(var(--space-2) * -1); }
+
+/* Badge (status: info/success/warning/error; neutral when none) */
+.sd-badge { display:inline-flex; align-items:center; gap:var(--space-1); height:var(--space-5); padding:0 var(--space-2); border-radius:var(--radius-2);
+  font-size:var(--size-1); font-weight:var(--weight-medium); white-space:nowrap; background:var(--surface-muted); color:var(--text-default); border:var(--border-width) solid var(--border-default); }
+.sd-badge[data-size="1"] { height:var(--space-4); padding:0 var(--space-1); font-size:var(--size-0); }
+.sd-badge[data-status="info"] { background:var(--info-3); border-color:var(--info-7); color:var(--info-12); }
+.sd-badge[data-status="info"] .icon { color:var(--info-11); }
+.sd-badge[data-status="success"] { background:var(--success-3); border-color:var(--success-7); color:var(--success-12); }
+.sd-badge[data-status="success"] .icon { color:var(--success-11); }
+.sd-badge[data-status="warning"] { background:var(--warning-3); border-color:var(--warning-7); color:var(--warning-12); }
+.sd-badge[data-status="warning"] .icon { color:var(--warning-11); }
+.sd-badge[data-status="error"] { background:var(--error-3); border-color:var(--error-7); color:var(--error-12); }
+.sd-badge[data-status="error"] .icon { color:var(--error-11); }
+
+/* StatusBadge (workflow statuses: complete / cancelled / review / progress / draft) */
+.badge { display:inline-flex; align-items:center; gap:var(--space-1); height:var(--space-5); padding:0 var(--space-2); border-radius:var(--radius-2);
+  font-size:var(--size-1); font-weight:var(--weight-medium); white-space:nowrap; border:var(--border-width) solid; }
+.badge[data-size="1"] { height:var(--space-4); padding:0 var(--space-1); font-size:var(--size-0); }
+.badge[data-status="complete"] { background:var(--status-complete-bg); border-color:var(--status-complete-border); color:var(--status-complete-text); }
+.badge[data-status="complete"] .icon { color:var(--status-complete-fg); }
+.badge[data-status="cancelled"] { background:var(--status-cancelled-bg); border-color:var(--status-cancelled-border); color:var(--status-cancelled-text); }
+.badge[data-status="cancelled"] .icon { color:var(--status-cancelled-fg); }
+.badge[data-status="review"] { background:var(--status-review-bg); border-color:var(--status-review-border); color:var(--status-review-text); }
+.badge[data-status="review"] .icon { color:var(--status-review-fg); }
+.badge[data-status="progress"] { background:var(--status-progress-bg); border-color:var(--status-progress-border); color:var(--status-progress-text); }
+.badge[data-status="progress"] .icon { color:var(--status-progress-fg); }
+.badge[data-status="draft"] { background:var(--status-draft-bg); border-color:var(--status-draft-border); color:var(--status-draft-text); }
+.badge[data-status="draft"] .icon { color:var(--status-draft-fg); }
+
+/* Filetype badge (neutral, identity) */
+.filetype-badge { display:inline-flex; align-items:center; height:var(--space-4); padding:0 var(--space-1); border-radius:var(--radius-2); background:var(--filetype-badge-bg); color:var(--filetype-badge-fg);
+  font-size:var(--size-0); font-weight:var(--weight-semibold); letter-spacing:.04em; text-transform:uppercase; }
+
+/* Callout */
+.sd-callout { display:flex; gap:var(--space-2); align-items:flex-start; padding:var(--space-2) var(--space-3); border-radius:var(--radius-card); border:var(--border-width) solid; font-size:var(--size-1); line-height:var(--lh-1); }
+.sd-callout > .icon { margin-top:1px; }
+.sd-callout .body { flex:1 1 auto; min-width:0; }
+.sd-callout[data-status="info"] { background:var(--info-3); border-color:var(--info-7); color:var(--info-12); }
+.sd-callout[data-status="info"] > .icon { color:var(--info-11); }
+.sd-callout[data-status="warning"] { background:var(--warning-3); border-color:var(--warning-7); color:var(--warning-12); }
+.sd-callout[data-status="warning"] > .icon { color:var(--warning-11); }
+.sd-callout[data-status="error"] { background:var(--error-3); border-color:var(--error-7); color:var(--error-12); }
+.sd-callout[data-status="error"] > .icon { color:var(--error-11); }
+.sd-callout[data-status="success"] { background:var(--success-3); border-color:var(--success-7); color:var(--success-12); }
+.sd-callout[data-status="success"] > .icon { color:var(--success-11); }
+
+/* Checkbox */
+.sd-checkbox { appearance:none; -webkit-appearance:none; margin:0; width:var(--space-4); height:var(--space-4); border-radius:var(--radius-1); border:var(--border-width) solid var(--btn-secondary-border);
+  background:var(--surface-raised); cursor:pointer; display:inline-grid; place-content:center; flex:0 0 auto; position:relative; }
+.sd-checkbox::after { content:""; position:absolute; inset:calc(var(--space-3) * -1); }
+.sd-checkbox:checked { background:var(--primary-default); border-color:var(--primary-default); }
+.sd-checkbox:checked::before { content:""; width:var(--space-2); height:var(--space-1); border:solid var(--text-on-primary); border-width:0 0 2px 2px; transform:translateY(-1px) rotate(-45deg); }
+.sd-checkbox:disabled { opacity:.4; cursor:not-allowed; }
+
+/* TextField / Select */
+.sd-text-field, .sd-select { font:inherit; height:var(--space-6); padding:0 var(--space-3); border:var(--border-width) solid var(--btn-secondary-border); border-radius:var(--radius-control);
+  background:var(--surface-raised); color:var(--text-default); display:inline-flex; align-items:center; gap:var(--space-2); min-width:0; }
+.sd-text-field input { all:unset; flex:1 1 auto; min-width:0; }
+.sd-text-field input::placeholder { color:var(--text-subtle); }
+
+/* Tabs (underline) */
+.tabs { display:flex; gap:var(--space-5); border-bottom:var(--border-width) solid var(--border-default); }
+.tabs .tab { font:inherit; background:none; border:0; border-bottom:2px solid transparent; padding:var(--space-3) 0; color:var(--text-muted); cursor:pointer; margin-bottom:-1px; }
+.tabs .tab[aria-selected="true"] { color:var(--text-default); border-bottom-color:var(--primary-default); font-weight:var(--weight-medium); }
+.tabs[data-variant="pill"] { border:0; gap:var(--space-1); }
+.tabs[data-variant="pill"] .tab { border:var(--border-width) solid var(--border-default); border-radius:var(--radius-pill); padding:0 var(--space-3); height:var(--space-6); display:inline-flex; align-items:center; gap:var(--space-2); margin:0; font-size:var(--size-1); }
+.tabs[data-variant="pill"] .tab[aria-selected="true"] { background:var(--primary-subtle); border-color:var(--primary-default); color:var(--primary-text); }
+.tabs .count { color:var(--text-muted); font-weight:var(--weight-regular); }
+
+/* ViewToggle / SegmentedControl */
+.view-toggle { display:inline-flex; padding:2px; gap:2px; border-radius:var(--radius-control); background:var(--surface-muted); }
+.view-toggle button { font:inherit; border:0; background:transparent; color:var(--text-muted); height:calc(var(--space-6) - 4px); width:calc(var(--space-6) - 4px); border-radius:var(--radius-2); display:inline-grid; place-content:center; cursor:pointer; }
+.view-toggle button[aria-pressed="true"] { background:var(--surface-raised); color:var(--text-default); box-shadow:0 0 0 var(--border-width) var(--border-default); }
+
+/* Sidebar (Unity 8.0) */
+.sidebar { flex:0 0 220px; background:var(--surface-subtle); border-right:var(--border-width) solid var(--border-default); padding:var(--space-4) var(--space-3); display:flex; flex-direction:column; gap:var(--space-1); }
+.sidebar .brand { display:flex; align-items:center; gap:var(--space-2); font-weight:var(--weight-semibold); padding:0 var(--space-2) var(--space-4); }
+.sidebar .brand-mark { width:var(--space-6); height:var(--space-6); border-radius:var(--radius-card); background:var(--text-default); color:var(--surface-default); display:grid; place-content:center; font-size:var(--size-1); font-weight:var(--weight-semibold); }
+.sidebar-heading { font-size:var(--size-0); color:var(--text-subtle); text-transform:uppercase; letter-spacing:.06em; padding:var(--space-3) var(--space-2) var(--space-1); }
+.sidebar-item { display:flex; align-items:center; gap:var(--space-2); height:var(--space-6); padding:0 var(--space-2); border-radius:var(--radius-control); color:var(--text-muted); text-decoration:none; font-size:var(--size-2); }
+.sidebar-item:hover { background:var(--surface-hover); color:var(--text-default); }
+.sidebar-item[aria-current="page"] { background:var(--primary-subtle); color:var(--primary-text); font-weight:var(--weight-medium); }
+
+/* Card shell (Unity form section) */
+.form-card { background:var(--surface-raised); border:var(--border-width) solid var(--border-default); border-radius:var(--radius-card); padding:var(--space-4) var(--space-5) var(--space-5); display:flex; flex-direction:column; gap:var(--space-4); }
+.field-head { display:flex; align-items:flex-start; gap:var(--space-3); flex-wrap:wrap; }
+.field-label { font-size:var(--size-2); font-weight:var(--weight-semibold); margin:0; }
+.field-label .req { color:var(--error-11); }
+.field-help { font-size:var(--size-1); color:var(--text-muted); margin:var(--space-1) 0 0; }
+.field-summary { font-size:var(--size-1); color:var(--text-muted); display:flex; gap:var(--space-2); align-items:center; flex-wrap:wrap; }
+.dot { width:var(--space-2); height:var(--space-2); border-radius:var(--radius-pill); display:inline-block; flex:0 0 auto; }
+.dot.ok { background:var(--status-complete-strong); } .dot.no { background:var(--status-cancelled-strong); } .dot.wait { background:var(--status-review-strong); } .dot.off { background:var(--status-draft-strong); }
+
+/* FieldRow */
+.field-list { display:grid; gap:var(--space-4) var(--space-5); }
+.field-row { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.field-row .label { font-size:var(--size-1); color:var(--text-muted); }
+.field-row .value { font-size:var(--size-1); font-weight:var(--weight-medium); color:var(--text-default); }
+
+/* PlannedAssetCard (Scale spec 3.18): checkbox top-left, overflow top-right, filetype bottom-right, gate pill bottom-left */
+.planned-asset-card { position:relative; background:var(--surface-raised); border:var(--border-width-card) solid var(--border-default); border-radius:var(--radius-card); overflow:hidden; display:flex; flex-direction:column; min-width:0; }
+.planned-asset-card:hover { border-color:var(--border-emphasis); }
+.planned-asset-card[aria-selected="true"] { border-color:var(--primary-default); }
+.planned-asset-card .thumb { position:relative; aspect-ratio:4 / 3; background:var(--surface-muted); display:block; overflow:hidden; }
+.planned-asset-card .thumb > svg.art { position:absolute; inset:0; width:100%; height:100%; display:block; }
+.planned-asset-card .tl { position:absolute; top:var(--space-2); left:var(--space-2); }
+.planned-asset-card .tr { position:absolute; top:var(--space-1); right:var(--space-1); }
+.planned-asset-card .br { position:absolute; bottom:var(--space-2); right:var(--space-2); }
+.planned-asset-card .bl { position:absolute; bottom:var(--space-2); left:var(--space-2); }
+.planned-asset-card .chip-on-media { background:var(--surface-raised); border-radius:var(--radius-2); }
+.planned-asset-card .meta { padding:var(--space-2) var(--space-3) var(--space-3); display:flex; flex-direction:column; gap:var(--space-1); min-width:0; }
+.planned-asset-card .name { font-size:var(--size-1); font-weight:var(--weight-semibold); }
+.planned-asset-card .detail { font-size:var(--size-1); color:var(--text-muted); display:flex; align-items:center; gap:var(--space-1); min-width:0; }
+.planned-asset-card .row { display:flex; align-items:center; gap:var(--space-1); flex-wrap:wrap; min-height:var(--space-5); }
+.planned-asset-card .hit { position:absolute; inset:0; background:transparent; border:0; cursor:pointer; }
+.planned-asset-card .progress { position:absolute; left:var(--space-3); right:var(--space-3); bottom:var(--space-3); height:var(--space-1); border-radius:var(--radius-pill); background:var(--surface-raised); overflow:hidden; }
+.planned-asset-card .progress span { display:block; height:100%; background:var(--primary-default); }
+.planned-asset-card .thumb.empty { display:grid; place-content:center; color:var(--text-subtle); justify-items:center; gap:var(--space-1); font-size:var(--size-1); }
+
+/* PlannedBulkActionBar (shipped: overlay ground, count, clear, consolidated Actions) */
+.planned-bulk-action-bar { display:flex; align-items:center; gap:var(--space-2); padding:var(--space-2); border-radius:var(--radius-modal); background:var(--overlay-ground); color:var(--overlay-text); box-shadow:var(--shadow-float); }
+.planned-bulk-action-bar .count { display:inline-flex; align-items:center; gap:var(--space-2); font-weight:var(--weight-medium); padding-left:var(--space-1); }
+.planned-bulk-action-bar .num { min-width:var(--space-5); height:var(--space-5); padding:0 var(--space-1); border-radius:var(--radius-2); background:var(--primary-default); color:var(--text-on-primary); display:inline-grid; place-content:center; font-size:var(--size-1); font-weight:var(--weight-semibold); }
+.planned-bulk-action-bar .act { font:inherit; font-size:var(--size-1); font-weight:var(--weight-medium); height:var(--space-6); padding:0 var(--space-3); border:0; border-radius:var(--radius-2); background:var(--overlay-hover); color:var(--overlay-text); display:inline-flex; align-items:center; gap:var(--space-1); cursor:pointer; }
+.planned-bulk-action-bar .act:hover { background:var(--overlay-edge); }
+.planned-bulk-action-bar .sep { width:var(--border-width); align-self:stretch; background:var(--overlay-edge); margin:0 var(--space-1); }
+.planned-bulk-action-bar .clear { font:inherit; width:var(--space-5); height:var(--space-5); border:0; border-radius:var(--radius-2); background:var(--overlay-hover); color:var(--overlay-muted); display:inline-grid; place-content:center; cursor:pointer; }
+
+/* DropdownMenu content */
+.sd-dropdown-menu { background:var(--surface-raised); border:var(--border-width) solid var(--border-default); border-radius:var(--radius-modal); box-shadow:var(--shadow-float); padding:var(--space-1); min-width:240px; display:flex; flex-direction:column; }
+.sd-dropdown-menu .item { font:inherit; text-align:left; display:flex; gap:var(--space-2); align-items:flex-start; padding:var(--space-2); border:0; border-radius:var(--radius-2); background:transparent; color:var(--text-default); cursor:pointer; }
+.sd-dropdown-menu .item:hover { background:var(--surface-hover); }
+.sd-dropdown-menu .item .sub { display:block; font-size:var(--size-1); color:var(--text-muted); }
+.sd-dropdown-menu .separator { height:var(--border-width); background:var(--border-default); margin:var(--space-1) 0; }
+
+/* Dialog / AlertDialog */
+.scrim { background:var(--scrim); }
+.sd-dialog, .sd-alert-dialog { background:var(--surface-raised); border-radius:var(--radius-modal); box-shadow:var(--shadow-modal); display:flex; flex-direction:column; overflow:hidden; }
+.sd-dialog .head, .sd-alert-dialog .head { display:flex; align-items:center; gap:var(--space-3); padding:var(--space-4) var(--space-5); border-bottom:var(--border-width) solid var(--border-default); }
+.sd-dialog .foot, .sd-alert-dialog .foot { display:flex; align-items:center; gap:var(--space-2); padding:var(--space-3) var(--space-5); border-top:var(--border-width) solid var(--border-default); background:var(--surface-subtle); }
+.sd-dialog h2, .sd-alert-dialog h2 { font-size:var(--size-4); line-height:var(--lh-4); font-weight:var(--weight-semibold); margin:0; }
+
+/* EmptyState */
+.empty-state { display:flex; flex-direction:column; align-items:center; text-align:center; gap:var(--space-2); padding:var(--space-6) var(--space-5); border:var(--border-width) dashed var(--border-default); border-radius:var(--radius-card); color:var(--text-muted); }
+.empty-state .heading { font-weight:var(--weight-semibold); color:var(--text-default); }
+.empty-state .body { font-size:var(--size-1); max-width:44ch; }
+.empty-state[data-tone="error"] .icon { color:var(--error-11); }
+
+/* Lightbox / previewer chrome */
+.stage { background:var(--overlay-ground); position:relative; display:grid; place-content:center; color:var(--overlay-muted); }
+.kbd { font-size:var(--size-0); border:var(--border-width) solid var(--border-default); border-radius:var(--radius-2); padding:0 var(--space-1); background:var(--surface-raised); color:var(--text-muted); }
+.lb-foot { display:flex; gap:var(--space-5); padding:var(--space-2) var(--space-4); border-top:var(--border-width) solid var(--border-default); font-size:var(--size-1); color:var(--text-muted); }
+.tabbed-panel { display:flex; min-height:0; }
+.tabbed-panel .rail { display:flex; flex-direction:column; gap:var(--space-1); padding:var(--space-2); border-left:var(--border-width) solid var(--border-default); border-right:var(--border-width) solid var(--border-default); }
+.tabbed-panel .rail button { width:var(--space-7); height:var(--space-7); border:0; border-radius:var(--radius-control); background:transparent; color:var(--text-muted); display:grid; place-content:center; cursor:pointer; }
+.tabbed-panel .rail button[aria-selected="true"] { background:var(--primary-subtle); color:var(--primary-text); }
+.tabbed-panel .content { flex:1 1 auto; padding:var(--space-4); overflow:auto; display:flex; flex-direction:column; gap:var(--space-3); min-width:0; }
+.panel-title { font-size:var(--size-3); font-weight:var(--weight-semibold); margin:0; }
+.list-row { display:flex; align-items:center; gap:var(--space-2); padding:var(--space-2) 0; border-bottom:var(--border-width) solid var(--border-subtle); font-size:var(--size-1); }
+
+/* Annotation (spec foundation, not built): marks what renders where in the prototype */
+.annotation-frame { position:relative; border:var(--border-width) dashed var(--annotation); border-radius:var(--radius-card); }
+.annotation-tag { position:absolute; top:calc(var(--space-3) * -1); left:var(--space-3); background:var(--surface-default); color:var(--annotation); font-size:var(--size-0); font-weight:var(--weight-semibold); padding:0 var(--space-2); border:var(--border-width) solid var(--annotation); border-radius:var(--radius-pill); line-height:var(--lh-0); }
+
+/* Data table (list view) */
+.files-table { width:100%; border-collapse:separate; border-spacing:0; overflow:clip; font-size:var(--size-1); border:var(--border-width) solid var(--border-default); border-radius:var(--radius-card); }
+.files-table th { text-align:left; font-weight:var(--weight-medium); color:var(--text-muted); background:var(--surface-muted); padding:var(--space-2) var(--space-3); border-bottom:var(--border-width) solid var(--border-default); white-space:nowrap; }
+.files-table td { padding:var(--space-2) var(--space-3); border-bottom:var(--border-width) solid var(--border-subtle); vertical-align:middle; }
+.files-table tbody tr:last-child td { border-bottom:0; }
+.files-table tr[aria-selected="true"] td { background:var(--primary-subtle); }
+.files-table .cell { display:flex; align-items:center; gap:var(--space-2); min-width:0; }
+.files-table .mini { width:var(--space-8); height:var(--space-6); border-radius:var(--radius-2); overflow:hidden; flex:0 0 auto; background:var(--surface-muted); }
+.files-table .mini svg { width:100%; height:100%; display:block; }
+
+/* Progress / stacked bar */
+.track { height:var(--space-2); border-radius:var(--radius-pill); background:var(--surface-emphasis); overflow:hidden; display:flex; }
+.track > span { display:block; height:100%; }
+.track .ok { background:var(--status-complete-strong); } .track .no { background:var(--status-cancelled-strong); } .track .wait { background:var(--status-review-strong); } .track .up { background:var(--primary-default); }
+
+/* Toast (soft) */
+.toast { display:flex; gap:var(--space-2); align-items:flex-start; padding:var(--space-3) var(--space-4); border-radius:var(--radius-modal); border:var(--border-width) solid var(--success-7); background:var(--success-3); color:var(--success-12); box-shadow:var(--shadow-float); font-size:var(--size-1); max-width:380px; }
+.toast .icon { color:var(--success-11); }
+
+/* Skeleton (planned) */
+.planned-skeleton { background:var(--surface-emphasis); border-radius:var(--radius-2); }
+
+@media (prefers-reduced-motion: reduce) { .scale * { transition:none !important; animation:none !important; } }
+
+html,body{margin:0;height:100%;}
+body{background:var(--page-bg,#fdfdfc);}
+.app{min-height:100%;display:flex;}
+.rail{flex:0 0 56px;display:flex;flex-direction:column;align-items:center;gap:var(--space-2);padding:var(--space-3) 0;background:var(--surface-subtle);border-right:var(--border-width) solid var(--border-default);}
+.rail .brand-mark{width:var(--space-6);height:var(--space-6);border-radius:var(--radius-card);background:var(--text-default);color:var(--surface-default);display:grid;place-content:center;font-size:var(--size-1);font-weight:var(--weight-semibold);margin-bottom:var(--space-3);}
+.rail a{width:var(--space-7);height:var(--space-7);display:grid;place-content:center;border-radius:var(--radius-control);color:var(--text-muted);}
+.rail a:hover{background:var(--surface-hover);color:var(--text-default);}
+.rail a[aria-current=page]{background:var(--primary-subtle);color:var(--primary-text);}
+.main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;}
+.top{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap;padding:var(--space-3) var(--space-6);background:var(--surface-raised);border-bottom:var(--border-width) solid var(--border-default);}
+.top h1{margin:0;font-size:var(--size-4);line-height:var(--lh-4);font-weight:var(--weight-semibold);}
+.crumb{font-size:var(--size-1);color:var(--text-muted);}
+.chip-viewer{display:inline-flex;align-items:center;gap:var(--space-2);height:var(--space-6);padding:0 var(--space-2);border-radius:var(--radius-pill);background:var(--surface-muted);font-size:var(--size-1);color:var(--text-muted);}
+.av{width:var(--space-5);height:var(--space-5);border-radius:var(--radius-pill);background:var(--primary-subtle);color:var(--primary-text);display:inline-grid;place-content:center;font-size:var(--size-0);font-weight:var(--weight-semibold);flex:0 0 auto;}
+.av.sm{width:18px;height:18px;font-size:9px;}
+.content{padding:var(--space-5) var(--space-6) 160px;display:flex;flex-direction:column;gap:var(--space-5);max-width:1160px;width:100%;}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:var(--space-4);}
+.cards.ref{grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:var(--space-3);}
+.chip-on-media{background:var(--surface-raised);border-radius:var(--radius-2);}
+.planned-asset-card .tl{display:inline-flex;padding:2px;}
+.planned-asset-card .hit{z-index:0;}
+.planned-asset-card .tl,.planned-asset-card .tr,.planned-asset-card .bl,.planned-asset-card .br{z-index:1;}
+.menu-wrap{position:relative;}
+.planned-asset-card.ov{overflow:visible;}
+.planned-asset-card.ov .thumb{border-radius:4px 4px 0 0;}
+.pop.card-pop{top:calc(var(--space-7) + var(--space-1));right:var(--space-1);}
+.pop{position:absolute;right:0;top:calc(100% + var(--space-1));z-index:30;}
+.field-foot{font-size:var(--size-1);color:var(--text-muted);display:flex;gap:var(--space-4);flex-wrap:wrap;}
+.field-foot b{color:var(--text-default);font-weight:var(--weight-medium);}
+.frame-bar{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap;}
+.overlay{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:var(--space-5);background:var(--scrim);}
+.overlay .sd-dialog,.overlay .sd-alert-dialog{max-height:calc(100vh - 48px);width:min(100%,var(--w,640px));}
+.dlg-body{padding:var(--space-4) var(--space-5);overflow:auto;display:flex;flex-direction:column;gap:var(--space-3);}
+.pv{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;background:var(--surface-raised);}
+.pv-body{flex:1 1 auto;display:flex;min-height:0;}
+.pv .stage{flex:1 1 auto;min-width:0;padding:var(--space-5);cursor:default;}
+.pv .stage.pinning{cursor:crosshair;}
+.pin{position:absolute;width:var(--space-5);height:var(--space-5);border-radius:var(--radius-pill);background:var(--status-review-strong);color:var(--overlay-text);display:grid;place-content:center;font-size:var(--size-1);font-weight:var(--weight-semibold);transform:translate(-50%,-50%);}
+.media{position:relative;width:min(100%,820px);aspect-ratio:16/9;}
+.media img{width:100%;height:100%;object-fit:cover;display:block;border-radius:var(--radius-2);}
+.tag-on-media{position:absolute;top:var(--space-3);left:var(--space-3);font-size:var(--size-0);font-weight:var(--weight-semibold);color:var(--overlay-text);background:var(--overlay-hover);padding:0 var(--space-2);border-radius:var(--radius-2);line-height:var(--lh-2);}
+.side{flex:0 0 400px;}
+.lb{display:flex;flex-direction:column;background:var(--surface-raised);border-radius:var(--radius-card);overflow:hidden;min-height:560px;border:var(--border-width) solid var(--border-default);}
+.lb .stage{flex:1 1 auto;min-width:0;padding:var(--space-4);}
+.lb-body{flex:1 1 auto;display:flex;min-height:0;}
+.lb .side{flex:0 0 340px;}
+.note{display:flex;flex-direction:column;gap:var(--space-1);padding:var(--space-3);border:var(--border-width) solid var(--border-default);border-radius:var(--radius-card);font-size:var(--size-1);}
+.note .who{display:flex;gap:var(--space-2);align-items:center;}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--space-3);}
+.picker{display:flex;min-height:0;flex:1 1 auto;}
+.facets{flex:0 0 200px;border-right:var(--border-width) solid var(--border-default);padding:var(--space-3);display:flex;flex-direction:column;gap:var(--space-1);font-size:var(--size-1);}
+.facet{display:flex;justify-content:space-between;align-items:center;padding:var(--space-2);border-radius:var(--radius-2);color:var(--text-default);}
+.facet:hover{background:var(--surface-hover);}
+.why{font-size:var(--size-1);color:var(--error-11);display:flex;gap:var(--space-1);align-items:flex-start;}
+.hist td:first-child{white-space:nowrap;color:var(--text-muted);}
+.hist .sub{display:block;color:var(--text-muted);}
+.rv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--space-3);}
+.bulkdock{position:sticky;bottom:var(--space-4);display:flex;justify-content:center;z-index:5;pointer-events:none;}
+.bulkdock>*{pointer-events:auto;}
+.g-hi{outline:2px solid var(--annotation)!important;outline-offset:3px;}
+.guide{position:fixed;left:var(--space-4);bottom:var(--space-4);z-index:60;width:min(340px,calc(100vw - 32px));background:var(--surface-raised);border:var(--border-width) solid var(--annotation);border-radius:var(--radius-modal);box-shadow:var(--shadow-float);padding:var(--space-4);display:flex;flex-direction:column;gap:var(--space-2);}
+.guide .k{font-size:var(--size-0);font-weight:var(--weight-semibold);color:var(--annotation);}
+.guide h2{margin:0;font-size:var(--size-3);line-height:var(--lh-3);}
+.guide p{margin:0;font-size:var(--size-1);line-height:var(--lh-2);color:var(--text-muted);}
+.dots{display:flex;gap:var(--space-1);}
+.dots i{width:var(--space-2);height:var(--space-2);border-radius:var(--radius-pill);background:var(--border-default);}
+.dots i.on{background:var(--annotation);width:var(--space-4);}
+.fab{position:fixed;z-index:60;bottom:var(--space-4);font:inherit;font-size:var(--size-1);font-weight:var(--weight-medium);display:inline-flex;align-items:center;gap:var(--space-2);height:var(--space-7);padding:0 var(--space-3);border-radius:var(--radius-pill);border:var(--border-width) solid var(--annotation);background:var(--surface-raised);color:var(--annotation);cursor:pointer;box-shadow:var(--shadow-float);}
+.ctl{position:fixed;right:var(--space-4);bottom:calc(var(--space-4) + 52px);z-index:60;width:min(320px,calc(100vw - 32px));max-height:calc(100vh - 120px);overflow:auto;background:var(--surface-raised);border:var(--border-width) solid var(--annotation);border-radius:var(--radius-modal);box-shadow:var(--shadow-float);padding:var(--space-4);display:flex;flex-direction:column;gap:var(--space-3);}
+.ctl label{display:flex;flex-direction:column;gap:var(--space-1);font-size:var(--size-1);color:var(--text-muted);}
+.ctl select{font:inherit;font-size:var(--size-2);height:var(--space-6);border:var(--border-width) solid var(--btn-secondary-border);border-radius:var(--radius-control);background:var(--surface-raised);color:var(--text-default);padding:0 var(--space-2);}
+.toast-wrap{position:fixed;top:var(--space-4);left:50%;transform:translateX(-50%);z-index:70;width:max-content;max-width:calc(100vw - 32px);}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+@media (max-width:900px){.pv-body,.lb-body{flex-direction:column;overflow:auto;}.side,.lb .side{flex:0 0 auto;}.tabbed-panel .rail{flex-direction:row;border:0;border-top:var(--border-width) solid var(--border-default);}.tabbed-panel{flex-direction:column;}.facets{display:none;}}
+@media (max-width:600px){.fab .lbl{display:none;}}
+@media (max-width:700px){.lb-foot{display:none;}.rail{display:none;}.top,.content{padding-left:var(--space-4);padding-right:var(--space-4);}.overlay{padding:0;}.overlay .sd-dialog,.overlay .sd-alert-dialog{width:100%;height:100%;max-height:100%;border-radius:0;}.cards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><p style="font:14px Inter,sans-serif;padding:24px">Loading the prototype…</p></div>
+<script>
+{
+const ICONS = {"house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "list-checks": "<path d=\"M13 5h8\" /><path d=\"M13 12h8\" /><path d=\"M13 19h8\" /><path d=\"m3 17 2 2 4-4\" /><path d=\"m3 7 2 2 4-4\" />", "folder-kanban": "<path d=\"M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2\" /><path d=\"M8 10v4\" /><path d=\"M12 10v2\" /><path d=\"M16 10v6\" />", "workflow": "<rect width=\"8\" height=\"8\" x=\"3\" y=\"3\" rx=\"2\" /><path d=\"M7 11v4a2 2 0 0 0 2 2h4\" /><rect width=\"8\" height=\"8\" x=\"13\" y=\"13\" rx=\"2\" />", "images": "<path d=\"m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16\" /><path d=\"M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2\" /><circle cx=\"13\" cy=\"7\" r=\"1\" fill=\"currentColor\" /><rect x=\"8\" y=\"2\" width=\"14\" height=\"14\" rx=\"2\" />", "chart-column": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\" /><path d=\"M18 17V9\" /><path d=\"M13 17V5\" /><path d=\"M8 17v-3\" />", "search": "<path d=\"m21 21-4.34-4.34\" /><circle cx=\"11\" cy=\"11\" r=\"8\" />", "bell": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />", "chevron-left": "<path d=\"m15 18-6-6 6-6\" />", "chevron-right": "<path d=\"m9 18 6-6-6-6\" />", "chevron-down": "<path d=\"m6 9 6 6 6-6\" />", "x": "<path d=\"M18 6 6 18\" /><path d=\"m6 6 12 12\" />", "plus": "<path d=\"M5 12h14\" /><path d=\"M12 5v14\" />", "upload": "<path d=\"M12 3v12\" /><path d=\"m17 8-5-5-5 5\" /><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" />", "folder-up": "<path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\" /><path d=\"M12 10v6\" /><path d=\"m9 13 3-3 3 3\" />", "hard-drive-download": "<path d=\"M10 18h.01\" /><path d=\"M12 2v8\" /><path d=\"m15 7-3 3-3-3\" /><path d=\"M6 18h.01\" /><rect x=\"2\" y=\"14\" width=\"20\" height=\"8\" rx=\"2\" />", "download": "<path d=\"M12 15V3\" /><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /><path d=\"m7 10 5 5 5-5\" />", "ellipsis-vertical": "<circle cx=\"12\" cy=\"12\" r=\"1\" /><circle cx=\"12\" cy=\"5\" r=\"1\" /><circle cx=\"12\" cy=\"19\" r=\"1\" />", "layout-grid": "<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\" />", "list": "<path d=\"M3 5h.01\" /><path d=\"M3 12h.01\" /><path d=\"M3 19h.01\" /><path d=\"M8 5h13\" /><path d=\"M8 12h13\" /><path d=\"M8 19h13\" />", "check": "<path d=\"M20 6 9 17l-5-5\" />", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 6v6l4 2\" />", "triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /><path d=\"M12 9v4\" /><path d=\"M12 17h.01\" />", "circle-alert": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\" /><line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\" />", "info": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 16v-4\" /><path d=\"M12 8h.01\" />", "refresh-cw": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /><path d=\"M21 3v5h-5\" /><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /><path d=\"M8 16H3v5\" />", "rotate-ccw": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /><path d=\"M3 3v5h5\" />", "eye-off": "<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49\" /><path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\" /><path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\" /><path d=\"m2 2 20 20\" />", "eye": "<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\" /><circle cx=\"12\" cy=\"12\" r=\"3\" />", "database": "<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\" /><path d=\"M3 5v14a9 3 0 0 0 18 0V5\" /><path d=\"M3 12a9 3 0 0 0 18 0\" />", "history": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /><path d=\"M3 3v5h5\" /><path d=\"M12 7v5l4 2\" />", "message-square": "<path d=\"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z\" />", "activity": "<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\" />", "shield-check": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /><path d=\"m9 12 2 2 4-4\" />", "external-link": "<path d=\"M15 3h6v6\" /><path d=\"M10 14 21 3\" /><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\" />", "circle-minus": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M8 12h8\" />", "trash-2": "<path d=\"M10 11v6\" /><path d=\"M14 11v6\" /><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" /><path d=\"M3 6h18\" /><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" />", "file-pen": "<path d=\"M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34\" /><path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /><path d=\"M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z\" />", "pen-off": "<path d=\"m10 10-6.157 6.162a2 2 0 0 0-.5.833l-1.322 4.36a.5.5 0 0 0 .622.624l4.358-1.323a2 2 0 0 0 .83-.5L14 13.982\" /><path d=\"m12.829 7.172 4.359-4.346a1 1 0 1 1 3.986 3.986l-4.353 4.353\" /><path d=\"m2 2 20 20\" />", "map-pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /><circle cx=\"12\" cy=\"10\" r=\"3\" />", "arrow-left": "<path d=\"m12 19-7-7 7-7\" /><path d=\"M19 12H5\" />", "arrow-right-left": "<path d=\"m16 3 4 4-4 4\" /><path d=\"M20 7H4\" /><path d=\"m8 21-4-4 4-4\" /><path d=\"M4 17h16\" />", "ban": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M4.929 4.929 19.07 19.071\" />", "cloud-off": "<path d=\"M10.94 5.274A7 7 0 0 1 15.71 10h1.79a4.5 4.5 0 0 1 4.222 6.057\" /><path d=\"M18.796 18.81A4.5 4.5 0 0 1 17.5 19H9A7 7 0 0 1 5.79 5.78\" /><path d=\"m2 2 20 20\" />", "files": "<path d=\"M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8\" /><path d=\"M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z\" /><path d=\"M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1\" />", "image": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /><circle cx=\"9\" cy=\"9\" r=\"2\" /><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />", "file-video": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /><path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /><path d=\"M15.033 13.44a.647.647 0 0 1 0 1.12l-4.065 2.352a.645.645 0 0 1-.968-.56v-4.704a.645.645 0 0 1 .967-.56z\" />", "file-text": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /><path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /><path d=\"M10 9H8\" /><path d=\"M16 13H8\" /><path d=\"M16 17H8\" />", "music": "<path d=\"M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19\" /><circle cx=\"18\" cy=\"16\" r=\"3\" /><circle cx=\"6\" cy=\"19\" r=\"3\" />", "sliders-horizontal": "<path d=\"M10 5H3\" /><path d=\"M12 19H3\" /><path d=\"M14 3v4\" /><path d=\"M16 17v4\" /><path d=\"M21 12h-9\" /><path d=\"M21 19h-5\" /><path d=\"M21 5h-7\" /><path d=\"M8 10v4\" /><path d=\"M8 12H3\" />", "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"m16 9-5.5 5.5L8 12\" />", "circle-dot": "<circle cx=\"12\" cy=\"12\" r=\"1\" /><circle cx=\"12\" cy=\"12\" r=\"10\" />", "compass": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z\" />", "play": "<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\" />", "list-filter": "<path d=\"M2 5h20\" /><path d=\"M6 12h12\" /><path d=\"M9 19h6\" />", "user-round": "<circle cx=\"12\" cy=\"8\" r=\"5\" /><path d=\"M20 21a8 8 0 0 0-16 0\" />"};
+const ART = {"feed": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 240\" preserveAspectRatio=\"xMidYMid slice\"><rect width=\"320\" height=\"240\" fill=\"#2f7a3b\"/><rect y=\"0\" width=\"320\" height=\"70\" fill=\"#1e2b38\"/><g fill=\"#f3d36b\" opacity=\".8\"><circle cx=\"30\" cy=\"30\" r=\"3\"/><circle cx=\"70\" cy=\"22\" r=\"3\"/><circle cx=\"120\" cy=\"34\" r=\"3\"/><circle cx=\"190\" cy=\"24\" r=\"3\"/><circle cx=\"250\" cy=\"32\" r=\"3\"/><circle cx=\"290\" cy=\"20\" r=\"3\"/></g><path d=\"M0 70 H320 V240 H0Z\" fill=\"#358a43\"/><path d=\"M0 70 H320\" stroke=\"#e9f5e6\" stroke-width=\"3\"/><circle cx=\"160\" cy=\"170\" r=\"44\" fill=\"none\" stroke=\"#e9f5e6\" stroke-width=\"3\"/><path d=\"M160 70 V240\" stroke=\"#e9f5e6\" stroke-width=\"3\"/><circle cx=\"200\" cy=\"150\" r=\"9\" fill=\"#ffffff\"/></svg>", "audio": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 240\" preserveAspectRatio=\"xMidYMid slice\"><rect width=\"320\" height=\"240\" fill=\"#e4efe9\"/><g fill=\"#2b7e67\"><rect x=\"60\" y=\"110\" width=\"8\" height=\"20\"/><rect x=\"76\" y=\"92\" width=\"8\" height=\"56\"/><rect x=\"92\" y=\"80\" width=\"8\" height=\"80\"/><rect x=\"108\" y=\"100\" width=\"8\" height=\"40\"/><rect x=\"124\" y=\"70\" width=\"8\" height=\"100\"/><rect x=\"140\" y=\"96\" width=\"8\" height=\"48\"/><rect x=\"156\" y=\"84\" width=\"8\" height=\"72\"/><rect x=\"172\" y=\"104\" width=\"8\" height=\"32\"/><rect x=\"188\" y=\"76\" width=\"8\" height=\"88\"/><rect x=\"204\" y=\"98\" width=\"8\" height=\"44\"/><rect x=\"220\" y=\"88\" width=\"8\" height=\"64\"/><rect x=\"236\" y=\"108\" width=\"8\" height=\"24\"/><rect x=\"252\" y=\"114\" width=\"8\" height=\"12\"/></g></svg>", "story": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 240\" preserveAspectRatio=\"xMidYMid slice\"><rect width=\"320\" height=\"240\" fill=\"#2a1f4d\"/><rect x=\"110\" y=\"14\" width=\"100\" height=\"212\" rx=\"10\" fill=\"#ff7a45\"/><circle cx=\"160\" cy=\"96\" r=\"30\" fill=\"#ffe3d1\"/><rect x=\"126\" y=\"150\" width=\"68\" height=\"8\" rx=\"2\" fill=\"#2a1f4d\"/><rect x=\"134\" y=\"166\" width=\"52\" height=\"6\" rx=\"2\" fill=\"#2a1f4d\" opacity=\".6\"/><path d=\"M152 88 l14 8 -14 8z\" fill=\"#ff7a45\"/></svg>", "doc": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 240\" preserveAspectRatio=\"xMidYMid slice\"><rect width=\"320\" height=\"240\" fill=\"#ece9e2\"/><rect x=\"100\" y=\"20\" width=\"120\" height=\"200\" rx=\"3\" fill=\"#ffffff\"/><rect x=\"114\" y=\"40\" width=\"70\" height=\"10\" fill=\"#21201c\"/><g fill=\"#bcbbb5\"><rect x=\"114\" y=\"62\" width=\"92\" height=\"5\"/><rect x=\"114\" y=\"74\" width=\"88\" height=\"5\"/><rect x=\"114\" y=\"86\" width=\"92\" height=\"5\"/><rect x=\"114\" y=\"98\" width=\"60\" height=\"5\"/><rect x=\"114\" y=\"118\" width=\"92\" height=\"5\"/><rect x=\"114\" y=\"130\" width=\"84\" height=\"5\"/><rect x=\"114\" y=\"142\" width=\"90\" height=\"5\"/></g><rect x=\"114\" y=\"160\" width=\"92\" height=\"44\" fill=\"#0c818f\" opacity=\".25\"/></svg>", "guide": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 240\" preserveAspectRatio=\"xMidYMid slice\"><rect width=\"320\" height=\"240\" fill=\"#e8f2f1\"/><rect x=\"40\" y=\"40\" width=\"110\" height=\"160\" rx=\"3\" fill=\"#0f3b43\"/><rect x=\"170\" y=\"40\" width=\"110\" height=\"74\" rx=\"3\" fill=\"#1b8a96\"/><rect x=\"170\" y=\"126\" width=\"50\" height=\"74\" rx=\"3\" fill=\"#c9a227\"/><rect x=\"230\" y=\"126\" width=\"50\" height=\"74\" rx=\"3\" fill=\"#f3efe4\" stroke=\"#0f3b43\" stroke-width=\"2\"/><rect x=\"56\" y=\"60\" width=\"70\" height=\"10\" fill=\"#f3efe4\"/></svg>", "night": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 240\" preserveAspectRatio=\"xMidYMid slice\"><rect width=\"320\" height=\"240\" fill=\"#101827\"/><path d=\"M40 0 L120 150 L0 150Z M280 0 L200 150 L320 150Z\" fill=\"#fdf6d8\" opacity=\".14\"/><rect x=\"30\" y=\"8\" width=\"20\" height=\"8\" fill=\"#fdf6d8\"/><rect x=\"270\" y=\"8\" width=\"20\" height=\"8\" fill=\"#fdf6d8\"/><path d=\"M0 150 Q160 110 320 150 V240 H0Z\" fill=\"#1f3b2a\"/><path d=\"M0 150 Q160 110 320 150\" stroke=\"#3d6b4c\" stroke-width=\"4\" fill=\"none\"/><g fill=\"#2a3550\"><rect x=\"0\" y=\"118\" width=\"320\" height=\"14\"/></g></svg>", "teaser": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 240\" preserveAspectRatio=\"xMidYMid slice\"><rect width=\"320\" height=\"240\" fill=\"#b3261e\"/><circle cx=\"250\" cy=\"60\" r=\"90\" fill=\"#d9472f\"/><rect x=\"30\" y=\"150\" width=\"150\" height=\"18\" rx=\"2\" fill=\"#fff4ec\"/><rect x=\"30\" y=\"176\" width=\"96\" height=\"10\" rx=\"2\" fill=\"#ffc9b5\"/><circle cx=\"160\" cy=\"96\" r=\"26\" fill=\"#fff4ec\" opacity=\".92\"/><path d=\"M152 84 l18 12 -18 12z\" fill=\"#b3261e\"/></svg>", "palette": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 240\" preserveAspectRatio=\"xMidYMid slice\"><rect width=\"320\" height=\"240\" fill=\"#faf8f3\"/><g><rect x=\"30\" y=\"70\" width=\"52\" height=\"100\" fill=\"#0f3b43\"/><rect x=\"88\" y=\"70\" width=\"52\" height=\"100\" fill=\"#1b8a96\"/><rect x=\"146\" y=\"70\" width=\"52\" height=\"100\" fill=\"#7fd0da\"/><rect x=\"204\" y=\"70\" width=\"52\" height=\"100\" fill=\"#c9a227\"/><rect x=\"262\" y=\"70\" width=\"28\" height=\"100\" fill=\"#b3261e\"/></g><rect x=\"30\" y=\"40\" width=\"90\" height=\"10\" fill=\"#21201c\"/></svg>", "players": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 240\" preserveAspectRatio=\"xMidYMid slice\"><rect width=\"320\" height=\"240\" fill=\"#d9e4ea\"/><circle cx=\"110\" cy=\"90\" r=\"28\" fill=\"#3a4a57\"/><path d=\"M60 240 q50 -110 100 0z\" fill=\"#1b8a96\"/><circle cx=\"210\" cy=\"96\" r=\"26\" fill=\"#5b4636\"/><path d=\"M164 240 q46 -100 92 0z\" fill=\"#0f3b43\"/></svg>", "lockup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 240\" preserveAspectRatio=\"xMidYMid slice\"><rect width=\"320\" height=\"240\" fill=\"#f6f4ee\"/><path d=\"M138 58 h44 v26 a22 22 0 0 1 -44 0z\" fill=\"#c9a227\"/><rect x=\"152\" y=\"104\" width=\"16\" height=\"22\" fill=\"#c9a227\"/><rect x=\"140\" y=\"126\" width=\"40\" height=\"10\" rx=\"2\" fill=\"#8a6d12\"/><rect x=\"98\" y=\"156\" width=\"124\" height=\"14\" rx=\"2\" fill=\"#1d1d1b\"/><rect x=\"120\" y=\"178\" width=\"80\" height=\"8\" rx=\"2\" fill=\"#1d1d1b\" opacity=\".5\"/></svg>", "kv": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 240\" preserveAspectRatio=\"xMidYMid slice\"><rect width=\"320\" height=\"240\" fill=\"#0f3b43\"/><path d=\"M-20 240 L180 0 L260 0 L60 240Z\" fill=\"#14646f\"/><path d=\"M90 240 L290 0 L330 0 L330 40 L160 240Z\" fill=\"#1b8a96\"/><circle cx=\"222\" cy=\"128\" r=\"54\" fill=\"#f3efe4\"/><path d=\"M190 96 l18 14 -6 22 -22 0 -6 -22z M236 86 l20 6 2 20 -18 10 -14 -14z M226 160 l18 -4 12 16 -14 12 -18 -6z\" fill=\"#0f3b43\"/><rect x=\"28\" y=\"34\" width=\"120\" height=\"14\" rx=\"2\" fill=\"#f3efe4\"/><rect x=\"28\" y=\"56\" width=\"82\" height=\"8\" rx=\"2\" fill=\"#7fd0da\"/></svg>", "cutdown": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 240\" preserveAspectRatio=\"xMidYMid slice\"><rect width=\"320\" height=\"240\" fill=\"#23303d\"/><rect x=\"40\" y=\"40\" width=\"240\" height=\"160\" rx=\"6\" fill=\"#334657\"/><circle cx=\"160\" cy=\"120\" r=\"24\" fill=\"#e9eef2\" opacity=\".9\"/><path d=\"M152 108 l18 12 -18 12z\" fill=\"#23303d\"/></svg>"};
+const AURL = {};
+for (const k in ART) AURL[k] = 'data:image/svg+xml,' + encodeURIComponent(ART[k]);
+const ic = (n, s = 16) => `<svg class="icon" data-lucide="${n}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const plural = (n, a, b) => n + ' ' + (n === 1 ? a : (b || a + 's'));
+
+const PEOPLE = { phil: ['Phil Keogh', 'PK'], ana: ['Ana Silva', 'AS'], niamh: ['Niamh Kelly', 'NK'], ciara: ['Ciara Doyle', 'CD'], tom: ['Tom Walsh', 'TW'], jack: ['Jack O’Shea (External)', 'JO'], trigger: ['Push file trigger', 'PT'], you: ['Phil Keogh', 'PK'] };
+const VIEWERS = {
+  phil: { name: 'Phil Keogh', role: 'Requester', session: true, hidden: ['r5'] },
+  ciara: { name: 'Ciara Doyle', role: 'Brand approver', session: true, hidden: ['r4', 'r5'] },
+  jack: { name: 'Jack O’Shea', role: 'External agency, no DAM access', session: false, hidden: ['r5'] }
+};
+const DAM = [
+  { id: 'd1', name: 'WC26_Brand_Guidelines.pdf', ext: 'PDF', art: 'guide', v: 4, at: '02 Nov 2026, 09:30' },
+  { id: 'd2', name: 'WC26_Logo_Lockups.png', ext: 'PNG', art: 'lockup', v: 1, at: '28 Oct 2026, 15:12' },
+  { id: 'd3', name: 'EP_Brand_Video_Sizzle_4k_2026.mp4', ext: 'MP4', art: 'teaser', v: 3, at: '18 Nov 2026, 13:52' },
+  { id: 'd4', name: 'Squad_Portraits_Group_A.jpg', ext: 'JPG', art: 'players', v: 2, at: '21 Nov 2026, 08:45', gate: 'Expired', why: 'Licence ended 30 Nov 2026' },
+  { id: 'd5', name: 'WC26_Colour_Palette.png', ext: 'PNG', art: 'palette', v: 1, at: '02 Oct 2026, 14:27' },
+  { id: 'd6', name: 'Stadium_Night_Wide.jpg', ext: 'JPG', art: 'night', v: 2, at: '30 Oct 2026, 09:14', gate: 'Expired', why: 'Licence ended 08 Oct 2026' },
+  { id: 'd7', name: 'Draw_Ceremony_KV.jpg', ext: 'JPG', art: 'feed', v: 1, at: '06 Dec 2026, 18:30', gate: 'Embargoed', why: 'Embargoed until 15 Jan 2027' },
+  { id: 'd8', name: 'WC26_Anthem_Bed_60s.mp3', ext: 'MP3', art: 'audio', v: 1, at: '01 Oct 2026, 12:00' },
+  { id: 'd9', name: 'WC26_Social_Story_Template.psd', ext: 'PSD', art: 'story', v: 5, at: '04 Dec 2026, 17:40' },
+  { id: 'd10', name: 'WC26_KeyVisual_Master.psd', ext: 'PSD', art: 'kv', v: 6, at: '08 Dec 2026, 16:40' }
+];
+const baseFiles = () => [
+  { id: 'f1', name: 'Hero_Banner_1920x1080.png', ext: 'PNG', art: 'kv', src: 'upload', by: 'phil', at: '7 Dec 14:05', uv: 2, review: 'approved', dam: 'none', facts: 'PNG · 1920 × 1080 px · 4.8 MB', notes: [{ by: 'jack', v: 1, x: 28, y: 38, text: 'Logo needs more clear space on the left.', at: '6 Dec 16:30' }] },
+  { id: 'f2', name: 'EP_Brand_Video_Sizzle_4k_2026.mp4', ext: 'MP4', art: 'teaser', src: 'pull', from: 'd3', srcV: 2, srcNow: 3, by: 'ana', at: '7 Dec 10:15', uv: 3, review: 'approved', dam: 'confirm', facts: 'MP4 · 3840 × 2160 · 0:58 · 612 MB', notes: [] },
+  { id: 'f3', name: 'Social_Cutdown_15s.mp4', ext: 'MP4', art: 'cutdown', src: 'upload', by: 'ana', at: '7 Dec 10:12', uv: 1, review: 'awaiting', dam: 'none', facts: 'MP4 · 1080 × 1920 · 0:15 · 48 MB', notes: [] },
+  { id: 'f4', name: 'Stadium_Night_Still.jpg', ext: 'JPG', art: 'night', src: 'upload', by: 'phil', at: '30 Nov 16:22', uv: 1, review: 'approved', dam: 'draft', damV: 1, facts: 'JPG · 4000 × 2250 px · 6.1 MB', notes: [] },
+  { id: 'f5', name: 'WC26_Product_Copy_Deck.pdf', ext: 'PDF', art: 'doc', src: 'upload', by: 'niamh', at: '8 Dec 11:30', uv: 1, review: 'awaiting', dam: 'none', facts: 'PDF · 14 pages · 2.2 MB', notes: [] }
+];
+const baseRefs = () => [
+  { id: 'r1', from: 'd1', name: 'WC26_Brand_Guidelines.pdf', ext: 'PDF', art: 'guide', v: 4, saved: 4, at: '02 Nov 2026', facts: 'PDF · 32 pages · 18.6 MB' },
+  { id: 'r2', from: 'd2', name: 'WC26_Logo_Lockups.png', ext: 'PNG', art: 'lockup', v: 1, saved: 1, at: '28 Oct 2026', facts: 'PNG · 6000 × 3000 px · 3.4 MB' },
+  { id: 'r3', from: 'd3', name: 'EP_Brand_Video_Sizzle_4k_2026.mp4', ext: 'MP4', art: 'teaser', v: 3, saved: 2, at: '18 Nov 2026', facts: 'MP4 · 3840 × 2160 · 612 MB' },
+  { id: 'r4', from: 'd4', name: 'Squad_Portraits_Group_A.jpg', ext: 'JPG', art: 'players', v: 2, saved: 2, at: '21 Nov 2026', facts: 'JPG · 5200 × 3400 px · 14 MB', gate: 'Expired', why: 'Licence ended 30 Nov 2026' },
+  { id: 'r5', from: 'd7', name: 'Draw_Ceremony_KV.jpg', ext: 'JPG', art: 'feed', v: 1, saved: 1, at: '06 Dec 2026', facts: 'JPG', gate: 'Embargoed', why: 'Embargoed until 15 Jan 2027' }
+];
+const baseHistory = () => [
+  { at: '8 Dec 11:30', by: 'niamh', what: 'Uploaded', file: 'WC26_Product_Copy_Deck.pdf' },
+  { at: '7 Dec 14:05', by: 'phil', what: 'Uploaded Unity v2', file: 'Hero_Banner_1920x1080.png' },
+  { at: '7 Dec 10:15', by: 'ana', what: 'Uploaded Unity v3', file: 'EP_Brand_Video_Sizzle_4k_2026.mp4' },
+  { at: '7 Dec 10:12', by: 'ana', what: 'Uploaded', file: 'Social_Cutdown_15s.mp4' },
+  { at: '6 Dec 16:30', by: 'jack', what: 'Added note 1 on v1', file: 'Hero_Banner_1920x1080.png' },
+  { at: '6 Dec 16:20', by: 'phil', what: 'Uploaded', file: 'Hero_Banner_1920x1080.png' },
+  { at: '5 Dec 09:40', by: 'ana', what: 'Pulled from the DAM at v2, logged in the DAM against Ana', file: 'EP_Brand_Video_Sizzle_4k_2026.mp4' },
+  { at: '2 Dec 09:00', by: 'trigger', what: 'Pushed to the DAM as a new asset, v1, draft (with metadata)', file: 'Stadium_Night_Still.jpg' },
+  { at: '30 Nov 16:22', by: 'phil', what: 'Uploaded', file: 'Stadium_Night_Still.jpg' }
+];
+const fresh = () => ({
+  viewer: 'phil', step: 'production', filesState: 'normal', refState: 'ready', rights: 'enforced', pushMeta: 'with', landing: 'draft',
+  grant: false, lock: false, theme: 'auto', view: 'mosaic',
+  files: baseFiles(), refs: baseRefs(), history: baseHistory(),
+  sel: [], menu: null, modal: null, lb: null, toast: '', ctlOpen: false,
+  guide: { on: true, i: 0, min: false }, pickSel: [], rv: { filter: 'awaiting', q: '', sel: [] }, uploadsRunning: false
+});
+let S = fresh();
+
+const now = () => { const d = new Date(); return d.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()] + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const viewer = () => VIEWERS[S.viewer];
+const editable = () => S.step === 'production' && S.viewer !== 'jack';
+const okFiles = () => S.files.filter((f) => f.state !== 'uploading' && f.state !== 'failed');
+const batchOn = () => S.files.length > 20;
+const log = (what, file, by) => S.history.unshift({ at: now(), by: by || 'you', what, file });
+let toastT;
+const say = (msg) => { S.toast = msg; clearTimeout(toastT); toastT = setTimeout(() => { S.toast = ''; render(); }, 4200); };
+
+/* ---------- small parts ---------- */
+const btn = (tier, label, act, extra = '', size = '2') => `<button class="sd-button" data-scale="Button" data-tier="${tier}" data-size="${size}" ${act ? `data-act="${act}"` : ''} ${extra}>${label}</button>`;
+const reviewBadge = (f) => f.review === 'approved' ? `<span class="badge" data-scale="StatusBadge" data-status="complete" data-size="1">${ic('check', 12)}Approved</span>`
+  : f.review === 'rejected' ? `<span class="badge" data-scale="StatusBadge" data-status="cancelled" data-size="1">${ic('x', 12)}Rejected</span>`
+  : `<span class="badge" data-scale="StatusBadge" data-status="review" data-size="1">${ic('clock', 12)}Awaiting review</span>`;
+const damBadge = (f) => {
+  if (f.dam === 'live') return `<span class="sd-badge" data-scale="Badge" data-status="success" data-size="1">${ic('database', 12)}DAM v${f.damV} · live</span>`;
+  if (f.dam === 'draft') return `<span class="badge" data-scale="StatusBadge" data-status="draft" data-size="1">${ic('database', 12)}DAM v${f.damV} · draft</span>`;
+  if (f.dam === 'confirm') return `<button class="sd-badge" data-scale="Badge" data-status="warning" data-size="1" data-act="checkin" data-id="${f.id}" style="cursor:pointer;font:inherit;font-size:var(--size-0)">${ic('triangle-alert', 12)}Source updated · confirm</button>`;
+  if (f.dam === 'ready') return `<span class="sd-badge" data-scale="Badge" data-status="info" data-size="1">${ic('check', 12)}Checks in as v${f.srcNow + 1}</span>`;
+  if (f.dam === 'asnew') return `<span class="sd-badge" data-scale="Badge" data-status="info" data-size="1">Pushes as a new asset</span>`;
+  return '';
+};
+const who = (k) => `<span class="av sm" aria-hidden="true">${PEOPLE[k][1]}</span>${esc(PEOPLE[k][0])}`;
+
+/* ---------- header and form ---------- */
+function header() {
+  const v = viewer();
+  const submitted = S.step !== 'production';
+  return `<header class="top">
+    <div style="min-width:0"><div class="crumb">Campaign requests · WC26-0142</div><h1>Campaign asset request</h1></div>
+    <span class="badge" data-scale="StatusBadge" data-status="${submitted ? 'review' : 'progress'}">${ic('circle-dot', 12)}${submitted ? 'Brand sign-off' : 'Asset production'}</span>
+    <span class="spacer"></span>
+    <span class="crumb">${submitted ? 'Step 3 of 4 · with Ciara Doyle' : 'Step 2 of 4 · Next: Brand sign-off'}</span>
+    <span class="chip-viewer" id="viewer-chip"><span class="av sm">${esc(PEOPLE[S.viewer === 'jack' ? 'jack' : S.viewer][1])}</span>Viewing as ${esc(v.name)}</span>
+    ${submitted || S.viewer === 'jack' ? '' : btn('secondary', 'Save', 'save') + btn('primary', 'Submit step', 'submit', 'id="submit-btn"')}
+  </header>
+  <div class="tabs" data-scale="Tabs" role="tablist" style="padding:0 var(--space-6);background:var(--surface-raised)">
+    <button class="tab" role="tab" aria-selected="true">Details</button><button class="tab" role="tab" aria-selected="false">Activity</button>
+  </div>`;
+}
+function formDetails() {
+  const fld = (l, v) => `<label class="field-row" data-scale="FormElement" style="gap:var(--space-1)"><span class="label">${l}</span><span class="sd-text-field" data-scale="TextField" data-size="2"><input value="${v}" ${editable() ? '' : 'disabled'} aria-label="${l}"></span></label>`;
+  return `<section class="form-card" aria-labelledby="fd-h">
+    <div class="field-head"><h2 id="fd-h" class="field-label">Form details</h2><span class="spacer"></span><span class="crumb" style="display:inline-flex;gap:var(--space-1);align-items:center">${ic('arrow-right-left', 14)}Mapped to DAM details by Connection Manager when files are pushed with metadata</span></div>
+    <div class="field-list" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">${fld('Client', 'FIFA')}${fld('Brand', 'FIFA World Cup 2026')}${fld('Market', 'United Kingdom')}${fld('Usage', 'Paid social')}</div>
+  </section>`;
+}
+
+/* ---------- Files 2.0 ---------- */
+function fileCard(f) {
+  const ed = editable();
+  const sel = S.sel.includes(f.id);
+  const up = f.state === 'uploading', failed = f.state === 'failed', ok = !up && !failed;
+  const menuOpen = S.menu === 'f:' + f.id;
+  const srcLine = f.src === 'pull'
+    ? `<span class="detail">${ic('hard-drive-download', 12)}<span class="truncate">Pulled from DAM v${f.srcV}${S.lock ? ' · checked out by this form' : ''}</span></span>`
+    : '';
+  return `<div class="planned-asset-card ov" data-scale="PlannedAssetCard" aria-selected="${sel}" id="card-${f.id}">
+    <span class="thumb">
+      <img src="${AURL[f.art]}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;opacity:${ok ? 1 : 0.45}">
+      ${ok ? `<button class="hit" data-act="open-file" data-id="${f.id}" aria-label="Open ${esc(f.name)} in the Unity previewer"></button>` : ''}
+      ${ok && ed ? `<label class="tl chip-on-media"><input type="checkbox" class="sd-checkbox" data-scale="Checkbox" data-act="sel" data-id="${f.id}" ${sel ? 'checked' : ''} aria-label="Select ${esc(f.name)}"></label>` : ''}
+      ${ok ? `<span class="tr"><button class="sd-icon-button chip-on-media" data-scale="IconButton" data-tier="ghost" data-size="1" data-act="menu" data-id="f:${f.id}" aria-haspopup="menu" aria-expanded="${menuOpen}" aria-label="More actions for ${esc(f.name)}">${ic('ellipsis-vertical', 14)}</button></span>` : ''}
+      ${f.gate ? `<span class="bl sd-badge" data-scale="Badge" data-status="error" data-size="1">${f.gate}</span>` : ''}
+      <span class="br filetype-badge">${f.ext}</span>
+      ${up ? `<span class="progress" role="progressbar" aria-label="Upload progress" aria-valuenow="${f.pct}"><span style="width:${f.pct}%"></span></span>` : ''}
+    </span>
+        ${menuOpen ? `<div class="sd-dropdown-menu pop card-pop" data-scale="DropdownMenu" role="menu" style="width:220px">
+          <button class="item" role="menuitem" data-act="open-file" data-id="${f.id}">${ic('eye')}<span>Open in previewer</span></button>
+          <button class="item" role="menuitem" data-act="download" data-id="${f.id}">${ic('download')}<span>Download</span></button>
+          ${ed ? `<button class="item" role="menuitem" data-act="new-version" data-id="${f.id}">${ic('upload')}<span>Upload new version<span class="sub">Becomes Unity v${f.uv + 1}</span></span></button><div class="separator"></div>
+          <button class="item" role="menuitem" data-act="ask-remove" data-id="${f.id}" style="color:var(--error-11)">${ic('trash-2')}<span>Remove from field</span></button>` : ''}
+        </div>` : ''}
+    <span class="meta">
+      <span class="name truncate" title="${esc(f.name)}">${esc(f.name)}</span>
+      ${ok ? `<span class="detail" style="white-space:nowrap"><span class="av sm" aria-hidden="true">${PEOPLE[f.by][1]}</span><span class="truncate">${esc(PEOPLE[f.by][0])} · ${f.at.split(' ').slice(0, 2).join(' ')} · v${f.uv}</span></span>${srcLine}
+      <span class="row">${reviewBadge(f)}${damBadge(f)}</span>` : up ? `<span class="detail">Uploading ${f.pct}% · in the background</span>`
+      : `<span class="row"><span class="sd-badge" data-scale="Badge" data-status="error" data-size="1">${ic('circle-alert', 12)}Upload failed</span>${btn('tertiary', 'Retry', 'retry', `data-id="${f.id}"`, '1')}</span>`}
+    </span>
+  </div>`;
+}
+function listTable() {
+  const rows = S.files.map((f) => {
+    const ok = !f.state;
+    return `<tr aria-selected="${S.sel.includes(f.id)}">
+      <td>${ok && editable() ? `<input type="checkbox" class="sd-checkbox" data-act="sel" data-id="${f.id}" ${S.sel.includes(f.id) ? 'checked' : ''} aria-label="Select ${esc(f.name)}">` : ''}</td>
+      <td><div class="cell"><span class="mini"><img src="${AURL[f.art]}" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></span><button class="sd-button" data-tier="ghost" data-size="1" data-act="open-file" data-id="${f.id}" style="font-weight:500;color:var(--text-default);max-width:260px"><span class="truncate">${esc(f.name)}</span></button><span class="filetype-badge">${f.ext}</span></div></td>
+      <td>${f.src === 'pull' ? 'DAM v' + f.srcV : 'Uploaded'}</td><td>v${f.uv}</td>
+      <td><div class="cell">${ok ? reviewBadge(f) : f.state === 'failed' ? 'Upload failed' : 'Uploading'}</div></td>
+      <td><div class="cell">${damBadge(f) || '<span class="muted">Not in the DAM</span>'}</div></td>
+      <td><div class="cell muted">${esc(PEOPLE[f.by][0])} · ${f.at}</div></td></tr>`;
+  }).join('');
+  return `<div style="overflow-x:auto"><table class="files-table" data-scale="Grid"><thead><tr><th scope="col" style="width:4%"><span class="vh">Select</span></th><th scope="col" style="width:32%">File</th><th scope="col" style="width:10%">Source</th><th scope="col" style="width:6%">Unity</th><th scope="col" style="width:14%">Review</th><th scope="col" style="width:16%">DAM</th><th scope="col" style="width:18%">Added</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function batchSummary() {
+  const all = S.files, ok = okFiles();
+  const c = (r) => ok.filter((f) => f.review === r).length;
+  const up = all.filter((f) => f.state === 'uploading').length, failed = all.filter((f) => f.state === 'failed').length;
+  const batch = all.filter((f) => f.batch), done = batch.length - up;
+  const pct = (n) => (n / all.length * 100).toFixed(1) + '%';
+  return `<div id="batch-sum" style="display:flex;flex-direction:column;gap:var(--space-4);padding:var(--space-4);border-radius:var(--radius-card);background:var(--surface-subtle);border:var(--border-width) solid var(--border-subtle)">
+    <div style="display:flex;align-items:flex-end;gap:var(--space-6);flex-wrap:wrap">
+      <div><div style="font-size:var(--size-6);line-height:var(--lh-5);font-weight:600">${all.length} files</div><div class="crumb">${['JPG', 'MP4', 'PNG', 'PDF'].map((e) => [e, all.filter((f) => f.ext === e).length]).filter((x) => x[1]).map((x) => x[1] + ' ' + x[0]).join(' · ')}</div></div>
+      ${[['ok', c('approved'), 'Approved'], ['no', c('rejected'), 'Rejected'], ['wait', c('awaiting'), 'Awaiting review']].map((x) => `<div><div style="font-size:var(--size-4);line-height:var(--lh-4);font-weight:600">${x[1]}</div><div class="crumb" style="display:flex;gap:var(--space-1);align-items:center"><span class="dot ${x[0]}"></span>${x[2]}</div></div>`).join('')}
+      <span class="spacer"></span>${btn('secondary', ic('layout-grid') + 'Open review', 'open-review', 'id="open-review"')}
+    </div>
+    <div class="track" role="img" aria-label="${c('approved')} approved, ${c('rejected')} rejected, ${c('awaiting')} awaiting review"><span class="ok" style="width:${pct(c('approved'))}"></span><span class="no" style="width:${pct(c('rejected'))}"></span><span class="wait" style="width:${pct(c('awaiting'))}"></span></div>
+    ${up ? `<div style="display:flex;align-items:center;gap:var(--space-3);font-size:var(--size-1);color:var(--text-muted)">${ic('upload', 14)}<span style="white-space:nowrap">Uploading ${done} of ${batch.length}</span><div class="track" style="flex:1 1 auto;height:var(--space-1)"><span class="up" style="width:${(done / Math.max(1, batch.length) * 100).toFixed(1)}%"></span></div><span style="white-space:nowrap">Carries on if you leave this page</span></div>` : ''}
+    ${failed ? `<div class="sd-callout" data-scale="Callout" data-status="error">${ic('circle-alert')}<div class="body"><b>${plural(failed, 'file')} failed to upload.</b> Nothing else is affected.</div>${btn('secondary', ic('rotate-ccw', 14) + 'Retry failed', 'retry-all', '', '1')}</div>` : ''}
+  </div>`;
+}
+function filesField() {
+  const ed = editable(), ok = okFiles();
+  const n = (fn) => ok.filter(fn).length;
+  const head = `<div class="field-head">
+    <div style="flex:1 1 320px;min-width:0"><h2 id="files-h" class="field-label"><span class="req">* </span>Campaign files</h2>
+      <p class="field-help">Files being worked on. They stay Unity files until the Push file trigger sends approved files to the DAM.</p>
+      ${S.filesState === 'normal' && !batchOn() ? `<div class="field-summary" style="margin-top:var(--space-2)"><span>${plural(S.files.length, 'file')}</span><span style="display:inline-flex;gap:var(--space-1);align-items:center"><span class="dot ok"></span>${n((f) => f.review === 'approved')} approved</span><span style="display:inline-flex;gap:var(--space-1);align-items:center"><span class="dot no"></span>${n((f) => f.review === 'rejected')} rejected</span><span style="display:inline-flex;gap:var(--space-1);align-items:center"><span class="dot wait"></span>${n((f) => f.review === 'awaiting')} awaiting</span>${n((f) => f.dam === 'confirm') ? `<span style="color:var(--warning-11)">${n((f) => f.dam === 'confirm')} to confirm</span>` : ''}<span>${n((f) => f.dam === 'draft' || f.dam === 'live')} in the DAM</span></div>` : ''}
+    </div>
+    ${!ed && S.step !== 'production' ? `<span class="sd-badge" data-scale="Badge">${ic('pen-off', 12)}Read-only at Brand sign-off</span>` : ''}
+    ${btn('tertiary', ic('history') + 'View history', 'history', 'id="history-btn"')}
+    ${S.filesState === 'normal' && !batchOn() ? `<div class="view-toggle" data-scale="ViewToggle" role="group" aria-label="View"><button aria-pressed="${S.view === 'mosaic'}" aria-label="Mosaic view" data-act="view" data-v="mosaic">${ic('layout-grid')}</button><button aria-pressed="${S.view === 'list'}" aria-label="List view" data-act="view" data-v="list">${ic('list')}</button></div>` : ''}
+    ${ed ? `<div class="menu-wrap" id="add-files">${btn('secondary', ic('plus') + 'Add files' + ic('chevron-down', 14), 'menu', `data-id="add" aria-haspopup="menu" aria-expanded="${S.menu === 'add'}"`)}
+      ${S.menu === 'add' ? `<div class="sd-dropdown-menu pop" data-scale="DropdownMenu" role="menu" style="width:300px">
+        <button class="item" role="menuitem" data-act="upload-one">${ic('upload')}<span>Upload from computer<span class="sub">Added as Unity files. Drag and drop works too.</span></span></button>
+        <button class="item" role="menuitem" data-act="open-pull" data-mode="files">${ic('hard-drive-download')}<span>Pull from the DAM<span class="sub">Copies files in, checked against your DAM rights</span></span></button>
+        <div class="separator"></div>
+        <button class="item" role="menuitem" data-act="upload-folder">${ic('folder-up')}<span>Upload a folder<span class="sub">Demo: 100 files. Folder upload still to confirm with Uppy.</span></span></button>
+      </div>` : ''}</div>` : ''}
+  </div>`;
+  let body;
+  if (S.filesState === 'empty') body = `<div class="empty-state" data-scale="EmptyState" data-size="panel">${ic('files', 22)}<span class="heading">No files yet</span><span class="body">Upload files from your computer or pull them from the DAM. Drop files here to upload.</span></div>${S.submitTried ? `<span style="font-size:var(--size-1);color:var(--error-11);display:flex;gap:var(--space-1);align-items:center">${ic('circle-alert', 14)}Add at least one file before you submit this step.</span>` : ''}`;
+  else if (batchOn()) body = batchSummary();
+  else if (S.view === 'list') body = listTable();
+  else body = `<div class="cards">${S.files.map(fileCard).join('')}${ed ? `<button class="planned-asset-card" data-scale="PlannedUploadDropZone" data-act="menu" data-id="add" style="border-style:dashed;background:var(--surface-subtle);align-items:center;justify-content:center;gap:var(--space-2);min-height:220px;font:inherit;color:var(--text-muted);cursor:pointer">${ic('upload', 20)}<span style="font-weight:500;color:var(--text-default)">Drop files here</span><span style="font-size:var(--size-1)">or use Add files</span></button>` : ''}</div>`;
+  const bar = S.sel.length ? `<div class="bulkdock"><div class="planned-bulk-action-bar" data-scale="PlannedBulkActionBar" role="toolbar" aria-label="Selected files">
+      <span class="count"><span class="num">${S.sel.length}</span>selected</span><button class="clear" data-act="clear-sel" aria-label="Clear selection">${ic('x', 14)}</button><span class="sep"></span>
+      <button class="act" data-act="bulk-approve">${ic('check', 14)}Approve</button><button class="act" data-act="bulk-reject">${ic('x', 14)}Reject</button><button class="act" data-act="bulk-download">${ic('download', 14)}Download</button><button class="act" data-act="ask-remove">${ic('trash-2', 14)}Remove</button>
+    </div></div>` : '';
+  const foot = `<div class="field-foot"><span><b>Batch</b> view above 20 files</span><span><b>Push</b> Push file ${S.pushMeta === 'with' ? 'with metadata, landing as ' + S.landing : 'without metadata, always a draft'}, at Submit step</span><span><b>Rights on pull</b> ${S.rights === 'enforced' ? 'enforced' : 'ignored (admin setting)'}</span><span><b>Audit</b> every change, with who and when</span></div>`;
+  return `<section class="form-card" id="files-field" aria-labelledby="files-h" data-scale="LocalFiles2Field">${head}${body}${foot}${bar}</section>`;
+}
+
+/* ---------- Reference files ---------- */
+function refVisible(r) {
+  const v = viewer();
+  if (!v.session) return S.grant && r.id !== 'r5' ? 'grant' : false;
+  if (v.hidden.includes(r.id)) return S.grant && r.id !== 'r5' ? 'grant' : false;
+  return 'own';
+}
+function refCard(r, how) {
+  const ed = editable();
+  const menuOpen = S.menu === 'r:' + r.id;
+  const noDl = r.gate ? r.why : how === 'grant' ? 'View only: download follows DAM rights' : !viewer().session ? 'No DAM access' : '';
+  return `<div class="planned-asset-card ov" data-scale="PlannedAssetCard" id="ref-${r.id}">
+    <span class="thumb">
+      <img src="${AURL[r.art]}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">
+      <button class="hit" data-act="open-ref" data-id="${r.id}" aria-label="Open ${esc(r.name)} in the DAM lightbox"></button>
+      <span class="tr"><button class="sd-icon-button chip-on-media" data-scale="IconButton" data-tier="ghost" data-size="1" data-act="menu" data-id="r:${r.id}" aria-haspopup="menu" aria-expanded="${menuOpen}" aria-label="More actions for ${esc(r.name)}">${ic('ellipsis-vertical', 14)}</button></span>
+      ${r.gate ? `<span class="bl sd-badge" data-scale="Badge" data-status="${r.gate === 'Expired' ? 'error' : 'warning'}" data-size="1">${r.gate}</span>` : ''}
+      <span class="br filetype-badge">${r.ext}</span>
+    </span>
+      ${menuOpen ? `<div class="sd-dropdown-menu pop card-pop" data-scale="DropdownMenu" role="menu" style="width:250px">
+        <button class="item" role="menuitem" ${viewer().session ? '' : 'disabled style="opacity:.55"'}>${ic('external-link')}<span>Open in the DAM</span></button>
+        <button class="item" role="menuitem" ${noDl ? 'disabled style="opacity:.55"' : 'data-act="download"'}>${ic('download')}<span>Download${noDl ? `<span class="sub">${esc(noDl)}</span>` : ''}</span></button>
+        ${ed ? `<div class="separator"></div><button class="item" role="menuitem" data-act="remove-ref" data-id="${r.id}">${ic('circle-minus')}<span>Remove from this field<span class="sub">The asset stays in the DAM</span></span></button>` : ''}
+      </div>` : ''}
+    <span class="meta"><span class="name truncate" title="${esc(r.name)}">${esc(r.name)}</span>
+      <span class="detail">v${r.v} · ${r.v !== r.saved ? 'v' + r.saved + ' at last save' : r.at}</span>
+      ${r.v !== r.saved || how === 'grant' ? `<span class="row">${r.v !== r.saved ? `<span class="sd-badge" data-scale="Badge" data-status="info" data-size="1">${ic('refresh-cw', 12)}Updated since last save</span>` : ''}${how === 'grant' ? `<span class="sd-badge" data-scale="Badge" data-size="1">${ic('eye', 12)}View only</span>` : ''}</span>` : ''}
+    </span>
+  </div>`;
+}
+function lightbox() {
+  const vis = S.refs.filter((r) => refVisible(r));
+  const r = S.refs.find((x) => x.id === S.lb.id);
+  const i = vis.indexOf(r);
+  const how = refVisible(r);
+  const dlWhy = r.gate ? r.why : how === 'grant' ? 'View only: download follows DAM rights' : '';
+  const tab = S.lb.tab;
+  const versions = Array.from({ length: r.v }, (_, k) => r.v - k).map((v) => `<div class="list-row"><b>v${v}</b><span class="muted">${v === r.v ? r.at : v === r.saved ? '01 Nov 2026' : 'Earlier'}</span><span class="spacer"></span>${v === r.v ? '<span class="sd-badge" data-size="1">Current · shown on this form</span>' : ''}${v === r.saved && v !== r.v ? '<span class="sd-badge" data-status="info" data-size="1">Recorded at last save</span>' : ''}</div>`).join('');
+  return `<div class="lb" data-scale="LocalDamLightbox" role="dialog" aria-label="${esc(r.name)}" id="lightbox">
+    <header style="display:flex;align-items:center;gap:var(--space-3);padding:var(--space-2) var(--space-3);border-bottom:var(--border-width) solid var(--border-default);flex-wrap:wrap">
+      <span style="display:inline-flex;align-items:center;gap:var(--space-1);font-size:var(--size-1);color:var(--text-muted)"><button class="sd-icon-button" data-tier="ghost" data-act="lb-step" data-d="-1" aria-label="Previous asset">${ic('chevron-left')}</button><span><b style="color:var(--text-default)">${i + 1}</b> of ${vis.length}</span><button class="sd-icon-button" data-tier="ghost" data-act="lb-step" data-d="1" aria-label="Next asset">${ic('chevron-right')}</button></span>
+      <div style="min-width:0"><div style="font-weight:600" class="truncate">${esc(r.name)}</div><div class="crumb">${r.facts} · v${r.v}</div></div>
+      <span class="spacer"></span>
+      ${btn('primary', ic('download') + 'Download', dlWhy ? '' : 'download', dlWhy ? `disabled title="${esc(dlWhy)}"` : '')}
+      <button class="sd-icon-button" data-tier="ghost" data-act="lb-close" aria-label="Close and go back to the field">${ic('x')}</button>
+    </header>
+    ${dlWhy ? `<div class="sd-callout" data-status="${r.gate ? 'error' : 'info'}" style="border-radius:0;border-width:0 0 1px">${ic(r.gate ? 'ban' : 'eye')}<div class="body"><b>${r.gate ? 'Download blocked.' : 'View only.'}</b> ${esc(dlWhy)}.</div></div>` : ''}
+    ${r.v !== r.saved ? `<div class="sd-callout" data-status="info" style="border-radius:0;border-width:0 0 1px">${ic('refresh-cw')}<div class="body"><b>Updated since last save.</b> This form recorded v${r.saved} when it was last saved. You are seeing v${r.v}, the DAM’s current version.</div>${btn('tertiary', 'See versions', 'lb-tab', 'data-t="versions"', '1')}</div>` : ''}
+    <div class="lb-body">
+      <div class="stage" style="min-height:300px"><span class="tag-on-media">Viewing v${r.v}</span><div class="media" style="width:min(100%,560px)"><img src="${AURL[r.art]}" alt="${esc(r.name)}"></div></div>
+      <div class="tabbed-panel side" data-scale="TabbedPanel" data-orientation="vertical">
+        <div class="rail" role="tablist" aria-label="Panels">
+          ${[['details', 'info', 'Details'], ['rights', 'shield-check', 'Rights'], ['versions', 'history', 'Versions']].map((t) => `<button role="tab" aria-selected="${tab === t[0]}" aria-label="${t[2]}" title="${t[2]}" data-act="lb-tab" data-t="${t[0]}">${ic(t[1], 18)}</button>`).join('')}
+        </div>
+        <div class="content" role="tabpanel">
+          ${tab === 'versions' ? `<h3 class="panel-title">Versions</h3>${versions}<p class="crumb" style="margin:0">References follow the DAM’s current version. The form records the exact version each time it is saved, so earlier approvals keep their evidence.</p>`
+          : tab === 'rights' ? `<h3 class="panel-title">Rights</h3><div class="field-list" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="field-row"><span class="label">Status</span><span class="value">${r.gate || 'Cleared'}</span></div><div class="field-row"><span class="label">Territory</span><span class="value">Global</span></div><div class="field-row"><span class="label">Channels</span><span class="value">Paid social, Organic, Web</span></div><div class="field-row"><span class="label">Licence ends</span><span class="value">${r.gate === 'Expired' ? '30 Nov 2026' : '31 Jul 2027'}</span></div><div class="field-row" style="grid-column:1/-1"><span class="label">Your access</span><span class="value">${how === 'grant' ? 'View only, through this form' : r.gate ? 'View; download blocked' : 'View and download'}</span></div></div>`
+          : `<h3 class="panel-title">Details</h3><div class="field-list" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="field-row"><span class="label">Folder</span><span class="value">FIFA World Cup 2026</span></div><div class="field-row"><span class="label">Client</span><span class="value">FIFA</span></div><div class="field-row"><span class="label">Asset type</span><span class="value">${r.ext === 'PDF' ? 'Guidelines' : r.ext === 'MP4' ? 'Video' : 'Image'}</span></div><div class="field-row"><span class="label">Modified</span><span class="value">${r.at}</span></div></div><p class="crumb" style="margin:0">Details are read-only here. Edit them in the DAM.</p>`}
+        </div>
+      </div>
+    </div>
+    <footer class="lb-foot"><span><span class="kbd">←</span> <span class="kbd">→</span> Assets</span><span><span class="kbd">+</span> <span class="kbd">−</span> Zoom</span><span><span class="kbd">0</span> Fit</span><span><span class="kbd">Esc</span> Close</span></footer>
+  </div>`;
+}
+function refField() {
+  const v = viewer(), ed = editable();
+  const vis = S.refs.map((r) => [r, refVisible(r)]).filter((x) => x[1]);
+  const hidden = S.refs.length - vis.length;
+  const upd = S.refs.filter((r) => r.v !== r.saved && refVisible(r)).length;
+  let inner;
+  if (S.refState === 'loading') inner = `<div class="cards ref" aria-busy="true" aria-label="Loading assets from the DAM">${[80, 64, 72, 56].map((w) => `<div style="display:flex;flex-direction:column;gap:var(--space-2)"><div class="planned-skeleton" data-scale="PlannedSkeleton" style="aspect-ratio:4/3"></div><div class="planned-skeleton" style="height:var(--space-3);width:${w}%"></div></div>`).join('')}</div>`;
+  else if (S.refState === 'error') inner = `<div class="empty-state" data-scale="EmptyState" data-tone="error">${ic('cloud-off', 22)}<span class="heading">Couldn’t load assets from the DAM</span><span class="body">The ${S.refs.length} assets on this form are safe. Try again, or open them in the DAM.</span>${btn('secondary', ic('rotate-ccw') + 'Try again', 'ref-retry')}</div>`;
+  else if (S.refState === 'empty' || !S.refs.length) inner = `<div class="empty-state" data-scale="EmptyState">${ic('images', 22)}<span class="heading">No reference assets yet</span><span class="body">Pick the brand references this request must follow. Nothing is copied: the DAM shows them as each viewer is allowed to see them.</span>${ed ? btn('secondary', ic('plus') + 'Add from DAM', 'open-pull', 'data-mode="refs"') : ''}</div>`;
+  else if (!v.session && !S.grant) inner = `<div style="display:flex;flex-direction:column">${S.refs.filter((r) => !v.hidden.includes(r.id)).map((r) => `<div class="list-row">${ic('image', 14)}<span class="truncate" style="flex:1 1 auto">${esc(r.name)}</span><span class="muted">v${r.saved} at last save</span></div>`).join('')}<p class="crumb" style="margin:var(--space-2) 0 0">No DAM session (external viewer, PDF export, email, mobile): names with a placeholder icon, no thumbnails, no downloads.${S.refs.filter((r) => v.hidden.includes(r.id)).length ? ' ' + plural(S.refs.filter((r) => v.hidden.includes(r.id)).length, 'more asset') + ' left out.' : ''}</p></div>`;
+  else if (S.lb) inner = lightbox();
+  else inner = `<div class="frame-bar"><span style="font-weight:600">${plural(vis.length, 'asset')}</span>${upd ? `<span class="crumb">${upd} updated since last save</span>` : ''}<span class="spacer"></span><span class="crumb" style="display:inline-flex;gap:var(--space-1);align-items:center">${ic('shield-check', 14)}Rights and access checked live for ${esc(v.name)}</span>${ed ? btn('secondary', ic('plus') + 'Add from DAM', 'open-pull', 'data-mode="refs" id="add-ref"') : ''}</div>
+    <div class="cards ref">${vis.map(([r, how]) => refCard(r, how)).join('')}${hidden ? `<div class="planned-asset-card" data-scale="LocalRestrictedPlaceholder" id="ref-hidden" style="border-style:dashed;background:var(--surface-subtle)"><span class="thumb empty" style="background:transparent">${ic('eye-off', 22)}</span><span class="meta"><span class="name">${plural(hidden, 'asset')} you can’t access</span><span class="detail" style="white-space:normal">No access in the DAM. No thumbnails, titles or file names are shown.</span></span></div>` : ''}</div>`;
+  return `<section class="form-card" id="ref-field" aria-labelledby="ref-h" data-scale="LocalReferenceFilesField">
+    <div class="field-head"><div style="flex:1 1 320px;min-width:0"><h2 id="ref-h" class="field-label">DAM reference materials</h2><p class="field-help">Reference files. The DAM itself, shown in the form: nothing is copied, and it follows the DAM’s latest version.</p></div>
+      ${S.grant ? `<span class="sd-badge" data-scale="Badge" data-status="info">${ic('eye', 12)}View only for all form users</span>` : ''}
+      ${!ed && S.step !== 'production' ? `<span class="sd-badge" data-scale="Badge">${ic('pen-off', 12)}Read-only at Brand sign-off</span>` : ''}</div>
+    <div class="annotation-frame" style="padding:var(--space-4);display:flex;flex-direction:column;gap:var(--space-3)"><span class="annotation-tag">Rendered by the DAM in one iframe · hidden collection, read-only</span>${inner}</div>
+    <div class="field-foot"><span><b>Versions</b> follow the DAM’s latest, recorded at each save</span><span><b>Access</b> checked live for whoever is viewing</span><span><b>Show to all form users</b> ${S.grant ? 'on, view only' : 'off'}</span></div>
+  </section>`;
+}
+
+/* ---------- dialogs ---------- */
+function dialog(w, title, sub, body, foot, id) {
+  return `<div class="overlay" data-act="overlay"><div class="sd-dialog" data-scale="Dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-h" style="--w:${w}" id="${id || 'dlg'}" tabindex="-1">
+    <div class="head"><div style="min-width:0">${sub ? `<div class="crumb">${sub}</div>` : ''}<h2 id="dlg-h">${title}</h2></div><span class="spacer"></span><button class="sd-icon-button" data-tier="ghost" data-act="close" aria-label="Close">${ic('x')}</button></div>
+    ${body}${foot ? `<div class="foot">${foot}</div>` : ''}</div></div>`;
+}
+function pullDialog() {
+  const mode = S.modal.mode;
+  const onForm = mode === 'files' ? S.files.filter((f) => f.from).map((f) => f.from) : S.refs.map((r) => r.from);
+  const cards = DAM.map((a) => {
+    const already = onForm.includes(a.id);
+    const rightsBlock = mode === 'files' && a.gate && S.rights === 'enforced';
+    const blocked = already || rightsBlock;
+    const sel = S.pickSel.includes(a.id);
+    return `<div class="planned-asset-card" data-scale="PlannedAssetCard" aria-selected="${sel}" style="opacity:${blocked && !sel ? 0.7 : 1}">
+      <span class="thumb"><img src="${AURL[a.art]}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">
+        <label class="tl chip-on-media"><input type="checkbox" class="sd-checkbox" data-act="pick" data-id="${a.id}" ${sel ? 'checked' : ''} ${blocked ? 'disabled' : ''} aria-label="${blocked ? 'Can’t select' : 'Select'} ${esc(a.name)}, v${a.v}"></label>
+        ${a.gate ? `<span class="bl sd-badge" data-status="${a.gate === 'Expired' ? 'error' : 'warning'}" data-size="1">${a.gate}</span>` : ''}<span class="br filetype-badge">${a.ext}</span></span>
+      <span class="meta"><span class="name truncate" title="${esc(a.name)}">${esc(a.name)}</span><span class="detail">v${a.v} · ${a.at}</span>
+        ${rightsBlock ? `<span class="why">${ic('ban', 12)}<span>Can’t pull: ${esc(a.why.toLowerCase())}</span></span>` : ''}
+        ${mode === 'refs' && a.gate ? `<span class="detail" style="white-space:normal">Viewers see it; download blocked</span>` : ''}
+        ${already ? `<span class="row"><span class="sd-badge" data-size="1">${ic('check', 12)}On this form</span></span>` : ''}</span></div>`;
+  }).join('');
+  const n = S.pickSel.length;
+  const body = `${mode === 'files' && S.rights === 'ignore' ? `<div style="padding:var(--space-3) var(--space-5) 0"><div class="sd-callout" data-status="warning">${ic('triangle-alert')}<div class="body"><b>This field ignores rights on pull.</b> A form builder admin set this. Expired files can be pulled, each pull is logged, and the file keeps showing its rights state.</div></div></div>` : ''}
+    <div style="display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-5);border-bottom:var(--border-width) solid var(--border-default);flex-wrap:wrap">
+      ${btn('ghost', ic('chevron-left') + 'All folders', '')}<span style="font-weight:600">FIFA World Cup 2026</span><span class="spacer"></span>
+      <label class="sd-text-field" data-scale="TextField" style="width:min(100%,280px)">${ic('search', 14)}<input aria-label="Search this folder" placeholder="Search FIFA World Cup 2026"></label><span class="crumb">${DAM.length} of 1,284</span></div>
+    <div class="picker"><nav class="facets" aria-label="Filters"><b style="padding:var(--space-2)">Filters</b>${['Saved filters', 'Attributes', 'Tags', 'File', 'Rights', 'Dates and people'].map((x) => `<span class="facet">${x}${ic('chevron-right', 14)}</span>`).join('')}</nav>
+      <div class="dlg-body" style="flex:1 1 auto"><div class="dgrid">${cards}</div></div></div>`;
+  const foot = `<span class="crumb" style="flex:1 1 auto;display:inline-flex;gap:var(--space-2);align-items:flex-start">${ic('info', 14)}${mode === 'files' ? 'Pulled files are copied in as Unity files, linked to their source asset and version. The pull runs as you, follows your DAM download rights, and is logged in the DAM. If it fails, nothing is added.' : 'Nothing is copied. The form records these assets and their versions when it is saved.'}</span>
+    ${btn('ghost', 'Cancel', 'close')}${btn('primary', ic(mode === 'files' ? 'hard-drive-download' : 'plus') + (mode === 'files' ? (n ? 'Pull ' + plural(n, 'file') : 'Pull files') : (n ? 'Add ' + plural(n, 'asset') : 'Add assets')), 'do-pull', n ? '' : 'disabled')}`;
+  return `<div class="overlay" data-act="overlay"><div class="sd-dialog" data-scale="Dialog" data-size="4" role="dialog" aria-modal="true" aria-labelledby="dlg-h" id="pull-dlg" tabindex="-1" style="--w:1120px;height:min(820px,calc(100vh - 48px))">
+    <div class="head"><div><div class="crumb">${mode === 'files' ? 'Campaign files' : 'DAM reference materials'} · DAM picker, shown in the form</div><h2 id="dlg-h">${mode === 'files' ? 'Pull from the DAM' : 'Add from the DAM'}</h2></div><span class="spacer"></span><button class="sd-icon-button" data-tier="ghost" data-act="close" aria-label="Close">${ic('x')}</button></div>
+    ${body}<div class="foot">${foot}</div></div></div>`;
+}
+function historyDialog() {
+  const rows = S.history.map((h) => `<tr><td>${h.at}</td><td><div class="cell">${who(h.by)}</div></td><td>${esc(h.what)}<span class="sub">${esc(h.file)}</span></td></tr>`).join('');
+  return dialog('760px', 'History', 'Campaign files · Files 2.0', `<div class="dlg-body"><p class="crumb" style="margin:0">${plural(S.history.length, 'change')}, kept for the life of the form. Pulls and pushes are also in the DAM’s audit trail.</p><div style="overflow-x:auto"><table class="files-table hist"><thead><tr><th scope="col" style="width:18%">When</th><th scope="col" style="width:28%">Who</th><th scope="col" style="width:54%">What</th></tr></thead><tbody>${rows}</tbody></table></div></div>`, '', 'hist-dlg');
+}
+function checkinDialog() {
+  const f = S.files.find((x) => x.id === S.modal.id);
+  return `<div class="overlay" data-act="overlay"><div class="sd-alert-dialog" data-scale="AlertDialog" role="alertdialog" aria-modal="true" aria-labelledby="dlg-h" id="checkin-dlg" tabindex="-1" style="--w:640px">
+    <div class="head" style="border-bottom:0;padding-bottom:0"><h2 id="dlg-h">The DAM has a newer version of this file</h2></div>
+    <div class="dlg-body"><p style="margin:0;color:var(--text-muted)">${esc(f.name)} was pulled at v${f.srcV}. Someone saved v${f.srcNow} in the DAM since then. Choose how it goes in when Push file runs.</p>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)">
+        <div style="display:flex;flex-direction:column;gap:var(--space-2)"><img src="${AURL[f.art]}" alt="Version pulled into the form" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:var(--radius-card)"><div class="field-row"><span class="label">On this form</span><span class="value">Unity v${f.uv}, from DAM v${f.srcV}</span></div></div>
+        <div style="display:flex;flex-direction:column;gap:var(--space-2)"><img src="${AURL.kv}" alt="Version now in the DAM" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:var(--radius-card)"><div class="field-row"><span class="label">Now in the DAM</span><span class="value">v${f.srcNow} · 18 Nov 2026, 13:52 · Ciara Doyle</span></div></div>
+      </div>
+      <div class="sd-callout" data-status="info">${ic('info')}<div class="body">Checking in makes this file <b>v${f.srcNow + 1}</b> of the source. v${f.srcNow} stays in the DAM’s version history. Nothing changes in the DAM until the push runs.</div></div></div>
+    <div class="foot"><span class="crumb">Your choice is logged on the file.</span><span class="spacer"></span>${btn('ghost', 'Cancel', 'close')}${btn('secondary', 'Push as a new asset', 'checkin-new', `data-id="${f.id}"`)}${btn('primary', 'Check in as v' + (f.srcNow + 1), 'checkin-ok', `data-id="${f.id}"`)}</div></div></div>`;
+}
+function removeDialog() {
+  const ids = S.modal.ids, n = ids.length;
+  const name = n === 1 ? S.files.find((f) => f.id === ids[0]).name : plural(n, 'file');
+  return `<div class="overlay" data-act="overlay"><div class="sd-alert-dialog" data-scale="AlertDialog" role="alertdialog" aria-modal="true" aria-labelledby="dlg-h" id="rm-dlg" tabindex="-1" style="--w:480px">
+    <div class="head" style="border-bottom:0;padding-bottom:0"><h2 id="dlg-h">Remove ${esc(name)} from this field?</h2></div>
+    <div class="dlg-body"><p style="margin:0;color:var(--text-muted)">The file${n === 1 ? '' : 's'} and ${n === 1 ? 'its' : 'their'} Unity versions leave the form. Anything already pushed stays in the DAM. The removal is logged.</p></div>
+    <div class="foot"><span class="spacer"></span>${btn('ghost', 'Cancel', 'close')}${btn('destructive', 'Remove', 'do-remove')}</div></div></div>`;
+}
+function assignDialog() {
+  const ap = S.modal.approver;
+  const ok = okFiles();
+  const toPush = ok.filter((f) => f.review === 'approved' && (f.dam === 'none' || f.dam === 'ready' || f.dam === 'asnew'));
+  const waiting = ok.filter((f) => f.review === 'approved' && f.dam === 'confirm');
+  const notApproved = ok.filter((f) => f.review !== 'approved');
+  const blind = ap === 'ciara' ? S.refs.filter((r) => VIEWERS.ciara.hidden.includes(r.id) && !(S.grant && r.id !== 'r5')).length : 0;
+  const land = S.pushMeta === 'with' ? S.landing : 'draft';
+  const body = `<div class="dlg-body">
+    <label class="field-row" style="gap:var(--space-1)"><span class="label">Brand sign-off approver</span><select class="sd-select" data-scale="Select" id="approver" data-act="approver" style="width:100%"><option value="ciara" ${ap === 'ciara' ? 'selected' : ''}>Ciara Doyle · Brand</option><option value="tom" ${ap === 'tom' ? 'selected' : ''}>Tom Walsh · Brand</option></select></label>
+    ${blind ? `<div class="sd-callout" data-status="warning">${ic('triangle-alert')}<div class="body"><b>Ciara can’t see ${plural(blind, 'asset')} in DAM reference materials.</b> She’ll see a placeholder where they are. Give her access in the DAM, turn on Show to all form users, or pick someone who has access.</div></div>` : ''}
+    <div class="field-row"><span class="label">Push file trigger on this step</span><span class="value" style="font-weight:400">${toPush.length ? `${plural(toPush.length, 'approved file')} push to the DAM ${S.pushMeta === 'with' ? 'with metadata, landing as ' + land : 'without metadata, so as a draft'}: ${toPush.map((f) => esc(f.name)).join(', ')}.` : 'No files are ready to push.'}</span></div>
+    ${waiting.length ? `<div class="sd-callout" data-status="warning">${ic('triangle-alert')}<div class="body"><b>${plural(waiting.length, 'file')} waits for check-in confirmation</b> and won’t push: ${waiting.map((f) => esc(f.name)).join(', ')}.</div>${btn('secondary', 'Confirm now', 'checkin', `data-id="${waiting[0].id}"`, '1')}</div>` : ''}
+    ${notApproved.length ? `<p class="crumb" style="margin:0">${plural(notApproved.length, 'file')} not approved ${notApproved.length === 1 ? 'stays' : 'stay'} on the form and ${notApproved.length === 1 ? 'is' : 'are'} never pushed.</p>` : ''}
+  </div>`;
+  return dialog('600px', 'Submit to Brand sign-off', 'Step 2 of 4 · Asset production', body, `<span class="spacer"></span>${btn('ghost', 'Cancel', 'close')}${btn('primary', 'Submit step', 'do-submit')}`, 'assign-dlg');
+}
+function reviewDialog() {
+  const rv = S.rv;
+  const match = (f, k) => k === 'all' ? true : k === 'failed' ? f.state === 'failed' : k === 'confirm' ? f.dam === 'confirm' : (!f.state && f.review === k);
+  const count = (k) => S.files.filter((f) => match(f, k)).length;
+  const filters = [['all', 'All'], ['awaiting', 'Awaiting'], ['approved', 'Approved'], ['rejected', 'Rejected'], ['confirm', 'To confirm'], ['failed', 'Failed']];
+  return `<div class="overlay" data-act="overlay"><div class="sd-dialog" data-scale="Dialog" data-size="4" role="dialog" aria-modal="true" aria-labelledby="dlg-h" id="review-dlg" tabindex="-1" style="--w:1280px;height:calc(100vh - 48px);position:relative">
+    <div class="head"><div><div class="crumb">Campaign files · batch review</div><h2 id="dlg-h">Review ${S.files.length} files</h2></div><span class="spacer"></span><span class="crumb">${count('approved')} approved · ${count('rejected')} rejected · ${count('awaiting')} awaiting</span><button class="sd-icon-button" data-tier="ghost" data-act="close" aria-label="Close review">${ic('x')}</button></div>
+    <div style="display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-5);border-bottom:var(--border-width) solid var(--border-default);flex-wrap:wrap">
+      <input type="checkbox" class="sd-checkbox" data-act="rv-all" aria-label="Select all shown" id="rv-all" ${rv.sel.length && rvShown().filter((f) => !f.state).slice(0, 60).every((f) => rv.sel.includes(f.id)) ? 'checked' : ''}>
+      <label class="sd-text-field" style="width:min(100%,240px)">${ic('search', 14)}<input id="rv-q" aria-label="Search files" placeholder="Search files" value="${esc(rv.q)}"></label>
+      <div class="tabs" data-scale="Tabs" data-variant="pill" role="tablist" aria-label="Filter by status">${filters.map((t) => `<button class="tab" role="tab" aria-selected="${rv.filter === t[0]}" data-act="rv-filter" data-f="${t[0]}">${t[1]}<span class="count">${count(t[0])}</span></button>`).join('')}</div>
+    </div>
+    <div class="dlg-body" style="flex:1 1 auto;padding-bottom:96px"><div class="rv-grid" id="rv-grid">${reviewCards()}</div></div>
+    ${rv.sel.length ? `<div style="position:absolute;left:0;right:0;bottom:var(--space-5);display:flex;justify-content:center;pointer-events:none"><div class="planned-bulk-action-bar" data-scale="PlannedBulkActionBar" role="toolbar" aria-label="Selected files" style="pointer-events:auto">
+      <span class="count"><span class="num">${rv.sel.length}</span>selected</span><button class="clear" data-act="rv-clear" aria-label="Clear selection">${ic('x', 14)}</button><span class="sep"></span>
+      <button class="act" data-act="rv-approve">${ic('check', 14)}Approve</button><button class="act" data-act="rv-reject">${ic('x', 14)}Reject</button><button class="act" data-act="bulk-download">${ic('download', 14)}Download</button><button class="act" data-act="rv-remove">${ic('trash-2', 14)}Remove</button></div></div>` : ''}
+  </div></div>`;
+}
+function rvShown() {
+  const rv = S.rv, q = rv.q.trim().toLowerCase();
+  const match = (f, k) => k === 'all' ? true : k === 'failed' ? f.state === 'failed' : k === 'confirm' ? f.dam === 'confirm' : (!f.state && f.review === k);
+  return S.files.filter((f) => match(f, rv.filter) && (!q || f.name.toLowerCase().includes(q)));
+}
+function reviewCards() {
+  const shown = rvShown().slice(0, 60);
+  if (!shown.length) return `<div class="empty-state" style="grid-column:1/-1">${ic('search', 20)}<span class="heading">No files match</span><span class="body">Try another status, or clear the search.</span></div>`;
+  return shown.map((f) => {
+    const sel = S.rv.sel.includes(f.id), ok = !f.state;
+    return `<div class="planned-asset-card" data-scale="PlannedAssetCard" aria-selected="${sel}"><span class="thumb"><img src="${AURL[f.art]}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;opacity:${ok ? 1 : 0.45}">
+      ${ok ? `<button class="hit" data-act="open-file" data-id="${f.id}" aria-label="Open ${esc(f.name)}"></button><label class="tl chip-on-media"><input type="checkbox" class="sd-checkbox" data-act="rv-sel" data-id="${f.id}" ${sel ? 'checked' : ''} aria-label="Select ${esc(f.name)}"></label>` : ''}<span class="br filetype-badge">${f.ext}</span></span>
+      <span class="meta"><span class="name truncate" title="${esc(f.name)}">${esc(f.name)}</span><span class="row">${ok ? reviewBadge(f) + (f.dam === 'confirm' ? damBadge(f) : '') : f.state === 'failed' ? `<span class="sd-badge" data-status="error" data-size="1">Upload failed</span>` : '<span class="detail">Uploading</span>'}</span></span></div>`;
+  }).join('') + (rvShown().length > 60 ? `<p class="crumb" style="grid-column:1/-1">Showing 60 of ${rvShown().length}. The rest load as you scroll.</p>` : '');
+}
+function previewer() {
+  const list = S.modal.list.map((id) => S.files.find((f) => f.id === id)).filter(Boolean);
+  const f = S.files.find((x) => x.id === S.modal.id);
+  const i = list.indexOf(f), tab = S.modal.tab, ed = editable();
+  const notes = f.notes.filter((n) => !n.draft).map((n, k) => `<div class="note"><div class="who"><span class="av sm">${PEOPLE[n.by][1]}</span><b>${esc(PEOPLE[n.by][0])}</b><span class="sd-badge" data-size="1">v${n.v}</span><span class="muted">pin ${k + 1} · ${n.at}</span></div><div>${esc(n.text)}</div></div>`).join('') || '<p class="crumb" style="margin:0">No notes yet. Use Add note, then click the file to pin one.</p>';
+  const fileHist = S.history.filter((h) => h.file === f.name).map((h) => `<div class="list-row"><span class="av sm">${PEOPLE[h.by][1]}</span><span style="flex:1 1 auto">${esc(h.what)}</span><span class="muted" style="white-space:nowrap">${h.at}</span></div>`).join('');
+  const details = `<h3 class="panel-title">Details</h3>
+    ${f.dam === 'confirm' ? `<div class="sd-callout" data-status="warning">${ic('triangle-alert')}<div class="body"><b>Source updated in the DAM.</b> Someone saved v${f.srcNow} after this file was pulled at v${f.srcV}. Confirm before it checks in.</div>${ed ? btn('primary', 'Confirm check-in', 'checkin', `data-id="${f.id}"`, '1') : ''}</div>` : ''}
+    <div class="field-list" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div class="field-row"><span class="label">Added by</span><span class="value">${esc(PEOPLE[f.by][0])}</span></div><div class="field-row"><span class="label">Added</span><span class="value">${f.at}</span></div>
+      <div class="field-row"><span class="label">Source</span><span class="value">${f.src === 'pull' ? 'Pulled from the DAM' : 'Uploaded'}</span></div><div class="field-row"><span class="label">Unity version</span><span class="value">v${f.uv}</span></div>
+      ${f.src === 'pull' ? `<div class="field-row" style="grid-column:1/-1"><span class="label">Source asset</span><span class="value">FIFA World Cup 2026 / ${esc(f.name)} · v${f.srcV}</span></div>` : ''}
+      <div class="field-row"><span class="label">In the DAM</span><span class="value">${f.dam === 'draft' || f.dam === 'live' ? 'v' + f.damV + ', ' + f.dam : 'Not pushed yet'}</span></div><div class="field-row"><span class="label">On push</span><span class="value">${f.src === 'pull' ? 'Checks in as the next version' : 'New asset at v1'}</span></div>
+    </div>`;
+  const pins = f.notes.map((n, k) => `<span class="pin" style="left:${n.x}%;top:${n.y}%">${k + 1}</span>`).join('');
+  return `<div class="pv" role="dialog" aria-modal="true" aria-label="Unity previewer: ${esc(f.name)}" id="previewer" tabindex="-1">
+    <header style="display:flex;align-items:center;gap:var(--space-3);padding:var(--space-2) var(--space-4);border-bottom:var(--border-width) solid var(--border-default);flex-wrap:wrap">
+      <span style="display:inline-flex;align-items:center;gap:var(--space-1);font-size:var(--size-1);color:var(--text-muted)"><button class="sd-icon-button" data-tier="ghost" data-act="pv-step" data-d="-1" aria-label="Previous file">${ic('chevron-left')}</button><span><b style="color:var(--text-default)">${i + 1}</b> of ${list.length}</span><button class="sd-icon-button" data-tier="ghost" data-act="pv-step" data-d="1" aria-label="Next file">${ic('chevron-right')}</button></span>
+      <div style="min-width:0"><div style="font-weight:600" class="truncate">${esc(f.name)}</div><div class="crumb">${f.facts} · Unity v${f.uv}</div></div><span class="spacer"></span>
+      ${btn('tertiary', ic('download') + 'Download', 'download')}<button class="sd-icon-button" data-tier="ghost" data-act="close" aria-label="Close previewer">${ic('x')}</button>
+    </header>
+    <div style="display:flex;align-items:center;gap:var(--space-3);padding:var(--space-2) var(--space-4);border-bottom:var(--border-width) solid var(--border-default);background:var(--surface-subtle);flex-wrap:wrap">
+      <span class="crumb">${ed ? 'Your review · Asset production' : 'Read-only at this step'}</span>${reviewBadge(f)}<span class="spacer"></span>
+      ${ed ? btn('ghost', ic('map-pin') + (S.modal.pin ? 'Click the file to pin' : 'Add note'), 'pv-pin', S.modal.pin ? 'aria-pressed="true"' : '') + btn('secondary', ic('x') + 'Reject', 'pv-decide', 'data-r="rejected"') + btn('primary', ic('check') + 'Approve and next', 'pv-decide', 'data-r="approved" id="pv-approve"') : ''}
+    </div>
+    <div class="pv-body">
+      <div class="stage ${S.modal.pin ? 'pinning' : ''}" data-act="pv-stage"><span class="tag-on-media">Unity previewer · v${f.uv}</span><div class="media" id="pv-media"><img src="${AURL[f.art]}" alt="${esc(f.name)}">${pins}</div></div>
+      <div class="tabbed-panel side" data-scale="TabbedPanel" data-orientation="vertical">
+        <div class="rail" role="tablist" aria-label="Panels">${[['details', 'info', 'Details'], ['versions', 'history', 'Versions'], ['notes', 'message-square', 'Notes'], ['activity', 'activity', 'Activity']].map((t) => `<button role="tab" aria-selected="${tab === t[0]}" aria-label="${t[2]}" title="${t[2]}" data-act="pv-tab" data-t="${t[0]}">${ic(t[1], 18)}</button>`).join('')}</div>
+        <div class="content" role="tabpanel">
+          ${tab === 'details' ? details
+          : tab === 'versions' ? `<h3 class="panel-title">Unity versions</h3>${Array.from({ length: f.uv }, (_, k) => f.uv - k).map((v) => `<div class="list-row"><b>v${v}</b><span class="muted">${v === f.uv ? f.at : 'Earlier'}${v === 1 && f.src === 'pull' ? ' · pulled from DAM v' + f.srcV : ''}</span><span class="spacer"></span>${v === f.uv ? '<span class="sd-badge" data-size="1">Current</span>' : btn('ghost', 'View', '', '', '1')}</div>`).join('')}${ed ? btn('secondary', ic('upload') + 'Upload new version', 'new-version', `data-id="${f.id}"`) : ''}<p class="crumb" style="margin:0">A revised file becomes the next Unity version. Earlier versions stay viewable, notes carry forward labelled with their version, and a new version needs review again.</p>`
+          : tab === 'notes' ? `<h3 class="panel-title">Notes · ${f.notes.filter((n) => !n.draft).length}</h3>${notes}`
+          : `<h3 class="panel-title">Activity</h3>${fileHist || '<p class="crumb" style="margin:0">No activity yet.</p>'}`}
+          ${S.modal.draft ? `<form class="note" data-form="note"><b>New note on v${f.uv} · pin ${f.notes.length}</b><textarea id="note-text" rows="3" style="font:inherit;border:var(--border-width) solid var(--btn-secondary-border);border-radius:var(--radius-control);padding:var(--space-2);background:var(--surface-raised);color:var(--text-default)" aria-label="Note text">Tighten the crop so the ball sits inside the 4:5 safe area.</textarea><div style="display:flex;gap:var(--space-2);justify-content:flex-end">${btn('ghost', 'Cancel', 'pv-note-cancel')}<button class="sd-button" data-tier="primary" type="submit">Add note</button></div></form>` : ''}
+        </div>
+      </div>
+    </div>
+    <footer class="lb-foot"><span><span class="kbd">←</span> <span class="kbd">→</span> Files</span><span><span class="kbd">+</span> <span class="kbd">−</span> Zoom</span><span><span class="kbd">0</span> Fit</span><span><span class="kbd">Esc</span> Close</span><span class="spacer"></span><span>Approve or Reject moves to the next file not yet reviewed. Notes stay with the file through every Unity version.</span></footer>
+  </div>`;
+}
+
+/* ---------- guide and controls ---------- */
+const GUIDE = [
+  { t: 'Two field types, one family', b: 'Campaign files (Files 2.0) holds files being worked on: Unity files until they are pushed. DAM reference materials (Reference files) is the DAM itself, drawn in the form. Purple marks are prototype notes, not product UI.', hi: ['#files-field', '#ref-field'], go: () => {} },
+  { t: 'Files 2.0 cards follow the Scale asset card', b: 'Checkbox top-left, more actions top-right, rights pill bottom-left, file type bottom-right. Under the name: who added it, when and its Unity version, then review status and where it stands against the DAM.', hi: ['#card-f2'], go: () => {} },
+  { t: 'Every change is in the history', b: 'Uploads, new versions, pulls, notes, approvals, removals and pushes, each with who and when. Pulls and pushes also land in the DAM’s audit trail.', hi: ['#hist-dlg'], go: () => { S.modal = { type: 'history' }; } },
+  { t: 'Pull from the DAM, as you', b: 'A pull runs as the person pulling and follows DAM download rights, so expired and embargoed assets show why they can’t be pulled. Try Rights on pull in Prototype controls to see the admin override.', hi: ['#pull-dlg'], go: () => { S.pickSel = []; S.modal = { type: 'pull', mode: 'files' }; } },
+  { t: 'Review each file in the Unity previewer', b: 'Every Files 2.0 field has per-file approval. Approve and next is the Primary action; Reject is Secondary because it isn’t destructive. Add note pins a note to the file. Only approved files are pushed.', hi: ['#pv-approve'], go: () => openPreviewer('f3') },
+  { t: 'Source updated: confirm before check-in', b: 'This file was pulled at v2 and the DAM has moved to v3. The badge on the card opens this, so the one state that blocks a push is never hidden in truncated text.', hi: ['#checkin-dlg'], go: () => { S.modal = { type: 'checkin', id: 'f2' }; } },
+  { t: 'Submit assigns the next step and pushes', b: 'The Push file trigger sends approved files with Connection Manager metadata, landing live or as a draft. Without metadata it always lands as a draft. The approver warning fires here, at assignment, if they can’t see a reference.', hi: ['#assign-dlg'], go: () => { S.modal = { type: 'assign', approver: 'ciara' }; } },
+  { t: 'References follow the DAM’s latest', b: 'The lightbox opens inside the field’s frame. The sizzle is now v3; the form recorded v2 at its last save, so it shows Updated since last save. Saving the form records the new version.', hi: ['#lightbox'], go: () => { S.lb = { id: 'r3', tab: 'versions' }; } },
+  { t: 'Inform, don’t hide', b: 'Assets you can’t access collapse into one placeholder with a count and no names. An expired reference stays visible but its download is blocked with the DAM’s reason. Remove from this field lives on the card menu.', hi: ['#ref-hidden', '#ref-r4'], go: () => { S.menu = 'r:r4'; } },
+  { t: 'Batch view at volume', b: 'Above 20 files the field switches to a summary. Uploads run in the background and a failed file retries without touching the rest.', hi: ['#batch-sum'], go: () => { if (!batchOn()) startFolderUpload(); } },
+  { t: 'Review and decide in bulk', b: 'Filter by status, including To confirm, select and act from the shipped dark bulk bar. Opening a file uses the same previewer, moving to the next unreviewed file.', hi: ['#review-dlg'], go: () => { if (!batchOn()) startFolderUpload(); S.rv = { filter: 'awaiting', q: '', sel: [] }; S.modal = { type: 'review' }; } },
+  { t: 'Every state is one switch away', b: 'Prototype controls switch the viewer (approver without access, external with no DAM session), the read-only step, empty, loading and error states, Show to all form users, the source lock, push settings and the theme.', hi: ['#ctl'], go: () => { S.ctlOpen = true; } }
+];
+function goGuide(i) {
+  const keepBatch = i >= 9;
+  if (!keepBatch && batchOn()) { S.files = S.files.filter((f) => !f.batch); }
+  S.modal = null; S.lb = null; S.menu = null; S.ctlOpen = false; S.sel = [];
+  S.guide.i = i; S.guide.min = false;
+  GUIDE[i].go();
+  S.scrollHi = true;
+  render();
+}
+function guideCard() {
+  const g = S.guide;
+  if (!g.on) return `<button class="fab" style="left:var(--space-4)" data-act="guide-open">${ic('compass')}<span class="lbl">Guide</span></button>`;
+  if (g.min) return `<button class="fab" style="left:var(--space-4)" data-act="guide-max">${ic('compass')}<span class="lbl">Guide · ${g.i + 1} of ${GUIDE.length}</span></button>`;
+  const s = GUIDE[g.i];
+  return `<aside class="guide" aria-label="Prototype guide"><div style="display:flex;align-items:center"><span class="k">Guide · step ${g.i + 1} of ${GUIDE.length}</span><span class="spacer"></span><button class="sd-icon-button" data-tier="ghost" data-size="1" data-act="guide-min" aria-label="Minimise guide">${ic('chevron-down', 14)}</button><button class="sd-icon-button" data-tier="ghost" data-size="1" data-act="guide-close" aria-label="Close guide">${ic('x', 14)}</button></div>
+    <h2>${s.t}</h2><p>${s.b}</p><div class="dots">${GUIDE.map((_, k) => `<i class="${k === g.i ? 'on' : ''}"></i>`).join('')}</div>
+    <div style="display:flex;gap:var(--space-2)">${btn('ghost', 'Back', 'guide-prev', g.i ? '' : 'disabled')}<span class="spacer"></span>${btn('primary', g.i === GUIDE.length - 1 ? 'Finish' : 'Next', 'guide-next')}</div></aside>`;
+}
+function controls() {
+  const sel = (id, label, val, opts) => `<label for="c-${id}">${label}<select id="c-${id}" data-ctl="${id}">${opts.map((o) => `<option value="${o[0]}" ${val === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label>`;
+  if (S.modal && !S.ctlOpen) return '';
+  return `<button class="fab" style="right:var(--space-4)" data-act="ctl" aria-expanded="${S.ctlOpen}">${ic('sliders-horizontal')}<span class="lbl">Prototype controls</span></button>
+  ${S.ctlOpen ? `<div class="ctl" id="ctl" role="region" aria-label="Prototype controls">
+    <b style="font-size:var(--size-2)">Prototype controls</b>
+    ${sel('viewer', 'Viewing as', S.viewer, [['phil', 'Phil Keogh · requester'], ['ciara', 'Ciara Doyle · approver, can’t see 2 assets'], ['jack', 'Jack O’Shea · external, no DAM session']])}
+    ${sel('step', 'Workflow step', S.step, [['production', 'Asset production · editable'], ['signoff', 'Brand sign-off · fields read-only']])}
+    ${sel('filesState', 'Campaign files', S.filesState, [['normal', 'With files'], ['empty', 'Empty']])}
+    ${sel('refState', 'DAM reference materials', S.refState, [['ready', 'Loaded'], ['loading', 'Loading'], ['error', 'Couldn’t load'], ['empty', 'Empty']])}
+    ${sel('rights', 'Rights on pull (form builder admin)', S.rights, [['enforced', 'Enforced'], ['ignore', 'Ignore rights']])}
+    ${sel('pushMeta', 'Push file trigger', S.pushMeta, [['with', 'With metadata'], ['without', 'Without metadata']])}
+    ${sel('landing', 'Landing state (Connection Manager)', S.landing, [['draft', 'Draft'], ['live', 'Live']])}
+    ${sel('grant', 'Show to all form users', S.grant ? 'on' : 'off', [['off', 'Off'], ['on', 'On, view only']])}
+    ${sel('lock', 'Lock source while in use', S.lock ? 'on' : 'off', [['off', 'Off'], ['on', 'On']])}
+    ${sel('theme', 'Theme', S.theme, [['auto', 'Follow the viewer'], ['light', 'Light'], ['dark', 'Dark']])}
+    ${btn('secondary', ic('rotate-ccw') + 'Reset prototype', 'reset')}
+  </div>` : ''}`;
+}
+
+/* ---------- render ---------- */
+const root = document.getElementById('app');
+function isDark() {
+  if (S.theme !== 'auto') return S.theme === 'dark';
+  const t = document.documentElement.dataset.theme;
+  if (t) return t === 'dark';
+  return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+}
+function modalHtml() {
+  const m = S.modal;
+  if (!m) return '';
+  return m.type === 'pull' ? pullDialog() : m.type === 'history' ? historyDialog() : m.type === 'checkin' ? checkinDialog() : m.type === 'assign' ? assignDialog()
+    : m.type === 'review' ? reviewDialog() : m.type === 'remove' ? removeDialog() : m.type === 'preview' ? previewer() : '';
+}
+function render() {
+  const dark = isDark();
+  document.body.style.background = dark ? '#12110e' : '#fdfdfc';
+  const lastModal = render.lastModal;
+  root.innerHTML = `<div class="app scale ${dark ? 'dark' : ''}">
+    <nav class="rail" aria-label="Unity"><span class="brand-mark">sd</span><a href="#" aria-label="Home">${ic('house', 18)}</a><a href="#" aria-label="My work">${ic('list-checks', 18)}</a><a href="#" aria-current="page" aria-label="Campaign requests">${ic('workflow', 18)}</a><a href="#" aria-label="DAM">${ic('images', 18)}</a><a href="#" aria-label="Reports">${ic('chart-column', 18)}</a></nav>
+    <div class="main">${header()}<div class="content">${formDetails()}${filesField()}${refField()}</div></div>
+    ${modalHtml()}${guideCard()}${controls()}
+    ${S.toast ? `<div class="toast-wrap"><div class="toast" data-scale="Toast" role="status">${ic('circle-check')}<span>${esc(S.toast)}</span></div></div>` : ''}
+  </div>`;
+  const key = S.modal ? S.modal.type + (S.modal.id || '') : '';
+  if (key && key !== lastModal) { const d = root.querySelector('.overlay [tabindex="-1"], #previewer'); if (d) d.focus({ preventScroll: true }); }
+  render.lastModal = key;
+  if (S.guide.on && !S.guide.min) {
+    const els = GUIDE[S.guide.i].hi.map((sel) => root.querySelector(sel)).filter(Boolean);
+    els.forEach((el) => el.classList.add('g-hi'));
+    if (S.scrollHi && els[0] && !S.modal) els[0].scrollIntoView({ block: 'center', behavior: 'auto' });
+  }
+  S.scrollHi = false;
+}
+
+/* ---------- behaviour ---------- */
+function openPreviewer(id) {
+  const ok = okFiles();
+  S.modal = { type: 'preview', id, tab: 'details', list: ok.map((f) => f.id), pin: false, draft: null, back: S.modal && S.modal.type === 'review' ? 'review' : null };
+}
+let upT = null;
+function startFolderUpload() {
+  const arts = ['feed', 'kv', 'story', 'night', 'palette', 'players', 'teaser', 'lockup'];
+  for (let k = 1; k <= 100; k++) {
+    const n = String(k).padStart(3, '0'), vid = k % 5 === 0;
+    S.files.push({ id: 'b' + k, batch: true, name: vid ? 'WC26_Social_Cut_' + n + '.mp4' : 'WC26_Social_Still_' + n + '.jpg', ext: vid ? 'MP4' : 'JPG', art: arts[k % arts.length], src: 'upload', by: 'phil', at: now(), uv: 1, review: 'awaiting', dam: 'none', facts: vid ? 'MP4 · 1080 × 1350 · 0:10' : 'JPG · 1080 × 1350 px', notes: [], state: 'uploading', pct: 0, failAt: k === 37 || k === 88 });
+  }
+  log('Uploaded a folder of 100 files', 'Campaign_Stills_Final/');
+  say('More than 20 files, so this field switched to batch view. Uploads continue in the background.');
+  clearInterval(upT);
+  upT = setInterval(() => {
+    let left = 0, n = 0;
+    for (const f of S.files) {
+      if (f.state !== 'uploading') continue;
+      if (n++ > 14) { left++; continue; }
+      f.pct = Math.min(100, f.pct + 34);
+      if (f.pct >= 100) { if (f.failAt) { f.state = 'failed'; f.failAt = false; } else delete f.state; } else left++;
+    }
+    if (!left) { clearInterval(upT); say('Uploads finished. 2 failed and can be retried; nothing else was affected.'); }
+    if (!S.modal || S.modal.type === 'review') render();
+  }, 450);
+}
+function decideFiles(ids, review) {
+  for (const f of S.files) if (ids.includes(f.id) && !f.state) { f.review = review; log(review === 'approved' ? 'Approved v' + f.uv : 'Rejected v' + f.uv, f.name); }
+}
+function doSubmit() {
+  const land = S.pushMeta === 'with' ? S.landing : 'draft';
+  let pushed = 0;
+  for (const f of okFiles()) {
+    if (f.review !== 'approved') continue;
+    if (f.dam === 'none' || f.dam === 'asnew') { f.dam = land; f.damV = 1; pushed++; log('Pushed to the DAM as a new asset, v1, ' + land + (S.pushMeta === 'with' ? ' (with metadata)' : ' (no metadata)'), f.name, 'trigger'); }
+    else if (f.dam === 'ready') { f.dam = land; f.damV = f.srcNow + 1; pushed++; log('Checked in to the DAM as v' + f.damV + ', ' + land, f.name, 'trigger'); }
+  }
+  const waiting = okFiles().filter((f) => f.dam === 'confirm').length;
+  S.step = 'signoff'; S.modal = null; S.sel = [];
+  say('Submitted to Ciara Doyle. Pushed ' + plural(pushed, 'file') + ' to the DAM as ' + land + (pushed === 1 ? '' : 's') + '.' + (waiting ? ' ' + plural(waiting, 'file') + ' still waits for check-in confirmation.' : ''));
+}
+const ACT = {
+  menu: (d) => { S.menu = S.menu === d.id ? null : d.id; },
+  view: (d) => { S.view = d.v; },
+  sel: (d) => { S.sel = S.sel.includes(d.id) ? S.sel.filter((x) => x !== d.id) : S.sel.concat(d.id); },
+  'clear-sel': () => { S.sel = []; },
+  'bulk-approve': () => { const n = S.sel.length; decideFiles(S.sel, 'approved'); S.sel = []; say(plural(n, 'file') + ' approved. Each decision is logged against the file and this step.'); },
+  'bulk-reject': () => { const n = S.sel.length; decideFiles(S.sel, 'rejected'); S.sel = []; say(plural(n, 'file') + ' rejected. They stay on the form with their notes and are never pushed.'); },
+  'bulk-download': () => { say('Downloads as a ZIP from Unity. Each download is logged.'); },
+  download: () => { S.menu = null; say('Download started. It is logged against you.'); },
+  'ask-remove': (d) => { S.menu = null; S.modal = { type: 'remove', ids: d.id ? [d.id] : S.sel.slice() }; },
+  'do-remove': () => { const ids = S.modal.ids; S.files.filter((f) => ids.includes(f.id)).forEach((f) => log('Removed from the field', f.name)); S.files = S.files.filter((f) => !ids.includes(f.id)); S.sel = []; S.modal = null; say(plural(ids.length, 'file') + ' removed. The removal is in the history.'); },
+  'open-file': (d) => { S.menu = null; openPreviewer(d.id); },
+  history: () => { S.modal = { type: 'history' }; },
+  'upload-one': () => { S.menu = null; S.files.push({ id: 'u' + Date.now(), name: 'WC26_Social_Feed_1080x1350.jpg', ext: 'JPG', art: 'feed', src: 'upload', by: 'phil', at: now(), uv: 1, review: 'awaiting', dam: 'none', facts: 'JPG · 1080 × 1350 px · 2.1 MB', notes: [], state: 'uploading', pct: 12 }); log('Uploaded', 'WC26_Social_Feed_1080x1350.jpg'); finishSingleUpload(); },
+  'upload-folder': () => { S.menu = null; startFolderUpload(); },
+  retry: (d) => { const f = S.files.find((x) => x.id === d.id); f.state = 'uploading'; f.pct = 30; finishSingleUpload(); },
+  'retry-all': () => { S.files.filter((f) => f.state === 'failed').forEach((f) => { f.state = 'uploading'; f.pct = 30; }); finishSingleUpload(); say('Retrying 2 files. Nothing else is affected.'); },
+  'new-version': (d) => { S.menu = null; const f = S.files.find((x) => x.id === d.id); f.uv++; f.review = 'awaiting'; f.at = now(); log('Uploaded Unity v' + f.uv, f.name); say(f.name + ' is now Unity v' + f.uv + '. It needs review again; earlier versions stay viewable.'); },
+  'open-pull': (d) => { S.menu = null; S.pickSel = []; S.modal = { type: 'pull', mode: d.mode }; },
+  pick: (d) => { S.pickSel = S.pickSel.includes(d.id) ? S.pickSel.filter((x) => x !== d.id) : S.pickSel.concat(d.id); },
+  'do-pull': () => {
+    const mode = S.modal.mode, picks = DAM.filter((a) => S.pickSel.includes(a.id));
+    if (mode === 'files') {
+      for (const a of picks) { S.files.push({ id: 'p' + a.id + Date.now(), from: a.id, name: a.name, ext: a.ext, art: a.art, src: 'pull', srcV: a.v, srcNow: a.v, by: 'phil', at: now(), uv: 1, review: 'awaiting', dam: 'none', gate: a.gate, facts: a.ext, notes: [] }); log('Pulled from the DAM at v' + a.v + (a.gate ? ' with rights ignored (' + a.gate.toLowerCase() + ')' : '') + ', logged in the DAM against Phil', a.name); }
+      say(plural(picks.length, 'file') + ' pulled in as Unity files. Each pull is in the DAM’s audit trail.');
+    } else {
+      for (const a of picks) S.refs.push({ id: 'r' + a.id + Date.now(), from: a.id, name: a.name, ext: a.ext, art: a.art, v: a.v, saved: a.v, at: a.at.split(',')[0], facts: a.ext, gate: a.gate, why: a.why });
+      S.refState = 'ready';
+      say(plural(picks.length, 'asset') + ' added. Recorded with their versions when the form is saved.');
+    }
+    S.modal = null; S.pickSel = [];
+  },
+  checkin: (d) => { S.modal = { type: 'checkin', id: d.id, back: S.modal }; },
+  'checkin-ok': (d) => { const f = S.files.find((x) => x.id === d.id); f.dam = 'ready'; log('Confirmed check-in as v' + (f.srcNow + 1) + ' (source moved from v' + f.srcV + ' to v' + f.srcNow + ')', f.name); S.modal = S.modal.back || null; say('Confirmed. It checks in as v' + (f.srcNow + 1) + ' when Push file runs.'); },
+  'checkin-new': (d) => { const f = S.files.find((x) => x.id === d.id); f.dam = 'asnew'; log('Chose to push as a new asset instead of checking in', f.name); S.modal = S.modal.back || null; say('It will push as a new asset at v1.'); },
+  save: () => { S.refs.forEach((r) => { r.saved = r.v; }); say('Saved. Reference versions recorded for this form; Updated since last save is cleared.'); },
+  submit: () => { if (S.filesState === 'empty') { S.submitTried = true; setTimeout(() => { const el = document.getElementById('files-field'); if (el) el.scrollIntoView({ block: 'center' }); }, 0); return; } S.modal = { type: 'assign', approver: 'ciara' }; },
+  'do-submit': () => doSubmit(),
+  'open-ref': (d) => { S.menu = null; S.lb = { id: d.id, tab: 'details' }; },
+  'lb-close': () => { S.lb = null; },
+  'lb-tab': (d) => { S.lb.tab = d.t; },
+  'lb-step': (d) => { const vis = S.refs.filter((r) => refVisible(r)); const i = vis.findIndex((r) => r.id === S.lb.id); S.lb.id = vis[(i + Number(d.d) + vis.length) % vis.length].id; },
+  'remove-ref': (d) => { const r = S.refs.find((x) => x.id === d.id); S.refs = S.refs.filter((x) => x.id !== d.id); S.menu = null; say(r.name + ' leaves this field when the form is saved. It stays in the DAM.'); },
+  'ref-retry': () => { S.refState = 'loading'; setTimeout(() => { S.refState = 'ready'; render(); }, 900); },
+  'open-review': () => { S.rv = { filter: 'awaiting', q: '', sel: [] }; S.modal = { type: 'review' }; },
+  'rv-filter': (d) => { S.rv.filter = d.f; S.rv.sel = []; },
+  'rv-sel': (d) => { S.rv.sel = S.rv.sel.includes(d.id) ? S.rv.sel.filter((x) => x !== d.id) : S.rv.sel.concat(d.id); },
+  'rv-all': () => { const ids = rvShown().filter((f) => !f.state).slice(0, 60).map((f) => f.id); const all = ids.every((id) => S.rv.sel.includes(id)); S.rv.sel = all ? [] : ids; },
+  'rv-clear': () => { S.rv.sel = []; },
+  'rv-approve': () => { const n = S.rv.sel.length; decideFiles(S.rv.sel, 'approved'); S.rv.sel = []; say(plural(n, 'file') + ' approved, logged per file.'); },
+  'rv-reject': () => { const n = S.rv.sel.length; decideFiles(S.rv.sel, 'rejected'); S.rv.sel = []; say(plural(n, 'file') + ' rejected, logged per file.'); },
+  'rv-remove': () => { S.modal = { type: 'remove', ids: S.rv.sel.slice() }; S.rv.sel = []; },
+  'pv-tab': (d) => { S.modal.tab = d.t; },
+  'pv-step': (d) => { S.files.forEach((f) => { f.notes = f.notes.filter((n) => !n.draft); }); const l = S.modal.list; const i = l.indexOf(S.modal.id); S.modal.id = l[(i + Number(d.d) + l.length) % l.length]; S.modal.pin = false; S.modal.draft = null; },
+  'pv-pin': () => { S.modal.pin = !S.modal.pin; },
+  'pv-note-cancel': () => { const f = S.files.find((z) => z.id === S.modal.id); f.notes = f.notes.filter((n) => !n.draft); S.modal.draft = null; },
+  'pv-decide': (d) => {
+    const f = S.files.find((x) => x.id === S.modal.id);
+    f.review = d.r; log((d.r === 'approved' ? 'Approved v' : 'Rejected v') + f.uv + ' in the previewer', f.name);
+    const next = S.modal.list.map((id) => S.files.find((x) => x.id === id)).find((x) => x && x.review === 'awaiting' && x.id !== f.id);
+    if (next) { S.modal.id = next.id; S.modal.tab = 'details'; say((d.r === 'approved' ? 'Approved. ' : 'Rejected. ') + 'Next not yet reviewed: ' + next.name); }
+    else say((d.r === 'approved' ? 'Approved. ' : 'Rejected. ') + 'Every file in this field has a decision.');
+  },
+  close: () => { if (S.modal && S.modal.type === 'checkin' && S.modal.back) { S.modal = S.modal.back; return; } if (S.modal && S.modal.type === 'preview' && S.modal.back === 'review') { S.modal = { type: 'review' }; return; } S.modal = null; },
+  ctl: () => { S.ctlOpen = !S.ctlOpen; },
+  reset: () => { clearInterval(upT); const g = S.guide; S = fresh(); S.guide = g; S.guide.on = false; say('Prototype reset.'); },
+  'guide-next': () => { if (S.guide.i === GUIDE.length - 1) { S.guide.on = false; S.ctlOpen = false; } else goGuide(S.guide.i + 1); },
+  'guide-prev': () => { goGuide(Math.max(0, S.guide.i - 1)); },
+  'guide-min': () => { S.guide.min = true; },
+  'guide-max': () => { S.guide.min = false; },
+  'guide-close': () => { S.guide.on = false; },
+  'guide-open': () => { S.guide.on = true; goGuide(0); }
+};
+function finishSingleUpload() {
+  const step = () => { let left = 0; for (const f of S.files) { if (f.state === 'uploading') { f.pct = Math.min(100, f.pct + 30); if (f.pct >= 100) delete f.state; else left++; } } if (!S.modal || S.modal.type === 'review') render(); if (left) setTimeout(step, 500); };
+  setTimeout(step, 500);
+}
+root.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]');
+  if (!el || !root.contains(el)) { if (S.menu) { S.menu = null; render(); } return; }
+  const a = el.dataset.act;
+  if (a === 'overlay') { if (e.target === el) { ACT.close(); render(); } return; }
+  if (a === 'pv-stage') {
+    if (!S.modal.pin) return;
+    const m = document.getElementById('pv-media').getBoundingClientRect();
+    const x = (e.clientX - m.left) / m.width * 100, y = (e.clientY - m.top) / m.height * 100;
+    if (x < 0 || x > 100 || y < 0 || y > 100) return;
+    S.modal.draft = { x: Math.round(x), y: Math.round(y) }; S.modal.pin = false; S.modal.tab = 'notes';
+    const f = S.files.find((z) => z.id === S.modal.id);
+    f.notes.push({ by: 'phil', v: f.uv, x: S.modal.draft.x, y: S.modal.draft.y, text: '', at: now(), draft: true });
+    f.notes = f.notes.filter((n) => !n.draft || n === f.notes[f.notes.length - 1]);
+    render(); return;
+  }
+  if (el.tagName === 'INPUT' && el.type === 'checkbox') return;
+  if (el.tagName === 'SELECT') return;
+  const fn = ACT[a];
+  if (!fn) return;
+  if (a !== 'menu' && !a.startsWith('lb-') && S.menu && !el.closest('.sd-dropdown-menu')) S.menu = null;
+  fn(el.dataset);
+  render();
+});
+root.addEventListener('change', (e) => {
+  const el = e.target;
+  if (el.dataset.ctl) {
+    const k = el.dataset.ctl, v = el.value;
+    if (k === 'grant' || k === 'lock') S[k] = v === 'on'; else S[k] = v;
+    if (k === 'viewer' || k === 'step') { S.sel = []; S.lb = null; }
+    render(); return;
+  }
+  if (el.dataset.act === 'approver') { S.modal.approver = el.value; render(); return; }
+  if (el.type === 'checkbox' && ACT[el.dataset.act]) { ACT[el.dataset.act](el.dataset); render(); }
+});
+root.addEventListener('input', (e) => {
+  if (e.target.id === 'rv-q') { S.rv.q = e.target.value; const g = document.getElementById('rv-grid'); if (g) g.innerHTML = reviewCards(); }
+});
+root.addEventListener('submit', (e) => {
+  if (e.target.dataset.form !== 'note') return;
+  e.preventDefault();
+  const f = S.files.find((z) => z.id === S.modal.id);
+  const n = f.notes[f.notes.length - 1];
+  const txt = document.getElementById('note-text').value.trim();
+  if (n && n.draft) { if (txt) { n.text = txt; delete n.draft; log('Added note ' + f.notes.length + ' on v' + f.uv, f.name); say('Note added. It stays with the file through every Unity version.'); } else f.notes.pop(); }
+  S.modal.draft = null; render();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { if (S.menu) S.menu = null; else if (S.modal) ACT.close(); else if (S.lb) S.lb = null; else return; render(); return; }
+  if (S.modal && S.modal.type === 'preview' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { ACT['pv-step']({ d: e.key === 'ArrowRight' ? 1 : -1 }); render(); }
+  }
+});
+const mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+if (mq && mq.addEventListener) mq.addEventListener('change', () => { if (S.theme === 'auto') render(); });
+const themeObs = new MutationObserver(() => { if (S.theme === 'auto') render(); });
+themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+S.scrollHi = false;
+render();
+}
+</script>
+</body>
+</html>
