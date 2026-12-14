@@ -950,132 +950,116 @@
     color: white;
   }
 
-  .queue-page-mock {
+  /* ============================================================
+     DOWNLOADS PAGE (queue) — aligned to the live build:
+     left nav (Download queue / Download history), header summary +
+     Clear all + primary CTA, rows with a multi-select
+     "Versions & formats" picker. Every ticked item = one file.
+     ============================================================ */
+  .dq-page {
     width: 100%;
-    max-width: 680px;
+    max-width: 920px;
     background: var(--surface-default);
     border: 1px solid var(--border-default);
     border-radius: var(--radius-4);
-    overflow: hidden;
+    padding: var(--spacing-5) var(--spacing-5) var(--spacing-6);
+    align-self: flex-start;
   }
-  .queue-page-header {
-    padding: var(--spacing-4) var(--spacing-5) 0;
-    border-bottom: 1px solid var(--border-default);
+  .dq-head { display: flex; align-items: flex-start; gap: var(--spacing-4); margin-bottom: var(--spacing-4); }
+  .dq-head-text { flex: 1; min-width: 0; }
+  .dq-title { display: flex; align-items: center; gap: var(--spacing-2); font-size: var(--font-size-5); font-weight: var(--font-weight-semibold); }
+  .dq-subtitle { font-size: var(--font-size-2); color: var(--text-subtle); margin-top: 2px; }
+  .dq-layout { display: grid; grid-template-columns: 190px 1fr; gap: var(--spacing-5); }
+  .dq-nav { display: flex; flex-direction: column; gap: 2px; }
+  .dq-nav-item {
+    display: flex; align-items: center; gap: var(--spacing-2);
+    padding: 6px var(--spacing-3); border-radius: var(--radius-2);
+    font-size: var(--font-size-2); color: var(--text-default); border-left: 2px solid transparent;
   }
-  .queue-page-title {
-    font-size: var(--font-size-4);
-    font-weight: var(--font-weight-semibold);
-    margin-bottom: var(--spacing-3);
+  .dq-nav-item.active { background: var(--primary-subtle); color: var(--primary-default); font-weight: var(--font-weight-medium); border-left-color: var(--primary-default); }
+  .dq-nav-count { font-size: var(--font-size-0); background: var(--primary-muted); color: var(--primary-default); padding: 0 6px; border-radius: var(--radius-full); }
+  .dq-main { min-height: 640px; min-width: 0; }
+  .dq-toolbar { display: flex; align-items: center; justify-content: flex-end; gap: var(--spacing-3); margin-bottom: var(--spacing-3); flex-wrap: wrap; }
+  .dq-summary { font-size: var(--font-size-2); color: var(--text-subtle); }
+  .dq-summary strong { color: var(--text-default); font-weight: var(--font-weight-semibold); }
+  .dq-notice {
+    display: flex; gap: var(--spacing-2); align-items: flex-start;
+    background: var(--primary-subtle); border: 1px solid var(--primary-muted); color: var(--color-primary-700);
+    border-radius: var(--radius-3); padding: var(--spacing-2) var(--spacing-3); font-size: var(--font-size-1); margin-bottom: var(--spacing-3);
   }
-  .queue-tabs {
-    display: flex;
-    gap: var(--spacing-4);
-  }
-  .queue-tab {
-    padding: var(--spacing-3) 0;
-    margin-bottom: -1px;
-    border-bottom: 2px solid transparent;
-    color: var(--text-subtle);
-    font-weight: var(--font-weight-medium);
-    cursor: pointer;
-    font-size: var(--font-size-2);
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-2);
-  }
-  .queue-tab.active {
-    color: var(--text-default);
-    border-bottom-color: var(--primary-default);
-  }
-  .queue-tab-count {
-    background: var(--surface-muted);
-    color: var(--text-subtle);
-    font-size: var(--font-size-0);
-    padding: 1px 6px;
-    border-radius: var(--radius-full);
-    font-weight: var(--font-weight-medium);
-  }
-  .queue-tab.active .queue-tab-count {
-    background: var(--primary-subtle);
-    color: var(--primary-default);
-  }
-  .queue-page-body {
-    padding: var(--spacing-4) var(--spacing-5);
-    background: var(--surface-subtle);
-  }
-  .queue-row {
-    background: var(--surface-default);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-3);
+  .dq-notice button { margin-left: auto; background: none; border: none; color: inherit; cursor: pointer; padding: 0; line-height: 0; }
+
+  .dq-row {
+    position: relative;
+    display: flex; align-items: center; gap: var(--spacing-3);
     padding: var(--spacing-3);
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-3);
-    margin-bottom: var(--spacing-2);
+    border: 1px solid var(--border-default); border-radius: var(--radius-3);
+    background: var(--surface-default); margin-bottom: var(--spacing-2);
   }
-  .queue-row:last-child { margin-bottom: 0; }
-  .queue-row-thumb {
-    width: 40px;
-    height: 40px;
-    border-radius: var(--radius-2);
-    background-size: cover;
-    background-position: center;
-    flex-shrink: 0;
+  .dq-row.open { border-color: var(--primary-default); box-shadow: 0 0 0 1px var(--primary-default); }
+  .dq-thumb { width: 40px; height: 40px; border-radius: var(--radius-2); flex-shrink: 0; background-size: cover; }
+  .dq-info { flex: 1; min-width: 0; }
+  .dq-name { font-size: var(--font-size-2); font-weight: var(--font-weight-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dq-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 3px; font-size: var(--font-size-1); color: var(--text-subtle); }
+  .dq-chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px; border-radius: var(--radius-2); background: var(--surface-muted); color: var(--text-default); font-size: var(--font-size-0); font-weight: var(--font-weight-medium); white-space: nowrap; }
+  .dq-chip.warning { background: var(--color-amber-100); color: var(--color-amber-700); }
+  .dq-chip.blocked { background: var(--color-red-100); color: var(--color-red-700); }
+  .dq-chip.pending { background: var(--color-amber-100); color: var(--color-amber-700); }
+  .dq-link { color: var(--primary-default); font-weight: var(--font-weight-medium); cursor: pointer; background: none; border: none; padding: 0; font: inherit; font-size: var(--font-size-1); }
+  .dq-link:hover { text-decoration: underline; }
+
+  /* Trigger — Secondary tier: opens a picker, changes no system state */
+  .dq-trigger {
+    display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 var(--spacing-3);
+    border: 1px solid var(--primary-default); border-radius: var(--radius-2); background: white;
+    color: var(--primary-default); font-family: inherit; font-size: var(--font-size-2); font-weight: var(--font-weight-medium); cursor: pointer; flex-shrink: 0;
   }
-  .queue-row-info { flex: 1; min-width: 0; }
-  .queue-row-name {
-    font-weight: var(--font-weight-medium);
-    font-size: var(--font-size-2);
+  .dq-trigger:hover, .dq-row.open .dq-trigger { background: var(--primary-subtle); }
+  .dq-trigger-count { min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--radius-full); background: var(--primary-default); color: white; font-size: var(--font-size-0); display: inline-flex; align-items: center; justify-content: center; }
+  .dq-remove { width: 28px; height: 28px; border: none; background: transparent; border-radius: var(--radius-2); color: var(--text-subtle); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .dq-remove:hover { background: var(--surface-muted); color: var(--text-default); }
+
+  /* Picker popover */
+  .dq-pop {
+    position: absolute; top: calc(100% + 6px); right: 40px; z-index: 30;
+    width: 360px; background: var(--surface-default);
+    border: 1px solid var(--border-default); border-radius: var(--radius-3); box-shadow: var(--shadow-lg);
   }
-  .queue-row-meta {
-    font-size: var(--font-size-1);
-    color: var(--text-subtle);
-    margin-top: 2px;
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-2);
-    flex-wrap: wrap;
+  .dq-pop-body { padding: var(--spacing-3); max-height: 460px; overflow-y: auto; display: flex; flex-direction: column; gap: var(--spacing-3); }
+  .dq-group-label { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-2); font-size: var(--font-size-0); font-weight: var(--font-weight-semibold); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-subtle); margin-bottom: var(--spacing-1); }
+  .dq-group-hint { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--text-hint); }
+  .dq-opt {
+    display: flex; align-items: flex-start; gap: var(--spacing-3);
+    padding: 7px var(--spacing-2); border-radius: var(--radius-2); cursor: pointer; font-size: var(--font-size-2);
   }
-  .queue-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 1px 6px;
-    background: var(--surface-muted);
-    border-radius: var(--radius-2);
-    font-size: var(--font-size-0);
-    font-weight: var(--font-weight-medium);
-    color: var(--text-default);
+  .dq-opt:hover { background: var(--surface-subtle); }
+  .dq-opt.locked { cursor: not-allowed; }
+  .dq-opt.locked:hover { background: transparent; }
+  .dq-box {
+    width: 16px; height: 16px; margin-top: 1px; flex-shrink: 0;
+    border: 1.5px solid var(--border-strong); border-radius: var(--radius-1); background: white;
+    display: inline-flex; align-items: center; justify-content: center; color: white;
   }
-  .queue-chip-warning {
-    background: var(--color-amber-100);
-    color: var(--color-amber-700);
-  }
-  .queue-chip-blocked {
-    background: var(--color-red-100);
-    color: var(--color-red-700);
-  }
-  .queue-chip-dot {
-    width: 3px;
-    height: 3px;
-    border-radius: var(--radius-full);
-    background: var(--text-hint);
-  }
-  .queue-action-bar {
-    background: var(--surface-default);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-3);
-    padding: var(--spacing-3);
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-3);
-    margin-top: var(--spacing-3);
-  }
-  .queue-action-summary {
-    flex: 1;
-    font-size: var(--font-size-2);
-  }
-  .queue-action-summary strong { font-weight: var(--font-weight-semibold); }
+  .dq-opt.checked .dq-box { background: var(--primary-default); border-color: var(--primary-default); }
+  .dq-opt.locked .dq-box { background: var(--surface-muted); border-color: var(--border-default); }
+  .dq-opt.min .dq-box { opacity: 0.6; }
+  .dq-opt-main { flex: 1; min-width: 0; }
+  .dq-opt-title { display: flex; align-items: center; gap: 6px; color: var(--text-default); }
+  .dq-opt.locked .dq-opt-title { color: var(--text-hint); }
+  .dq-opt-reason { font-size: var(--font-size-1); color: var(--text-subtle); margin-top: 1px; }
+  .dq-opt-reason.amber { color: var(--color-amber-700); }
+  .dq-opt-spec { font-size: var(--font-size-1); color: var(--text-subtle); white-space: nowrap; flex-shrink: 0; text-align: right; }
+  .dq-opt-channel { font-size: 10px; font-weight: var(--font-weight-medium); text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-subtle); background: var(--surface-muted); padding: 0 5px; border-radius: var(--radius-1); }
+  .dq-opt.locked .dq-opt-channel { color: var(--text-hint); }
+  .dq-chip.more { background: transparent; color: var(--text-subtle); padding: 1px 2px; }
+  .dq-pop-foot { display: flex; align-items: center; gap: var(--spacing-2); padding: var(--spacing-2) var(--spacing-3); border-top: 1px solid var(--border-default); background: var(--surface-subtle); border-radius: 0 0 var(--radius-3) var(--radius-3); }
+  .dq-pop-count { flex: 1; font-size: var(--font-size-1); color: var(--text-subtle); }
+  .dq-pop-count strong { color: var(--text-default); }
+  .btn-sm { height: 28px; padding: 0 var(--spacing-3); font-size: var(--font-size-1); }
+
+  .dq-empty { text-align: center; padding: var(--spacing-8) var(--spacing-4); color: var(--text-subtle); }
+  .dq-empty-icon { width: 40px; height: 40px; border-radius: var(--radius-full); background: var(--surface-muted); display: inline-flex; align-items: center; justify-content: center; margin-bottom: var(--spacing-3); }
+  .dq-empty-title { font-size: var(--font-size-4); color: var(--text-default); font-weight: var(--font-weight-medium); }
 
   /* Generic primary button */
   .btn {
@@ -2971,115 +2955,426 @@ function togglePeekEmpty(scenarioId, empty) {
   renderSurface();
 }
 
-function renderQueuePage(scenario) {
-  // Default the queue page to show this scenario asset(s)
-  let rows;
-  let summary;
-  let downloadEnabled = true;
-  let downloadLabel = 'Download 1 asset';
+// ============================================================
+// DOWNLOADS PAGE (queue) — multi-select versions + formats
+// Live build today: each row has a single-select "Choose Version"
+// dropdown (Preview / Watermarked / Original, one tick) and no
+// formats at all. This spec replaces it with a per-row
+// "Versions & formats" picker:
+//  - multi-select; every ticked item is one file in the ZIP
+//  - formats are crops from the BEST version the user's rights
+//    allow — additive, never multiplied by the ticked versions
+//  - rights-aware: locked versions / channel-invalid formats are
+//    shown disabled with the reason (never hidden on this surface:
+//    they explain why the asset delivers what it does)
+//  - at least one output per row
+//  - Apply to all copies a row's selection to the other rows,
+//    respecting each row's rights
+// ============================================================
 
-  if (scenario.id === 'mixed') {
-    rows = [
-      { name: 'spring4.jpg', thumb: 'img-fill-1', size: '58 KB', state: 'cleared', config: 'Original · Instagram Square' },
-      { name: 'KV_Master_Layered.psd', thumb: 'img-fill-4', size: '412 MB', state: 'watermark', config: 'Watermarked' },
-      { name: 'Qatar22_Retro_Hero.jpg', thumb: 'img-fill-2', size: '18.7 MB', state: 'expired', config: null }
+const DQ_ICON_CHECK = '<svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l3 3 7-7"/></svg>';
+const DQ_ICON_LOCK = '<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5 7V5a3 3 0 016 0v2"/></svg>';
+const DQ_ICON_X = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
+const DQ_ICON_DL = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 2v8M5 7l3 3 3-3M2 13h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const DQ_ICON_IMG = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="12" height="10" rx="1.5"/><circle cx="6" cy="7" r="1.2"/><path d="M14 11l-3.5-3.5L4 13"/></svg>';
+
+// Version + format catalogues (labels match the live build's version names)
+function dqVersions(originalSize, originalLock) {
+  return [
+    { id: 'preview', label: 'Preview', spec: '1200px · 75% quality' },
+    { id: 'watermarked', label: 'Watermarked version', spec: '2000px · watermarked' },
+    { id: 'original', label: 'Original file', spec: originalSize, lock: originalLock || null }
+  ];
+}
+function dqFormats(lockedChannels) {
+  const all = [
+    { id: 'ig-square', label: 'Instagram Square', spec: '1080 × 1080', channel: 'Social' },
+    { id: 'ig-story', label: 'Instagram Story', spec: '1080 × 1920', channel: 'Social' },
+    { id: 'fb-feed', label: 'Facebook Feed', spec: '1080 × 566', channel: 'Social' },
+    { id: 'web-hero', label: 'Web Hero', spec: '1920 × 800', channel: 'Web' },
+    { id: 'print-a4', label: 'Print A4', spec: '300dpi CMYK', channel: 'Print' }
+  ];
+  return all.map(f => (lockedChannels || []).includes(f.channel)
+    ? Object.assign({}, f, { lock: { reason: `Not licensed for ${f.channel}` } })
+    : f);
+}
+
+// Row factory — one per queued asset. `kind` drives what the row can do.
+function dqRow(o) {
+  return Object.assign({ versions: [], formats: [], sel: [], source: 'Original' }, o);
+}
+
+function dqBuildRows(scenario) {
+  const id = scenario.id;
+  const a = scenario.asset || {};
+  const restrictedOriginal = (reason, request) => ({ reason, request: !!request });
+
+  if (id === 'simple') {
+    return [dqRow({ id: 'r1', name: a.name, thumb: a.thumb, size: a.size, type: 'JPG', kind: 'simple' })];
+  }
+  if (id === 'cleared') {
+    return [
+      dqRow({ id: 'r1', name: 'spring4.jpg', thumb: 'img-fill-1', size: '58 KB', type: 'JPG', kind: 'config',
+        versions: dqVersions('58 KB'), formats: dqFormats(), sel: ['original', 'ig-square', 'fb-feed'] }),
+      dqRow({ id: 'r2', name: 'FIFA_WC2026_Trophy_Hero.jpg', thumb: 'img-fill-3', size: '24.1 MB', type: 'JPG', kind: 'config',
+        versions: dqVersions('24.1 MB'), formats: dqFormats(), sel: ['original'] })
     ];
-    summary = '<strong>3 assets · 2 ready, 1 needs request</strong> · ZIP · ~6.2 MB';
-    downloadLabel = 'Download 2 assets';
-  } else if (scenario.id === 'simple') {
-    rows = [
-      { name: scenario.asset.name, thumb: scenario.asset.thumb, size: scenario.asset.size, state: 'simple', config: null }
+  }
+  if (id === 'embargoed') {
+    return [dqRow({ id: 'r1', name: a.name, thumb: a.thumb, size: a.size, type: 'JPG', kind: 'embargoed', date: scenario.embargoDate })];
+  }
+  if (id === 'expired') {
+    return [dqRow({ id: 'r1', name: a.name, thumb: a.thumb, size: a.size, type: 'JPG', kind: 'expired', date: scenario.expiryDate })];
+  }
+  if (id === 'embargo-preview') {
+    return [dqRow({ id: 'r1', name: a.name, thumb: a.thumb, size: a.size, type: 'JPG', kind: 'config', source: 'Watermarked version',
+      versions: dqVersions(a.size, { reason: `Releases ${scenario.embargoDate}`, tone: 'amber' }),
+      formats: dqFormats(), sel: ['watermarked'] })];
+  }
+  if (id === 'geo') {
+    return [dqRow({ id: 'r1', name: a.name, thumb: a.thumb, size: a.size, type: 'JPG', kind: 'config', source: 'Watermarked version',
+      versions: dqVersions(a.size, restrictedOriginal('Restricted for your profile', true)),
+      formats: dqFormats(), sel: ['watermarked'] })];
+  }
+  if (id === 'watermark') {
+    return [dqRow({ id: 'r1', name: a.name, thumb: a.thumb, size: a.size, type: 'PSD', kind: 'config', source: 'Watermarked version',
+      versions: dqVersions(a.size, restrictedOriginal('Requires approval', true)),
+      formats: dqFormats(), sel: ['watermarked'] })];
+  }
+  if (id === 'channel-restricted') {
+    return [dqRow({ id: 'r1', name: a.name, thumb: a.thumb, size: a.size, type: 'JPG', kind: 'config', source: 'Watermarked version',
+      versions: dqVersions(a.size, restrictedOriginal('Licensed by channel — confirm where you\'ll use it', true)),
+      formats: dqFormats(['Print']), sel: ['watermarked', 'ig-square'] })];
+  }
+  if (id === 'mixed') {
+    return [
+      dqRow({ id: 'r1', name: 'spring4.jpg', thumb: 'img-fill-1', size: '58 KB', type: 'JPG', kind: 'config',
+        versions: dqVersions('58 KB'), formats: dqFormats(), sel: ['original', 'ig-square'] }),
+      dqRow({ id: 'r2', name: 'KV_Master_Layered.psd', thumb: 'img-fill-4', size: '412 MB', type: 'PSD', kind: 'config', source: 'Watermarked version',
+        versions: dqVersions('412 MB', restrictedOriginal('Requires approval', true)), formats: dqFormats(), sel: ['watermarked'] }),
+      dqRow({ id: 'r3', name: 'Qatar22_Retro_Hero.jpg', thumb: 'img-fill-2', size: '18.7 MB', type: 'JPG', kind: 'expired', date: '12 Jan 2026' })
     ];
-    summary = '<strong>1 asset ready</strong> · 6.2 MB';
-  } else if (scenario.id === 'cleared') {
-    rows = [
-      { name: scenario.asset.name, thumb: scenario.asset.thumb, size: scenario.asset.size, state: 'cleared', config: 'Original · Instagram Square' }
+  }
+  if (id === 'restricted-bulk') {
+    return [
+      dqRow({ id: 'r1', name: 'F15_require-explicit-approval_UK_Broadcast.jpg', thumb: 'img-fill-2', size: '14.2 MB', type: 'JPG', kind: 'access' }),
+      dqRow({ id: 'r2', name: 'F06_require-explicit-approval_USA_Marketing.jpg', thumb: 'img-fill-3', size: '9.8 MB', type: 'JPG', kind: 'access' }),
+      dqRow({ id: 'r3', name: 'F10_cdn-blocked_USA_Marketing.jpg', thumb: 'img-fill-4', size: '11.0 MB', type: 'JPG', kind: 'access' })
     ];
-    summary = '<strong>1 asset ready</strong> · ZIP · ~1.2 MB';
-  } else if (scenario.id === 'embargoed') {
-    rows = [
-      { name: scenario.asset.name, thumb: scenario.asset.thumb, size: scenario.asset.size, state: 'embargoed', config: null, embargoDate: scenario.embargoDate }
-    ];
-    summary = '<strong>0 of 1 ready</strong> · 1 embargoed';
-    downloadEnabled = false;
-    downloadLabel = 'Download · 0 ready';
-  } else if (scenario.id === 'expired') {
-    rows = [
-      { name: scenario.asset.name, thumb: scenario.asset.thumb, size: scenario.asset.size, state: 'expired', config: null, expiryDate: scenario.expiryDate }
-    ];
-    summary = '<strong>0 of 1 ready</strong> · 1 expired · request access';
-    downloadEnabled = false;
-    downloadLabel = 'Download · 0 ready';
-  } else if (scenario.id === 'geo') {
-    rows = [
-      { name: scenario.asset.name, thumb: scenario.asset.thumb, size: scenario.asset.size, state: 'geo', config: 'Watermarked · Best available · Instagram Square' }
-    ];
-    summary = '<strong>1 asset ready</strong> · using Best available version';
-  } else if (scenario.id === 'watermark') {
-    rows = [
-      { name: scenario.asset.name, thumb: scenario.asset.thumb, size: scenario.asset.size, state: 'watermark', config: 'Watermarked · Best available' }
-    ];
-    summary = '<strong>1 asset ready</strong> · using Best available version';
-  } else if (scenario.id === 'embargo-preview') {
-    rows = [
-      { name: scenario.asset.name, thumb: scenario.asset.thumb, size: scenario.asset.size, state: 'watermark', config: 'Watermarked · Best available · preview' }
-    ];
-    summary = `<strong>1 asset ready</strong> · preview now · Original releases ${scenario.embargoDate}`;
+  }
+  return [];
+}
+
+function dqState(scenario) {
+  const st = getScenarioState(scenario.id);
+  if (!st.dq) st.dq = { rows: dqBuildRows(scenario), open: null, notice: null };
+  return st.dq;
+}
+
+// Files a row will produce. Simple rows = 1 (the file as-is); blocked rows = 0.
+function dqFiles(row) {
+  if (row.kind === 'simple') return 1;
+  if (row.kind !== 'config') return 0;
+  return row.sel.length;
+}
+
+function dqItem(row, itemId) {
+  return row.versions.find(v => v.id === itemId) || row.formats.find(f => f.id === itemId);
+}
+
+// The best version this row's rights allow — what formats are cropped from, and the
+// fallback when Apply to all hits a locked version.
+function dqBestVersion(row) {
+  const order = ['original', 'watermarked', 'preview'];
+  return order.find(id => { const v = row.versions.find(x => x.id === id); return v && !v.lock; });
+}
+
+function dqToggleOpen(scId, rowId) {
+  const dq = getScenarioState(scId).dq;
+  dq.open = dq.open === rowId ? null : rowId;
+  renderSurface();
+}
+
+function dqToggle(scId, rowId, itemId) {
+  const dq = getScenarioState(scId).dq;
+  const row = dq.rows.find(r => r.id === rowId);
+  const item = dqItem(row, itemId);
+  if (!item || item.lock) return;
+  const i = row.sel.indexOf(itemId);
+  if (i > -1) {
+    if (row.sel.length === 1) return; // at least one output per row
+    row.sel.splice(i, 1);
+  } else {
+    row.sel.push(itemId);
+  }
+  renderSurface();
+}
+
+function dqRemove(scId, rowId) {
+  const dq = getScenarioState(scId).dq;
+  dq.rows = dq.rows.filter(r => r.id !== rowId);
+  if (dq.open === rowId) dq.open = null;
+  dq.notice = null;
+  renderSurface();
+}
+
+function dqClearAll(scId) {
+  const dq = getScenarioState(scId).dq;
+  dq.rows = []; dq.open = null; dq.notice = null;
+  renderSurface();
+}
+
+function dqReset(scId) {
+  getScenarioState(scId).dq = null;
+  renderSurface();
+}
+
+function dqDismissNotice(scId) {
+  getScenarioState(scId).dq.notice = null;
+  renderSurface();
+}
+
+// Apply this row's selection to every other configurable row, respecting each row's
+// rights: a locked version becomes that asset's best available version, a format that
+// isn't licensed for its channel is skipped. The notice says what changed, per asset.
+function dqApplyAll(scId, rowId) {
+  const dq = getScenarioState(scId).dq;
+  const src = dq.rows.find(r => r.id === rowId);
+  const targets = dq.rows.filter(r => r.id !== rowId && r.kind === 'config');
+  const adjusted = [];
+  targets.forEach(t => {
+    const next = [];
+    const notes = [];
+    src.sel.forEach(itemId => {
+      const it = dqItem(t, itemId);
+      if (!it) return;
+      if (!it.lock) { next.includes(itemId) || next.push(itemId); return; }
+      const isVersion = t.versions.some(v => v.id === itemId);
+      if (isVersion) {
+        const best = dqBestVersion(t);
+        if (best && !next.includes(best)) next.push(best);
+        notes.push(`${it.label} isn't available — ${dqItem(t, best).label} used`);
+      } else {
+        notes.push(`${it.label} skipped (${it.lock.reason.toLowerCase()})`);
+      }
+    });
+    if (!next.length) next.push(dqBestVersion(t));
+    t.sel = next;
+    if (notes.length) adjusted.push(`<strong>${t.name}</strong>: ${notes.join('; ')}.`);
+  });
+  const skipped = dq.rows.filter(r => r.id !== rowId && r.kind !== 'config').length;
+  dq.notice = `Applied to ${targets.length} other ${targets.length === 1 ? 'asset' : 'assets'}.`
+    + (adjusted.length ? ' ' + adjusted.join(' ') : '')
+    + (skipped ? ` ${skipped} ${skipped === 1 ? 'asset has' : 'assets have'} nothing to download yet, so ${skipped === 1 ? 'it was' : 'they were'} left as is.` : '');
+  dq.open = null;
+  renderSurface();
+}
+
+function dqOption(scId, row, it, isVersion) {
+  const checked = row.sel.includes(it.id);
+  const locked = !!it.lock;
+  const isMin = checked && row.sel.length === 1;
+  const cls = ['dq-opt', checked ? 'checked' : '', locked ? 'locked' : '', isMin ? 'min' : ''].join(' ');
+  const title = locked ? it.lock.reason : (isMin ? 'Keep at least one version or format' : '');
+  let reason = '';
+  if (locked) {
+    const tone = it.lock.tone === 'amber' ? 'amber' : '';
+    reason = `<div class="dq-opt-reason ${tone}">${it.lock.reason}${it.lock.request ? ` · <button class="dq-link" onclick="event.stopPropagation();selectSurface('request')">Request access</button>` : ''}</div>`;
+  }
+  const spec = isVersion
+    ? `<div class="dq-opt-spec">${it.spec}</div>`
+    : `<div class="dq-opt-spec">${it.spec}</div>`;
+  const channelTag = isVersion ? '' : ` <span class="dq-opt-channel">${it.channel}</span>`;
+  return `
+    <div class="${cls}" title="${title}" ${locked ? '' : `onclick="dqToggle('${scId}','${row.id}','${it.id}')"`}>
+      <span class="dq-box">${checked ? DQ_ICON_CHECK : ''}</span>
+      <div class="dq-opt-main">
+        <div class="dq-opt-title">${it.label}${channelTag}${locked ? ' ' + DQ_ICON_LOCK : ''}</div>
+        ${reason}
+      </div>
+      ${spec}
+    </div>`;
+}
+
+function dqPopover(scId, row, rowCount) {
+  const files = dqFiles(row);
+  const canApply = rowCount > 1;
+  return `
+    <div class="dq-pop" onclick="event.stopPropagation()">
+      <div class="dq-pop-body">
+        <div>
+          <div class="dq-group-label"><span>Versions</span></div>
+          ${row.versions.map(v => dqOption(scId, row, v, true)).join('')}
+        </div>
+        <div>
+          <div class="dq-group-label"><span>Formats</span><span class="dq-group-hint">Cropped from the ${row.source}</span></div>
+          ${row.formats.map(f => dqOption(scId, row, f, false)).join('')}
+        </div>
+      </div>
+      <div class="dq-pop-foot">
+        <div class="dq-pop-count"><strong>${files} ${files === 1 ? 'file' : 'files'}</strong> from this asset</div>
+        ${canApply ? `<button class="btn btn-ghost btn-sm" onclick="dqApplyAll('${scId}','${row.id}')">Apply to all</button>` : ''}
+        <button class="btn btn-primary btn-sm" onclick="dqToggleOpen('${scId}','${row.id}')">Done</button>
+      </div>
+    </div>`;
+}
+
+function dqRowHtml(scId, row, rowCount, openId) {
+  const typeBadge = `<span class="filetype-badge">${row.type}</span>`;
+  let meta = `${typeBadge}<span>${row.size}</span>`;
+  let trigger = '';
+
+  if (row.kind === 'simple') {
+    meta += `<span class="dq-chip">Original file</span>`;
+  } else if (row.kind === 'config') {
+    const best = dqBestVersion(row);
+    const originalLocked = row.versions.some(v => v.id === 'original' && v.lock);
+    // Cap at 3 chips so the row stays one line; the trigger count carries the total.
+    const shown = row.sel.slice(0, 3);
+    const extra = row.sel.length - shown.length;
+    const chips = shown.map(id => {
+      const it = dqItem(row, id);
+      const short = it.label.replace(' version', '').replace(' file', '');
+      return `<span class="dq-chip">${short}</span>`;
+    }).join('') + (extra > 0 ? `<span class="dq-chip more">+${extra} more</span>` : '');
+    meta += chips;
+    if (originalLocked && row.sel.includes(best)) meta += `<span class="dq-chip warning">Best available</span>`;
+    const n = row.sel.length;
+    trigger = `<button class="dq-trigger" onclick="dqToggleOpen('${scId}','${row.id}')">${DQ_ICON_IMG}Versions &amp; formats<span class="dq-trigger-count">${n}</span><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+  } else if (row.kind === 'embargoed') {
+    meta += `<span class="dq-chip warning">Embargoed until ${row.date}</span>`;
+  } else if (row.kind === 'expired') {
+    meta += `<span class="dq-chip blocked">Expired ${row.date}</span><button class="dq-link" onclick="selectSurface('request')">Request access</button>`;
+  } else if (row.kind === 'access') {
+    meta += `<span class="dq-chip blocked">Access required</span><button class="dq-link" onclick="selectSurface('request')">Request access</button>`;
   }
 
-  const rowsHtml = rows.map(r => {
-    let chips = '';
-    if (r.config) {
-      const parts = r.config.split(' · ');
-      chips = parts.map(p => {
-        if (p === 'Best available') return `<span class="queue-chip queue-chip-warning">${p}</span>`;
-        return `<span class="queue-chip">${p}</span>`;
-      }).join('<span class="queue-chip-dot"></span>');
-    } else if (r.state === 'embargoed') {
-      chips = `<span class="queue-chip queue-chip-warning">⏱ Embargoed until ${r.embargoDate}</span>`;
-    } else if (r.state === 'expired') {
-      chips = `<span class="queue-chip queue-chip-blocked">✕ Expired ${r.expiryDate}</span><span class="queue-chip-dot"></span><span style="color:var(--primary-default);font-size:var(--font-size-1);font-weight:var(--font-weight-medium);cursor:pointer;">Request access</span>`;
-    }
-
-    return `
-      <div class="queue-row">
-        <div class="queue-row-thumb ${r.thumb}"></div>
-        <div class="queue-row-info">
-          <div class="queue-row-name">${r.name}</div>
-          <div class="queue-row-meta">
-            <span class="filetype-badge">JPG</span>
-            <span>${r.size}</span>
-            <span class="queue-chip-dot"></span>
-            ${chips}
-          </div>
-        </div>
-        <button class="btn btn-ghost" style="padding:6px;width:28px;height:28px;"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round"/></svg></button>
+  const isOpen = openId === row.id && row.kind === 'config';
+  return `
+    <div class="dq-row ${isOpen ? 'open' : ''}">
+      <div class="dq-thumb ${row.thumb}"></div>
+      <div class="dq-info">
+        <div class="dq-name">${row.name}</div>
+        <div class="dq-meta">${meta}</div>
       </div>
-    `;
-  }).join('');
+      ${trigger}
+      <button class="dq-remove" title="Remove from queue" onclick="dqRemove('${scId}','${row.id}')">${DQ_ICON_X}</button>
+      ${isOpen ? dqPopover(scId, row, rowCount) : ''}
+    </div>`;
+}
+
+function renderQueuePage(scenario) {
+  const scId = scenario.id;
+  const dq = dqState(scenario);
+  const rows = dq.rows;
+  const assets = rows.length;
+  const ready = rows.filter(r => dqFiles(r) > 0).length;
+  const files = rows.reduce((n, r) => n + dqFiles(r), 0);
+
+  const title = `
+    <div class="dq-head">
+      <div class="dq-head-text">
+        <div class="dq-title">${DQ_ICON_DL.replace('width="14" height="14"', 'width="20" height="20"')}Downloads</div>
+        <div class="dq-subtitle">Assets queued to download, and everything you've downloaded before.</div>
+      </div>
+    </div>`;
+
+  const nav = `
+    <div class="dq-nav">
+      <div class="dq-nav-item active">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 4h8M6 8h8M6 12h8M2 4l1 1 1.5-1.5M2 8l1 1 1.5-1.5M2 12l1 1 1.5-1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Download queue ${assets ? `<span class="dq-nav-count">${assets}</span>` : ''}
+      </div>
+      <div class="dq-nav-item">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 1.5" stroke-linecap="round"/></svg>
+        Download history
+      </div>
+    </div>`;
+
+  let main;
+  if (!assets) {
+    main = `
+      <div class="dq-empty">
+        <div class="dq-empty-icon">${DQ_ICON_DL}</div>
+        <div class="dq-empty-title">Your download queue is empty</div>
+        <div style="font-size:var(--font-size-2);margin-top:4px;">Add assets from the library to download them as a batch</div>
+        <button class="dq-link" style="margin-top:var(--spacing-4);font-size:var(--font-size-2);" onclick="dqReset('${scId}')">Reset tester queue</button>
+      </div>`;
+  } else {
+    const zip = files > 1 ? ' · ZIP' : '';
+    const summary = `<span class="dq-summary"><strong>${assets} ${assets === 1 ? 'asset' : 'assets'}</strong> · ${ready} ready · <strong>${files} ${files === 1 ? 'file' : 'files'}</strong>${zip}</span>`;
+    const cta = files
+      ? `<button class="btn btn-primary">${DQ_ICON_DL}Download ${files} ${files === 1 ? 'file' : 'files'}</button>`
+      : `<button class="btn btn-primary" disabled>${DQ_ICON_DL}Download · 0 ready</button>`;
+    const notice = dq.notice
+      ? `<div class="dq-notice"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="flex-shrink:0;margin-top:1px;"><circle cx="8" cy="8" r="6"/><path d="M8 7v4M8 5v.5" stroke-linecap="round"/></svg><div>${dq.notice}</div><button onclick="dqDismissNotice('${scId}')" title="Dismiss">${DQ_ICON_X}</button></div>`
+      : '';
+    main = `
+      <div class="dq-toolbar">
+        ${summary}
+        <button class="btn btn-ghost" onclick="dqClearAll('${scId}')">Clear all</button>
+        ${cta}
+      </div>
+      ${notice}
+      ${rows.map(r => dqRowHtml(scId, r, rows.filter(x => x.kind === 'config').length, dq.open)).join('')}`;
+  }
 
   return `
-    <div class="queue-page-mock">
-      <div class="queue-page-header">
-        <div class="queue-page-title">Downloads</div>
-        <div class="queue-tabs">
-          <div class="queue-tab active">Queue <span class="queue-tab-count">${rows.length}</span></div>
-          <div class="queue-tab">History <span class="queue-tab-count">12</span></div>
-        </div>
+    <div class="dq-page">
+      ${title}
+      <div class="dq-layout">
+        ${nav}
+        <div class="dq-main">${main}</div>
       </div>
-      <div class="queue-page-body">
-        ${rowsHtml}
-        <div class="queue-action-bar">
-          <div class="queue-action-summary">${summary}</div>
-          <button class="btn btn-primary" ${!downloadEnabled ? 'disabled' : ''}>
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 2v8M5 7l3 3 3-3M2 13h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            ${downloadLabel}
-          </button>
-        </div>
-      </div>
-    </div>
-  `;
+    </div>`;
 }
+
+// ------------------------------------------------------------
+// Queue behaviour notes — the multi-select model is the same for
+// every scenario; each scenario adds its rights line on top.
+// ------------------------------------------------------------
+const DQ_COMMON_NOTES = [
+  '<strong>Replaces the live single-select <code>Choose Version</code> dropdown.</strong> Today each row can only take one version and the queue offers no formats. Each row now has a <code>Versions &amp; formats</code> picker (Secondary button — it opens a picker, changes no state) with a count of what\'s ticked.',
+  '<strong>Multi-select, additive.</strong> Every ticked item is one file in the download. Ticking Original + Instagram Square + Facebook Feed = 3 files. The row\'s meta line shows the ticked outputs as chips (first three, then <code>+N more</code>) so the queue reads at a glance without opening anything.',
+  '<strong>Formats are cropped from the best version the user\'s rights allow</strong>, not multiplied by every ticked version — Original + Watermarked + Instagram Square is 3 files, not 4. The Formats header states the source (<code>Cropped from the Original</code> / <code>…from the Watermarked version</code>).',
+  '<strong>At least one output per row.</strong> The last ticked item can\'t be unticked (tooltip: keep at least one). To drop the asset entirely, use × on the row.',
+  '<strong>Apply to all</strong> (shown when 2+ rows can be configured) copies this row\'s selection to every other row, respecting each row\'s rights: a locked version becomes that asset\'s best available version, a format not licensed for its channel is skipped, and an inline notice names exactly what changed per asset. This replaces the old page-level <code>Configure assets individually?</code> toggle on this page.',
+  '<strong>Counts are in files, not assets.</strong> Header reads <code>2 assets · 2 ready · 4 files · ZIP</code>; the primary CTA reads <code>Download 4 files</code>. ZIP only when more than one file.',
+  'File naming inside the ZIP: <code>&lt;asset&gt;_&lt;output&gt;.&lt;ext&gt;</code>, e.g. <code>spring4_Original.jpg</code>, <code>spring4_Instagram-Square.jpg</code>, so outputs from one asset sort together.',
+  'Layout matches the live page: left nav (<code>Download queue</code> with count, <code>Download history</code>), summary + <code>Clear all</code> + primary CTA top right, empty state copy unchanged. Try <code>Clear all</code> to see it.'
+];
+
+const DQ_SCENARIO_NOTES = {
+  simple: { note: 'Simple asset: no versions or templates, so no picker — the row shows <code>Original file</code> and counts as 1 file.', qa: [{ state: 'pass', text: 'No picker on a simple asset' }] },
+  cleared: { note: 'Cleared: all three versions and all five formats selectable. Row 1 is preloaded with Original + Instagram Square + Facebook Feed to show the multi-select state; open it and tick more to watch the counts move.', qa: [{ state: 'pass', text: 'All versions + formats selectable' }, { state: 'pass', text: 'Counts update as items are ticked' }] },
+  embargoed: { note: 'Hard embargo: no picker, amber <code>Embargoed until [date]</code> chip, 0 files. Stays queued and becomes configurable in place when the embargo lifts.', qa: [{ state: 'pass', text: 'No picker, 0 files, stays queued' }] },
+  'embargo-preview': { note: 'Preview embargo: Original locked with <code>Releases [date]</code> (amber, no request link — it\'s time-based). Formats are cropped from the Watermarked version until the lift date, then upgrade in place.', qa: [{ state: 'pass', text: 'Original locked with release date, no request link' }, { state: 'pass', text: 'Formats source = Watermarked version' }] },
+  expired: { note: 'Expired: no picker, red chip + <code>Request access</code> link → the request surface. 0 files.', qa: [{ state: 'pass', text: 'No picker; Request access link on row' }] },
+  geo: { note: 'Geo-restricted: Original locked (<code>Restricted for your profile</code> · Request access). Watermarked preselected with <code>Best available</code> chip; formats cropped from Watermarked.', qa: [{ state: 'pass', text: 'Original locked with request link inside picker' }, { state: 'pass', text: 'Best available chip on row' }] },
+  watermark: { note: 'Watermark-only: same as geo with reason <code>Requires approval</code>. PSD source; formats are delivered as JPG crops of the watermarked render.', qa: [{ state: 'pass', text: 'Original locked, Watermarked preselected' }] },
+  'channel-restricted': { note: 'Channel-restricted (Social · Web): Original locked behind the channel confirmation (Request access → request surface). <code>Print A4</code> disabled with <code>Not licensed for Print</code>. Social and Web formats selectable.', qa: [{ state: 'pass', text: 'Print format disabled with channel reason' }, { state: 'pass', text: 'Original locked, routes to channel confirmation' }] },
+  mixed: { note: 'Mixed: open spring4.jpg and hit <code>Apply to all</code> — KV_Master gets Watermarked in place of the locked Original (notice says so), Qatar22 is expired and left as is. Header: <code>3 assets · 2 ready</code>.', qa: [{ state: 'pass', text: 'Apply to all respects each row\'s rights' }, { state: 'pass', text: 'Notice names what changed per asset' }, { state: 'pass', text: 'Expired row skipped, still counted as an asset' }] },
+  'restricted-bulk': { note: 'All restricted: no pickers, each row shows <code>Access required</code> + Request access. <code>Download · 0 ready</code> disabled.', qa: [{ state: 'pass', text: 'CTA disabled at 0 files' }] }
+};
+
+const DQ_COMMON_QA = [
+  { state: 'pass', text: 'Picker is multi-select (versions + formats)' },
+  { state: 'pass', text: 'Every ticked item = 1 file; formats not multiplied' },
+  { state: 'pass', text: 'Locked items disabled with reason, not hidden' },
+  { state: 'pass', text: 'Last ticked item cannot be unticked' },
+  { state: 'pass', text: 'Header + CTA count files' },
+  { state: 'warn', text: 'Decision: formats from best permitted version even if only Preview is ticked?' },
+  { state: 'warn', text: 'Follow-up: Download as… modal should adopt the same multi-select model' }
+];
+
+SCENARIOS.forEach(s => {
+  if (!SURFACE_BEHAVIOURS[s.id]) SURFACE_BEHAVIOURS[s.id] = {};
+  const sc = DQ_SCENARIO_NOTES[s.id] || { note: '', qa: [] };
+  SURFACE_BEHAVIOURS[s.id].queue = {
+    notes: [sc.note].filter(Boolean).concat(DQ_COMMON_NOTES),
+    qa: (sc.qa || []).concat(DQ_COMMON_QA)
+  };
+});
 
 // ============================================================
 // MODAL RENDERER — interactive
@@ -3774,7 +4069,7 @@ const SURFACE_LABELS = {
   bulk: 'Bulk action bar · grid context',
   peek: 'Downloads peek · global nav dropdown',
   modal: 'Download modal · interactive',
-  queue: 'Downloads page · Queue tab active'
+  queue: 'Downloads page · Download queue · multi-select versions & formats'
 };
 
 const SURFACE_RENDERERS = {
