@@ -340,6 +340,7 @@ input,select,textarea{font:inherit;color:inherit;margin:0}
 .agent-avatar[data-size="48"]{width:var(--space-8);height:var(--space-8)}
 .agent-avatar[data-size="48"] .spark-mark{width:var(--space-6);height:var(--space-6)}
 .chat-message .meta .agent-avatar{margin-right:var(--space-1)}
+.agent-avatar[data-bare]{background:none;border:0;border-radius:0;width:var(--space-5);height:var(--space-5)}
 .chat-message .meta b{color:var(--text-default);font-weight:var(--font-weight-semibold)}
 .chat-message .meta .time{margin-left:auto;color:var(--text-muted);font-variant-numeric:tabular-nums}
 .chat-message .content{font-size:var(--font-size-2);line-height:var(--line-height-2);overflow-wrap:anywhere}
@@ -526,7 +527,7 @@ button.token-chip[data-kind="command"]:hover{background:var(--surface-muted)}
 /* ---- Chat layout ---- */
 .chat{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
 .chat .thread{flex:1;min-height:0;overflow:auto;padding:var(--space-4)}
-.chat .thread-inner{display:flex;flex-direction:column;gap:var(--space-5);min-height:100%}
+.chat .thread-inner{display:flex;flex-direction:column;gap:var(--space-4);min-height:100%}
 .chat.is-empty .thread-inner{justify-content:center}
 .chat.is-empty.is-contextual .thread-inner{justify-content:flex-end}
 .starters{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-3);padding-bottom:var(--space-2)}
@@ -536,9 +537,10 @@ button.token-chip[data-kind="command"]:hover{background:var(--surface-muted)}
 .empty-state .suggestion-chips{align-self:center}
 .chat.full .thread{padding:var(--space-5) var(--space-4)}
 .chat.full .thread-inner,.chat.full .composer-wrap{max-width:var(--local-reading-max);width:100%;margin-inline:auto}
-.message-actions{display:flex;align-items:center;gap:var(--space-1);flex-wrap:wrap;opacity:0;transition:opacity var(--duration-fast) var(--ease-out)}
-.chat-message:hover .message-actions,.message-actions:focus-within,.chat-message.is-last .message-actions{opacity:1}
+.message-actions{display:flex;align-items:center;gap:var(--space-1);flex-wrap:nowrap;opacity:0;transition:opacity var(--duration-fast) var(--ease-out)}
+.chat-message:hover .message-actions,.message-actions:focus-within{opacity:1}
 .chat-message[data-sender="user"] .message-actions{justify-content:flex-end}
+.chat-message > .message-actions{margin-top:calc(var(--space-2) * -1)}
 .msg-time{font-size:var(--font-size-1);line-height:var(--line-height-1);color:var(--text-muted);padding:0 var(--space-2);white-space:nowrap}
 .chat-message:hover .message-actions,.message-actions:focus-within{opacity:1}
 .choice-row{display:flex;gap:var(--space-2);flex-wrap:wrap;align-items:center}
@@ -910,6 +912,7 @@ function thinkingMark(size){
 function workingMark(size){
   return '<svg class="spark-mark agent-working ic-ai" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" aria-hidden="true"><path class="core" fill-rule="evenodd" style="fill:var(--glyph);stroke:none" d="'+AG_CORE+'"/>'+AG_CORNERS.map(function(d,i){return '<path class="wk wk'+(i+1)+'" d="'+d+'" fill="none" style="stroke:var(--glyph)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'}).join('')+'</svg>';
 }
+function agentMark(label){return '<span class="agent-avatar" data-scale="LocalAgentAvatar" data-size="24" data-bare="true">'+mark('agent',24,'ic-ai',label)+'</span>'}
 function agentAvatar(size,label){return '<span class="agent-avatar" data-scale="LocalAgentAvatar" data-size="'+size+'">'+mark('agent',size===24?16:(size===48?32:20),'ic-ai',label)+'</span>'}
 function ic(n,c){if(n==='sparkle')return mark('spark',16,'ic '+(c||''));if(n==='bot')return mark('agent',16,'ic '+(c||''));return '<svg class="ic '+(c||'')+'"'+(/ic-ai/.test(c||'')?' data-scale="PlannedSparkleIcon"':'')+' viewBox="0 0 24 24" aria-hidden="true">'+(ICON[n]||'')+'</svg>'}
 function hydrate(root){$$('[data-ic]',root).forEach(function(el){if(el.getAttribute('data-ic-done'))return;el.insertAdjacentHTML('afterbegin',ic(el.getAttribute('data-ic')));el.setAttribute('data-ic-done','1')})}
@@ -1019,7 +1022,7 @@ var QUESTIONS=[
   {q:'Does the disclaimer default live in the front end or AI Manager label config?',o:'Mark',b:'Footer line',a:'AI can make mistakes.'},
   {q:'Welcome line: one now. Who writes the later set of 10 to 15?',o:'James',b:'Spark section empty state',a:'One line.'},
   {q:'Where are starter prompts configured, per instance and per surface?',o:'Mark',b:'In-context empty state',a:'Examples in the front end.'},
-  {q:'Edit, Re-ask and Copy on messages: v1 or later? Tom\'s priority is hover time only.',o:'Tom, Mark',b:'Message actions',a:'All shown in the prototype.'},
+  {q:'Edit, Try another source and Copy on messages: v1 or later?',o:'Tom, Mark',b:'Message actions',a:'All shown in the prototype, on hover only. Re-ask renamed to Try another source (14 Dec).'},
   {q:'Rename needs an alias column; delete is a soft delete with Undo, no confirm dialog.',o:'Mark',b:'History row menu',a:'Built that way in the prototype.'},
   {h:'Spark rebrand (8 Dec)'},
   {q:'Spark buttons: brand pill with a teal outline, or Scale Button tiers with radius-control?',o:'James, design system',b:'Ask Spark, Run Briefing Agent',a:'Prototype uses the brand pill. The dev build already ships a pill for Ask AI.'},
@@ -1462,7 +1465,7 @@ function pillHTML(pid){
 }
 function metaHTML(m){
   var kind=m.agentId&&m.agentId!=='auto'?'agent':'auto';
-  var h=(kind==='agent'?agentAvatar(24):'<span class="avatar-ai" data-kind="auto">'+ic('sparkle')+'</span>')+'<b>'+esc(m.agent)+'</b>';
+  var h=(kind==='agent'?agentMark():'<span class="avatar-ai" data-kind="auto">'+ic('sparkle')+'</span>')+'<b>'+esc(m.agent)+'</b>';
   if(m.from&&m.from.length){
     var f=m.from[0];
     if(f.kind!=='agent')h+='<span aria-hidden="true">·</span><span>'+(f.kind==='command'?'ran':(m.via==='auto'?'answered from':'from'))+'</span>'+m.from.map(function(x){return tokenChip(x.kind,x.id,true)}).join('');
@@ -1479,7 +1482,7 @@ function msgHTML(m,isLast,ro){
     var toks='';
     if(m.command)toks+=tokenChip('command',m.command,false);
     /* who answers is a chat setting, shown on the reply and the switch line, not on your bubble */
-    return '<div class="chat-message" data-scale="ChatMessage" data-sender="user" data-mid="'+m.id+'"><div class="bubble">'+(toks?'<span class="tokens">'+toks+'</span>':'')+(m.text?'<span>'+esc(m.text)+'</span>':'')+'</div>'+(!ro&&m.text?'<div class="message-actions">'+button('ghost','1','Edit',{'data-act':'edit','data-mid':m.id},'compose')+button('ghost','1','Copy',{'data-act':'copy-user','data-mid':m.id},'copy')+'<span class="msg-time">'+esc(relTime(m.time))+'</span></div>':'')+'</div>';
+    return '<div class="chat-message" data-scale="ChatMessage" data-sender="user" data-mid="'+m.id+'"><div class="bubble">'+(toks?'<span class="tokens">'+toks+'</span>':'')+(m.text?'<span>'+esc(m.text)+'</span>':'')+'</div>'+(!ro&&m.text?'<div class="message-actions">'+button('ghost','1','Edit',{'data-act':'edit','data-mid':m.id},'compose')+'<button type="button" class="icon-button" data-scale="IconButton" data-tier="ghost" data-size="1" data-act="copy-user" data-mid="'+m.id+'" aria-label="Copy" title="Copy">'+ic('copy')+'</button>'+'<span class="msg-time">'+esc(relTime(m.time))+'</span></div>':'')+'</div>';
   }
   if(m.role==='sys')return '<div class="chat-message" data-scale="ChatMessage" data-sender="system" data-mid="'+m.id+'">'+ic(m.icon)+'<span>'+m.html+'</span></div>';
   var h='<div class="chat-message'+(isLast?' is-last':'')+'" data-scale="ChatMessage" data-sender="ai" data-mid="'+m.id+'">';
@@ -1525,7 +1528,7 @@ function msgHTML(m,isLast,ro){
   if(m.actions&&!ro){h+='<div class="choice-row">'+m.actions.map(function(a){return button('secondary','1',esc(a.label)+(a.icon?ic(a.icon):''),{'data-act':a.act})}).join('')+'</div>'}
   if(FLAGS.nextSteps&&m.next&&isLast&&!ro&&!S.submitted){h+='<div class="next-steps"><span class="label">Next</span>'+m.next.map(function(t){return button('secondary','1',esc(t),{'data-act':'suggest','data-text':t},null,'left')}).join('')+'</div>'}
   if(!ro){
-    h+='<div class="message-actions">'+'<span class="msg-time">'+esc(relTime(m.time))+'</span>'+button('ghost','1','This is wrong',{'data-act':'wrong','data-mid':m.id,'data-wrong':'true','aria-expanded':m.wrongOpen?'true':'false'},'flag')+button('ghost','1','Re-ask',{'data-act':'reask','data-mid':m.id},'refresh')+button('ghost','1','Copy',{'data-act':'copy','data-mid':m.id},'copy')+'</div>';
+    h+='<div class="message-actions">'+'<span class="msg-time">'+esc(relTime(m.time))+'</span>'+button('ghost','1','This is wrong',{'data-act':'wrong','data-mid':m.id,'data-wrong':'true','aria-expanded':m.wrongOpen?'true':'false'},'flag')+button('ghost','1','Try another source',{'data-act':'reask','data-mid':m.id},'refresh')+'<button type="button" class="icon-button" data-scale="IconButton" data-tier="ghost" data-size="1" data-act="copy" data-mid="'+m.id+'" aria-label="Copy" title="Copy">'+ic('copy')+'</button>'+'</div>';
     if(m.wrongOpen)h+='<div class="choice-row" role="group" aria-label="What\'s wrong?"><span class="wrong-label">What\'s wrong?</span>'+button('secondary','1','Wrong source',{'data-act':'wrong-reason','data-reason':'source','data-mid':m.id})+button('secondary','1','Wrong value',{'data-act':'wrong-reason','data-reason':'value','data-mid':m.id})+button('secondary','1','Something missing',{'data-act':'wrong-reason','data-reason':'missing','data-mid':m.id})+'</div>';
   }
   return h+'</div>';
@@ -1579,7 +1582,7 @@ function renderChat(c){
   }
   if(!th.msgs.length&&!ro)html+=emptyHTML(c);
   th.msgs.forEach(function(m,i){html+=msgHTML(m,i===th.msgs.length-1,ro)});
-  if(th.typing){var tl=typeof th.typing==='string'?th.typing:'Spark is thinking…',isAg=/Agent is /.test(tl);html+='<div class="chat-message" data-scale="ChatMessage" data-sender="ai" data-story="AI Typing" role="status"><div class="meta"><span class="typing-mark">'+(isAg?workingMark(20):thinkingMark(24))+'</span>'+esc(tl)+'</div></div>';}
+  if(th.typing){var tl=typeof th.typing==='string'?th.typing:'Spark is thinking…',isAg=/Agent is /.test(tl);html+='<div class="chat-message" data-scale="ChatMessage" data-sender="ai" data-story="AI Typing" role="status"><div class="meta"><span class="typing-mark">'+(isAg?workingMark(24):thinkingMark(24))+'</span>'+esc(tl)+'</div></div>';}
   c.inner.innerHTML=html;
   c.root.classList.toggle('is-empty',!th.msgs.length&&!ro);c.root.classList.toggle('is-contextual',surfaceOf(c)!=='general');
   c.wrap.hidden=ro;c.cont.hidden=!ro;
