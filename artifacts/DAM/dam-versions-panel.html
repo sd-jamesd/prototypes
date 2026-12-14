@@ -131,6 +131,25 @@ h1{font-size:var(--type-3-size);line-height:var(--type-3-line);font-weight:var(-
 .vreason{display:flex;align-items:flex-start;gap:var(--space-1);margin-top:var(--space-1);font-size:var(--type-1-size);line-height:var(--type-1-line);color:var(--ed-error);}
 .vreason svg{flex:none;margin-top:2px;}
 
+/* Version comment: one line of the uploader's words under the specs. Plain text, two lines then Show more. */
+.vcomment{display:flex;gap:var(--space-1);margin-top:var(--space-1);font-size:var(--type-1-size);line-height:var(--type-1-line);color:var(--text-default);}
+.vcomment svg{flex:none;margin-top:2px;color:var(--text-subtle);}
+.vcomment-text{min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;}
+.vcomment-text.is-open{display:block;}
+.vcomment-meta{font-size:var(--type-0-size);line-height:var(--type-0-line);color:var(--text-subtle);margin-top:2px;}
+.vcomment-more{background:none;border:0;padding:0;font:inherit;font-size:var(--type-0-size);line-height:var(--type-0-line);color:var(--primary-text);cursor:pointer;font-weight:var(--weight-medium);}
+.vcomment-more:focus-visible{outline:2px solid var(--primary-text);outline-offset:1px;}
+.src{color:var(--text-muted);}
+/* Comment editor: inline in the row, and as an optional field in the upload step */
+.ta{width:100%;min-height:64px;resize:vertical;box-sizing:border-box;background:var(--surface-default);color:var(--text-default);border:1px solid var(--control-border);border-radius:var(--radius-2);padding:var(--space-2);font-family:var(--font-text);font-size:var(--type-1-size);line-height:var(--type-1-line);}
+.ta:focus-visible{outline:2px solid var(--primary-text);outline-offset:1px;}
+.ta::placeholder{color:var(--text-subtle);}
+.ta-foot{display:flex;justify-content:space-between;align-items:center;gap:var(--space-2);margin-top:var(--space-1);font-size:var(--type-0-size);line-height:var(--type-0-line);color:var(--text-subtle);}
+.ta-actions{display:flex;gap:var(--space-2);}
+.optional{font-weight:var(--weight-regular);color:var(--text-subtle);}
+/* Check-out line: same strip as the public-link line, file-pen-line glyph (the padlock belongs to Rights) */
+.linkbar.is-lock svg{color:var(--text-default);}
+
 /* Lifecycle badges only. Contextual restrictions ride the action, not the badge. */
 .badge{display:inline-flex;align-items:center;gap:3px;font-size:var(--type-0-size);line-height:var(--type-0-line);font-weight:var(--weight-semibold);padding:0 6px;border-radius:var(--radius-full);border:1px solid;white-space:nowrap;}
 .badge-current{background:var(--accent-3);border-color:var(--accent-7);color:var(--accent-11);}
@@ -228,10 +247,10 @@ td:first-child{color:var(--text-default);font-weight:var(--weight-medium);white-
   <header>
     <div class="page-eyebrow">sdDam · Edit panel · Versions</div>
     <h1>Versions Panel Redesign</h1>
-    <p class="lede">The current panel lists version number, uploader and date, and offers Download and Delete on every row. It cannot say which version is live, what changed between versions, whether a version is still usable, or that a public URL is serving one of them. This redesign adds those four things and removes the action that makes an asset disappear.</p>
+    <p class="lede">The current panel lists version number, uploader and date, and offers Download and Delete on every row. It cannot say which version is live, what changed between versions, whether a version is still usable, or that a public URL is serving one of them. This redesign adds those four things, lets each version carry a comment saying what changed, and removes the action that makes an asset disappear.</p>
     <div class="meta-line">
       <span>Build: <code>VersionCard</code> · <code>EditFile</code> versions tab</span>
-      <span>Depends on SCR-338, SCR-339, SCR-343, SCR-344, SCR-350</span>
+      <span>Depends on SCR-338, SCR-339, SCR-343, SCR-344, SCR-350, DAM check-out (new), Version comments (new)</span>
       <span>Target: Cycle 10</span>
     </div>
   </header>
@@ -248,6 +267,10 @@ td:first-child{color:var(--text-default);font-weight:var(--weight-medium);white-
     <div class="change">
       <h3>Public links are in the panel</h3>
       <p>One line at the top says how many links exist and which version they serve, with a retry when a refresh fails.</p>
+    </div>
+    <div class="change">
+      <h3>Versions say what changed</h3>
+      <p>An optional comment on each version, written at upload or InDesign check-in, editable afterwards by its uploader or a DAM admin.</p>
     </div>
     <div class="change">
       <h3>Actions match authority</h3>
@@ -273,8 +296,9 @@ td:first-child{color:var(--text-default);font-weight:var(--weight-medium);white-
             <div class="vthumb"><i style="background:linear-gradient(140deg,#1f6f7d,#0c4450 60%,#2a2a22)"></i><span class="ft">JPG</span></div>
             <div class="vmain">
               <div class="vtitle">Version 4 <span class="badge badge-current">Current</span></div>
-              <div class="vby">SD Admin · 10 Sep 2026</div>
+              <div class="vby">S. Reid · 10 Sep 2026</div>
               <div class="vspec">3.2 MB · 4096 × 2731 · JPG</div>
+              <div class="vcomment"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="vcomment-text">Sky retouched and contrast lifted for the print run.</span></div>
               <div class="vflags"><span class="badge badge-serving">Serving 3 links</span></div>
             </div>
             <button class="iconbtn" aria-label="Actions for version 4"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
@@ -299,6 +323,7 @@ td:first-child{color:var(--text-default);font-weight:var(--weight-medium);white-
       <div class="state-note"><ul>
         <li>Numbers are never reassigned, so a gap (4 then 1) is real history, not a rendering bug.</li>
         <li>Upload is Secondary: it opens a flow, it does not itself create the version.</li>
+        <li>The comment sits under the specs, in the uploader's words. A version without one shows nothing, not an empty line.</li>
       </ul></div>
     </article>
 
@@ -332,6 +357,7 @@ td:first-child{color:var(--text-default);font-weight:var(--weight-medium);white-
             <div class="menu" role="menu" aria-label="Version 1 actions">
               <button class="mi" role="menuitem"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Make this the current version</button>
               <button class="mi" role="menuitem"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Download</button>
+              <button class="mi" role="menuitem"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>Add comment</button>
               <div class="mi-sep" role="separator"></div>
               <button class="mi is-destructive" role="menuitem"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete this version</button>
             </div>
@@ -345,6 +371,7 @@ td:first-child{color:var(--text-default);font-weight:var(--weight-medium);white-
       <div class="state-note"><ul>
         <li>Make current sits first: it is the action people came for, and the reason rollback exists.</li>
         <li>Delete is separated by a rule and only ever appears on a version that is not current.</li>
+        <li>Add comment appears for the version's uploader and DAM admins. It reads Edit comment when the version already has one.</li>
       </ul></div>
     </article>
 
@@ -525,6 +552,12 @@ td:first-child{color:var(--text-default);font-weight:var(--weight-medium);white-
           </div>
         </div>
 
+        <div class="fieldset">
+          <label class="flab" for="up-comment">Comment <span class="optional">optional</span></label>
+          <textarea class="ta" id="up-comment" maxlength="500" placeholder="What changed in this version?"></textarea>
+          <div class="ta-foot"><span>Shown with this version in the Versions panel.</span><span>0 / 500</span></div>
+        </div>
+
         <div class="confirm">
           <span class="cbox" aria-hidden="true"></span>
           <span><b>This is the same licensed content.</b> The rights above cover the file I am uploading.</span>
@@ -535,6 +568,7 @@ td:first-child{color:var(--text-default);font-weight:var(--weight-medium);white-
       <div class="state-note"><ul>
         <li>Rights inherit as values and display read-only, so the uploader never retypes them and never quietly widens them.</li>
         <li>The confirmation is the step that catches a genuinely different file, which field copying cannot.</li>
+        <li>The comment is optional and plain text. InDesign check-in sends the same field, so a version reads the same whichever way it arrived.</li>
       </ul></div>
     </article>
 
@@ -603,6 +637,134 @@ td:first-child{color:var(--text-default);font-weight:var(--weight-medium);white-
       </ul></div>
     </article>
 
+    <!-- 9. Comments from InDesign check-in -->
+    <article class="state">
+      <div class="state-head"><span class="state-num">09</span><span class="state-name">Comments from InDesign check-in</span></div>
+      <div class="panel">
+        <div class="panel-title">Versions</div>
+        <div class="vlist">
+          <div class="vrow is-current">
+            <div class="vthumb"><i style="background:linear-gradient(140deg,#4f8f2e,#2b4a17 70%)"></i><span class="ft">INDD</span></div>
+            <div class="vmain">
+              <div class="vtitle">Version 4 <span class="badge badge-current">Current</span></div>
+              <div class="vby">S. Reid · 10 Dec 2026 · <span class="src">InDesign check-in</span></div>
+              <div class="vspec">48 MB · 4 pages · INDD</div>
+              <div class="vcomment"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span><span class="vcomment-text">Price changes on p2 after the trading meeting, new turkey hero on the cover, and the Coke Zero pack shot swapped for the 2027 pack because the old licence ends in January.</span><button class="vcomment-more">Show more</button></span></div>
+            </div>
+            <button class="iconbtn" aria-label="Actions for version 4"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
+          </div>
+          <div class="vrow is-dim">
+            <div class="vthumb"><i style="background:linear-gradient(140deg,#3f6a2a,#23231f)"></i><span class="ft">INDD</span></div>
+            <div class="vmain">
+              <div class="vtitle">Version 3</div>
+              <div class="vby">A. Byrne · 4 Dec 2026 · <span class="src">InDesign check-in</span></div>
+              <div class="vspec">46 MB · 4 pages · INDD</div>
+              <div class="vcomment"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span><span class="vcomment-text">Layout signed off by the Express trading team.</span><span class="vcomment-meta">Edited by P. Shah, 5 Dec</span></span></div>
+            </div>
+            <button class="iconbtn" aria-label="Actions for version 3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
+          </div>
+          <div class="vrow is-dim">
+            <div class="vthumb"><i style="background:linear-gradient(140deg,#3c3b31,#23231f)"></i><span class="ft">INDD</span></div>
+            <div class="vmain">
+              <div class="vtitle">Version 2</div>
+              <div class="vby">A. Byrne · 1 Dec 2026 · <span class="src">Web upload</span></div>
+              <div class="vspec">45 MB · 4 pages · INDD</div>
+            </div>
+            <button class="iconbtn" aria-label="Actions for version 2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-full btn-foot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>Upload new version</button>
+      </div>
+      <div class="state-note"><ul>
+        <li>The source sits on the uploader line: InDesign check-in, Web upload, or Unity. It tells you where the file came from without opening the audit trail.</li>
+        <li>Long comments stop at two lines with Show more. An edited comment says who edited it and when; the earlier text is in the audit trail.</li>
+      </ul></div>
+    </article>
+
+    <!-- 10. Editing a comment -->
+    <article class="state">
+      <div class="state-head"><span class="state-num">10</span><span class="state-name">Adding or editing a comment</span></div>
+      <div class="panel">
+        <div class="panel-title">Versions</div>
+        <div class="vlist">
+          <div class="vrow is-current">
+            <div class="vthumb"><i style="background:linear-gradient(140deg,#1f6f7d,#0c4450 60%,#2a2a22)"></i><span class="ft">JPG</span></div>
+            <div class="vmain">
+              <div class="vtitle">Version 4 <span class="badge badge-current">Current</span></div>
+              <div class="vby">S. Reid · 10 Sep 2026</div>
+              <div class="vspec">3.2 MB · 4096 × 2731 · JPG</div>
+              <div class="vcomment"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="vcomment-text">Sky retouched and contrast lifted for the print run.</span></div>
+            </div>
+            <button class="iconbtn" aria-label="Actions for version 4"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
+          </div>
+          <div class="vrow is-dim">
+            <div class="vthumb"><i style="background:linear-gradient(140deg,#4a493f,#2b2a21)"></i><span class="ft">JPG</span></div>
+            <div class="vmain">
+              <div class="vtitle">Version 1</div>
+              <div class="vby">SD Admin · 10 Sep 2026</div>
+              <div class="vspec">2.8 MB · 4096 × 2731 · JPG</div>
+              <div style="margin-top:var(--space-2);">
+                <label class="flab" for="ed-comment" style="margin-bottom:var(--space-1);">Comment</label>
+                <textarea class="ta" id="ed-comment" maxlength="500">Original supplied by the photographer, before retouch.</textarea>
+                <div class="ta-foot"><span>53 / 500</span><span class="ta-actions"><button class="btn btn-tertiary btn-xs">Cancel</button><button class="btn btn-primary btn-xs">Save</button></span></div>
+              </div>
+            </div>
+            <span></span>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-full btn-foot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>Upload new version</button>
+      </div>
+      <div class="state-note"><ul>
+        <li>The editor opens in the row it belongs to, so there is no doubt which version you are writing about.</li>
+        <li>Save is Primary because it writes to the version. Cancel is Tertiary: it changes nothing.</li>
+      </ul></div>
+    </article>
+
+    <!-- 11. Checked out by someone else -->
+    <article class="state">
+      <div class="state-head"><span class="state-num">11</span><span class="state-name">Checked out by someone else</span></div>
+      <div class="panel">
+        <div class="panel-title">Versions</div>
+        <div class="linkbar is-lock">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.364 13.634a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506l4.013-4.009a1 1 0 0 0-3.004-3.004z"/><path d="M14.487 7.858A1 1 0 0 1 14 7V2"/><path d="M20 19.645V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l2.516 2.516"/><path d="M8 18h1"/></svg>
+          <span><strong>Checked out by A. Byrne</strong> in InDesign · 2 days · last saved 2 days ago. New versions wait until it is checked in.</span>
+        </div>
+        <div class="vlist">
+          <div class="vrow is-current">
+            <div class="vthumb"><i style="background:linear-gradient(140deg,#4f8f2e,#2b4a17 70%)"></i><span class="ft">INDD</span></div>
+            <div class="vmain">
+              <div class="vtitle">Version 4 <span class="badge badge-current">Current</span></div>
+              <div class="vby">S. Reid · 10 Dec 2026 · <span class="src">InDesign check-in</span></div>
+              <div class="vspec">48 MB · 4 pages · INDD</div>
+              <div class="vcomment"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="vcomment-text">Price changes on p2, new turkey hero on the cover.</span></div>
+            </div>
+            <button class="iconbtn" aria-label="Actions for version 4"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
+          </div>
+          <div class="vrow is-dim">
+            <div class="vthumb"><i style="background:linear-gradient(140deg,#3f6a2a,#23231f)"></i><span class="ft">INDD</span></div>
+            <div class="vmain">
+              <div class="vtitle">Version 3</div>
+              <div class="vby">A. Byrne · 4 Dec 2026 · <span class="src">InDesign check-in</span></div>
+              <div class="vspec">46 MB · 4 pages · INDD</div>
+            </div>
+            <button class="iconbtn is-open" aria-label="Actions for version 3" aria-expanded="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
+            <div class="menu" role="menu" aria-label="Version 3 actions">
+              <div class="mi" role="menuitem" aria-disabled="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Make this the current version<span class="mi-reason">Checked out by A. Byrne</span></span></div>
+              <button class="mi" role="menuitem"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Download</button>
+              <button class="mi" role="menuitem"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>Add comment</button>
+              <div class="mi-sep" role="separator"></div>
+              <div class="mi" role="menuitem" aria-disabled="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Delete this version<span class="mi-reason">Checked out by A. Byrne</span></span></div>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-full btn-foot" disabled title="Checked out by A. Byrne"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>Upload new version</button>
+      </div>
+      <div class="state-note"><ul>
+        <li>Everything that writes a file disables with the holder named: upload, make current, delete. Comments stay open, because they don't touch the file.</li>
+        <li>The check-out line uses the same strip as public links, with the file-pen-line glyph. The padlock stays with Rights.</li>
+      </ul></div>
+    </article>
+
   </section>
 
   <section class="appendix">
@@ -619,6 +781,9 @@ td:first-child{color:var(--text-default);font-weight:var(--weight-medium);white-
           <tr><td>Upload new version</td><td>Panel action</td><td>Panel action</td><td>Role plus ownership</td></tr>
           <tr><td>Edit rights on upload</td><td>Read-only, inherited</td><td>Read-only, inherited</td><td>Admin only, phase one</td></tr>
           <tr><td>Withdraw a version</td><td>Not offered</td><td>Yes</td><td>Admin, DAM Manager</td></tr>
+          <tr><td>Comment at upload</td><td>Optional field</td><td>Optional field</td><td>Whoever uploads or checks in the version</td></tr>
+          <tr><td>Add or edit a comment</td><td>Yes</td><td>Yes</td><td>That version's uploader, DAM admins. Allowed while the asset is checked out</td></tr>
+          <tr><td>While checked out by someone else</td><td>Upload disabled</td><td>Make current and Delete disabled</td><td>Everyone except the holder. The reason names the holder</td></tr>
         </tbody>
       </table>
     </div>
@@ -626,7 +791,8 @@ td:first-child{color:var(--text-default);font-weight:var(--weight-medium);white-
     <div class="open-qs">
       <h2>Open on this design</h2>
       <ol>
-        <li><b>Does the row need a change note?</b> A one-line "what changed" field would make the history readable a year later, but it is a new field on upload and nobody has asked for it. Left out for now.</li>
+        <li><b>Can a comment be deleted?</b> Proposed: no, only edited, with the earlier text kept in the audit trail. A cleared comment would hide why a version exists.</li>
+        <li><b>Is 500 characters enough?</b> Long enough for "what changed and why", short enough that the panel stays scannable.</li>
         <li><b>Where does Withdraw live?</b> Shown here as a row action. It may belong in Rights instead, since it is a rights decision rather than a version one.</li>
         <li><b>Thumbnail for non-image assets.</b> The filetype badge carries the format, but a PDF or PSD row needs a defined placeholder rather than a blank tile.</li>
         <li><b>Does the public-link line belong here or in Rights?</b> It is shown in Versions because a version bump is what changes what the link serves, and this is where people will look after uploading.</li>
